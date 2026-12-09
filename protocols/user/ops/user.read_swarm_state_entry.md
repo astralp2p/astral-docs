@@ -1,0 +1,46 @@
+# user.read_swarm_state_entry
+
+Read entries of this node's SwarmState by ID. With `id`, the operation answers that entry. Without `id`, the operation reads `object_id.sha256` objects from the input stream until `eos` and answers one entry or one `error_message` for each ID, in order, as [`objects.load`](../../objects/ops/objects.load.md) does.
+
+The caller must hold [`mod.user.see_swarm_action`](../types/mod.user.see_swarm_action.md). The operation answers an `error_message` reading `not permitted` if the caller is not authorized.
+
+The operation answers only entries the SwarmState holds: entries this node has verified and admitted. It reads the SwarmState's index, never the files of the store. Before this node has loaded its SwarmState, the index is empty and every ID is not found.
+
+A SwarmState entry is one of these objects:
+
+* a [`mod.auth.signed_contract`](../../auth/types/mod.auth.signed_contract.md);
+* a [`mod.user.signed_expulsion`](../types/mod.user.signed_expulsion.md);
+* a request: `mod.user.signed_contract_request`, `mod.user.signed_expel_request`, `mod.user.signed_join_request` or `mod.user.signed_apphost_register_identity_request`;
+* an answer: `mod.user.signed_approval` or `mod.user.signed_decline`;
+* a proposal of a contract, `mod.user.signed_contract_proposal`, or a signature on one, `mod.user.contract_signature`.
+
+## Arguments
+
+* id (object_id.sha256) – The entry to read. When omitted, the operation reads the IDs from the input stream.
+* unparsed (bool) – When `true`, a binary input stream passes an object of a type this node has no blueprint for as raw bytes. JSON and text streams ignore it. Defaults to `false`.
+* (stream) – When `id` is omitted, a stream of `object_id.sha256` objects, one per entry to read. An explicit `eos` input is answered with a final `eos`; a stream ended by EOF is not.
+
+## Returned objects
+
+The operation returns one of:
+* An `error_message` reading `not permitted` if the caller is not authorized.
+* An `error_message` reading `swarm state entry not found` for an ID the SwarmState does not hold. The stream goes on with the next ID.
+* An `error_message` reading `unexpected object: <type>` for an input object that is not an `object_id.sha256`. The stream goes on with the next input.
+* The stored entry for each ID that the SwarmState holds: one object with `id`, otherwise one per streamed ID.
+* An `eos` object answering an explicit `eos` input.
+
+## Examples
+
+```shellsession
+$ astral-query user.read_swarm_state_entry -id data1... -out json
+{"Type":"mod.user.signed_decline","Object":{"Decline":{"Issuer":"0282fee8775757cdd8fda8b220195f5b8611312cd145c5a1a3aa55df210e779b2c","RequestID":"data1..."},"IssuerSig":{"Data":"MEUCIQDg+5p9aT4q2QzVKbS9N5wXYrFh3vUaQ7E2lY0bX9pSAiB7H1k=","Scheme":"asn1"}}}
+```
+
+Reading several entries, one of them absent:
+
+```shellsession
+$ printf '%s\n' '{"Type":"object_id.sha256","Object":"data1..."}' '{"Type":"object_id.sha256","Object":"data1..."}' '{"Type":"eos","Object":""}' | astral-query user.read_swarm_state_entry -in json -out json
+{"Type":"mod.auth.signed_contract","Object":{...}}
+{"Type":"error_message","Object":"swarm state entry not found"}
+{"Type":"eos","Object":""}
+```

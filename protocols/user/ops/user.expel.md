@@ -1,6 +1,21 @@
 # user.expel
 
-Permanently ban the named node from the swarm and return the signed expulsion. The caller must hold [`mod.user.expel_action`](../types/mod.user.expel_action.md); the user holds it, and an identity holds it only through a contract chain from the user (a `privileged_member` membership does not grant it). The user key signs the expulsion, and the node adds it to SwarmState. Answers an `error_message` reading `no active contract` if the node has no active contract. Answers an `error_message` reading `unknown identity` if `identity` does not resolve, and `zero identity` if it resolves to the anonymous identity. Answers `not permitted` if the caller is not authorized. The operation admits a query of any origin; the authorization decides, and a contract the user key signs is the user's delegation of the permit. The ban is identity-level and irreversible.
+Permanently ban the named node from the swarm and return the signed expulsion. The caller must hold [`mod.user.admin_swarm_action`](../types/mod.user.admin_swarm_action.md) over the named node. The user holds it, and an identity holds it only through a contract chain from the user (a `privileged_member` membership does not grant it). The user key signs the expulsion, and the node adds it to SwarmState.
+
+The operation answers only a query that did not arrive over a link: a query of origin `network` is answered `origin not allowed: network`. A swarm member that relays the query as the user could otherwise expel any node.
+
+The operation refuses the query in these cases, in this order:
+
+* The origin is `network`: answered `origin not allowed: network`.
+* The node has no active contract: answered `no active contract`.
+* `identity` does not resolve: answered `unknown identity`.
+* `identity` resolves to the anonymous identity: answered `zero identity`.
+* The caller is not authorized: answered `not permitted`. `identity` is resolved before the caller is authorized.
+* `identity` names the swarm's user: answered `cannot expel the swarm user`.
+
+After the expulsion enters SwarmState, every node that holds it bans the node: the node closes its links with it, and auth refuses the node whatever its contracts permit. The node that adds the expulsion, and every node that was linked with the expelled node when it stored the expulsion, pushes the expulsion to the expelled node once, with [`objects.push`](../../objects/ops/objects.push.md). The expelled node cannot read SwarmState any more, so the push is how it learns of its ban. It accepts only an expulsion that names it and that its user issued. When it accepts, it leaves the swarm: it closes its links with the members and clears its active contract. A push that does not reach the node is not repeated.
+
+The ban is identity-level and irreversible. The expulsion does not revoke the node's memberships.
 
 ## Arguments
 
@@ -9,7 +24,13 @@ Permanently ban the named node from the swarm and return the signed expulsion. T
 ## Returned objects
 
 The operation returns one of:
-* An `error_message` object if identity resolution or expulsion fails.
+* An `error_message` reading `origin not allowed: network` if the query arrived over a link.
+* An `error_message` reading `no active contract` if the node has no active contract.
+* An `error_message` reading `unknown identity` if `identity` does not resolve.
+* An `error_message` reading `zero identity` if `identity` resolves to the anonymous identity.
+* An `error_message` reading `not permitted` if the caller is not authorized.
+* An `error_message` reading `cannot expel the swarm user` if `identity` names the user.
+* An `error_message` if signing fails or SwarmState refuses the expulsion.
 * A `mod.user.signed_expulsion` object containing the issued ban.
 
 ## Examples

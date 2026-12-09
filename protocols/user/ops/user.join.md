@@ -1,31 +1,24 @@
 # user.join
 
-Ask to join a user's swarm through `node`, a `trusted` or `privileged_member`
-node of that swarm, its carrier. This node has no active contract. It signs a
-[`mod.user.signed_join_request`](../types/mod.user.signed_join_request.md)
-naming itself as `Joiner`, `node` as `Carrier` and `tier` as `Tier`, with the
-default timeout of 1 hour, and keeps it in its tree until the join ends. It
-sends the request to the carrier's [`user.carry_join`](user.carry_join.md) as
-itself, with the `Network` [`Zone`](../../../core-definitions/zone.md), and
-stays connected while the carrier signs the membership
-([Joins](../README.md#joins)).
+Join the swarm of a user through `node`, a member of that swarm, its carrier. This node has no active contract. It asks `node` to carry the join with [`user.carry_join`](user.carry_join.md), as itself, with the `Network` [`Zone`](../../../core-definitions/zone.md), and stays connected while the user answers. The reply is the membership, which this node holds as its active contract.
 
-* The carrier answers the membership it signed as issuer. This node checks it
-  against its request, signs it as subject and sends it back. The carrier adds
-  the contract, with both signatures, to SwarmState and confirms it with the
-  user identity. Only then does this node store the user identity, activate the
-  membership and pull SwarmState from the carrier. The reply is the membership.
-* The carrier issues `member` when it is `trusted` or `privileged_member`, and
-  `trusted` when it is `privileged_member`. At tier `privileged_member` the user
-  key signs the membership in a ceremony instead: on a Coldcard the user presses
-  the device; with a software user key on the carrier, the user confirms with
-  [`user.confirm_join`](user.confirm_join.md).
-* A decline, the request's timeout, or a carrier that may not carry the request
-  or issue the tier ends the join, and this node forgets the request.
-* Any other failure, such as a dropped connection, keeps the request: the next
-  `user.join` through the same carrier at the same tier resends the same
-  request, with the same entry ID, and the carrier answers a membership with the
-  same body. A join through another carrier is a new request.
+The join runs in these steps, each on an object that `node` sends:
+
+1. `node` sends its own membership, a [`mod.auth.signed_contract`](../../auth/types/mod.auth.signed_contract.md). This node accepts it when its subject is `node`, it carries one tier permit, and both signatures verify. Any other membership ends the join with `carrier shows no membership of its own`. The issuer of the membership is the user whose swarm this node joins.
+2. `node` sends the `mod.user.signed_join_request` it filed for this node, then a `mod.user.signed_contract_proposal`, the proposal of this node's membership. This node signs the contract of the proposal with its node key, as subject, and sends the signature back. It signs only a contract that the user issues, with this node as subject, the permit of `tier` alone, and the join request as `RequestID`. Any other proposal ends the join with `membership does not match the join`.
+3. `node` sends the answers to the request as they arrive. This node ignores them: a decline does not end the join.
+4. `node` sends this node's membership once SwarmState holds it: the contract of the proposal with this node's signature and the user's. The user signs it by approving the request with [`user.answer_request`](user.answer_request.md). This node accepts it when it is the membership asked for, both signatures verify, and it is in force. The node stores the membership, sets it as its active contract and answers it. After that, the node follows the SwarmState of its linked peers, `node` among them ([`user.follow_swarm_state`](user.follow_swarm_state.md)).
+
+A carrier that holds this node's membership in force sends it at once after its own, with no request and no proposal, and the join ends with it.
+
+The join ends in these cases:
+
+* The user's answer completes the membership, and this node claims it.
+* The request's `Timeout`, 1 hour after its `FiledAt`, passes before then: the carrier answers `request expired`.
+* The caller disconnects: the operation stops, and the join keeps no state on this node. The next `user.join` through the same carrier at the same tier re-attaches to the same request.
+* The carrier refuses, or sends an object that the steps above reject.
+
+A join through another carrier is a new request. A decline of the request does not end the join: the user may still approve the request until its `Timeout`.
 
 The node refuses the query in these cases, in this order:
 
@@ -41,6 +34,7 @@ The node refuses the query in these cases, in this order:
   `unknown identity`.
 * `node` resolves to the anonymous identity: answered with `zero identity`.
 * `node` names this node: answered with `cannot join self`.
+* `tier` names no tier: answered with `invalid tier: want member, trusted or privileged_member`.
 
 The node adds the `Network` zone to its own query. A session without a token
 reaches no other node, and still joins through this operation where the gate
@@ -92,18 +86,11 @@ this way.
 [User and Swarm, The route between the nodes](../../../topics/user-and-swarm.md#the-route-between-the-nodes)
 shows the commands.
 
-A join needs no answer in SwarmState: the carrier signs. A `privileged_member`
-node may decline a join request at any tier, a `trusted` node one at tier
-`member`, with [`user.answer_request`](user.answer_request.md); the request is
-listed by [`user.swarm_requests`](user.swarm_requests.md).
-
 ## Arguments
 
-* node (string8) – The carrier: a `trusted` or `privileged_member` node of the
-  swarm to join, as a hex public key or a name, resolved as
-  [`dir.resolve`](../../dir/ops/dir.resolve.md) does. Required.
-* tier (string8) – The tier asked for: `member` (the default), `trusted` or
-  `privileged_member`.
+* node (string8, required) – The carrier: a member of the swarm to join, as a hex public key or a name, resolved as
+  [`dir.resolve`](../../dir/ops/dir.resolve.md) does.
+* tier (string8) – The tier asked for: `member` (the default), `trusted` or `privileged_member`. The user approves a membership of this tier, or declines.
 * in (string) – Optional input stream format (e.g. `json`).
 * out (string) – Optional output stream format (e.g. `json`).
 
@@ -113,22 +100,14 @@ The query is answered with the `error_message` named in the cases above.
 Otherwise the operation returns one of:
 * A `mod.auth.signed_contract` holding the membership. The node holds it as its
   active contract.
-* An `error_message` reading `invalid tier` if `tier` names no tier.
-* An `error_message` reading `join request declined` or `join request expired`
-  when the request is declined or times out.
-* An `error_message` reading `join request names another carrier` or `only a
-  trusted or privileged member carries a join request` when the carrier may
-  not carry it, and `tier above what this node may issue` when its tier may not
-  issue the tier asked for.
-* An `error_message` reading `a privileged membership needs the user key's
-  signature` when the carrier reaches no user key for a `privileged_member`
-  join.
+* An `error_message` reading `carrier shows no membership of its own` if the carrier's own membership fails the check of the first step, with the reason after a colon when a signature fails.
+* An `error_message` reading `membership does not match the join` if a proposal or a membership is not the one the join asks for, with the difference after a colon.
+* An `error_message` reading `carrier ended the join without a membership` if the stream of `user.carry_join` ends with no membership of this node.
 * An `error_message` reading `route not found` if this node knows no route to
   the swarm node after the wait.
-* An `error_message` reading `no active contract` if the carrier has no active
-  contract.
+* An error the carrier's `user.carry_join` answers: `not permitted`, `no active contract`, `identity expelled from swarm`, `caller is already a swarm member`, `too many open join requests` or `request expired`.
 * An `error_message` if the carrier cannot be reached, or if signing, storing
-  or activating the membership fails.
+  or claiming the membership fails.
 
 ## Examples
 

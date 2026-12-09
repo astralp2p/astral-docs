@@ -32,7 +32,7 @@ The node refuses the query in these cases, in this order:
   `identity expelled from swarm`.
 
 The node then offers its active contract to the named node with
-[`user.swarm_push`](user.swarm_push.md), as itself, with the
+[`objects.push`](../../objects/ops/objects.push.md), as itself, with the
 `Network` [`Zone`](../../../core-definitions/zone.md), and waits at most 30
 seconds for the answer. The named node drops the entry when its user did not
 sign it and no member of its swarm may issue it, as a merge does
@@ -41,11 +41,8 @@ expelled node grants nothing there. A dropped or unanswered offer is answered
 with an `error_message` reading `push to <identity>: <reason>`, and no
 synchronisation follows.
 
-After an accepted offer the node pulls the named node's SwarmState
-([`user.swarm_digest`](user.swarm_digest.md),
-[`user.swarm_fetch`](user.swarm_fetch.md)), schedules a
-synchronisation with the named node and answers `ack`. A pull that fails does
-not change the answer. The named node passes the stored membership on to its
+After an accepted offer the node schedules a synchronisation with the named
+node and answers `ack`. The named node passes the stored membership on to its
 peers, so the other members learn this node through SwarmState. The answer does not wait for the synchronisation. The named
 node, which now holds this node's contract and is linked to this node,
 synchronises with this node as well. That synchronisation pushes the named

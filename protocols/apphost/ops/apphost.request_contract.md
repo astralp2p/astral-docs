@@ -1,90 +1,37 @@
 # apphost.request_contract
 
-Ask the swarm for permits for the calling session's own identity. Used by a
-registered app that needs an action its node does not grant it. The permits
-arrive as a chain of two contracts, from the approver to the app's host and
-from the host to the app, not as node-local grants
-([Contract requests](../README.md#contract-requests)).
+Ask the swarm for permits for the calling app. Used by an app that this node hosts and that needs an action its relay contract does not give it. The permits arrive as a chain of two contracts: one to this node, and one from this node to the app. The operation answers the contract from this node to the app.
 
-A node without the `user` module has no SwarmState and answers `contract
-requests not available`.
+The caller must be an app this node hosts: the issuer of an active relay contract whose subject is this node. Any other caller is answered `not permitted`. The requester is the identity of the caller. Asking needs no permit.
 
-The requester is the identity of the session's access token. A query the
-session makes as another identity under a
-[`mod.auth.sudo_action`](../../auth/types/mod.auth.sudo_action.md) permit still
-asks for the session's identity. Any IPC or WebSocket session with a token may
-ask. Asking needs no permit.
+The operation answers a query of origin `network` with `origin not allowed: network`. A query from a web page, one that carries a web origin, is answered `origin not allowed: <origin>`: a contract request records no origin, so its approver cannot tell a page from the app.
+
+A node without a user has no SwarmState and answers an `error_message`. The default gate refuses the operation on an `unclaimed` or a `fresh` node first.
 
 After accepting the query, the operation reads
 [`mod.auth.permit`](../../auth/types/mod.auth.permit.md) objects from the
-channel until an `eos`. Each permit carries its constraints. The operation
-checks every permit before it files anything, with the check
-`apphost.request_grant` (removed) applies
-([Permits](../README.md#permits)).
+channel until an `eos`. Each permit carries its constraints. The operation sets the `Delegation` of each permit to zero, since the app's contract carries its permits undelegable. It then checks every permit before it files anything:
 
-The node then files a
+* A permit with no action, an unknown action, or constraints that the action refuses is answered `invalid permit: <action>: <detail>`, or `invalid permit: missing action`.
+* A permit that carries constraints for an action that evaluates none is answered `invalid permit: <action>: constraints the action ignores`.
+* A permit for an action that no request may ask for is answered `action not requestable: <action>`. These are [`mod.auth.sudo_action`](../../auth/types/mod.auth.sudo_action.md), [`mod.nodes.relay_for_action`](../../nodes/types/mod.nodes.relay_for_action.md), `mod.user.member_action`, `mod.user.trusted_action`, `mod.user.privileged_member_action`, `mod.user.admin_swarm_action`, `mod.user.approve_join_action`, `mod.user.approve_expel_action`, `mod.shell.shell_action`, `mod.auth.configure_node_state_action`, `mod.auth.admin_manage_apps_action` and `mod.vfs.manage_action`.
+
+When a live chain covers the permits, the operation answers it at once, with no request: a contract from this node to the app that holds each permit and names a request as its `RequestID`, whose parent link is active too. The parent link is a contract to this node, from the user or a swarm member, that names the same request.
+
+Otherwise the node files a
 [`mod.user.signed_contract_request`](../../user/types/mod.user.signed_contract_request.md)
-into SwarmState: filed and signed by this node, naming the requester as
-`Identity`, carrying the permits, with a `Timeout` 1 hour after `FiledAt`. A
-live request this node filed for the same identity with the same set of
-permits is not filed again: a pending or offered request before its `Timeout`, or a
-fulfilled one. The operation then answers that request's entry ID, and the
-permits' order does not matter. A changed set of permits is a new request.
+in SwarmState: filed and signed by this node, naming the app as `Identity`, carrying the permits, with a `Timeout` 1 hour after `FiledAt`. The node re-attaches instead of filing again when it filed an open request for the same app with the same set of permits, in any order, and SwarmState holds no result of it.
 
-The node rate-limits the requests it files, over a sliding window of 1 hour:
+The node caps the open requests it filed: those whose `Timeout` has not passed, answered or not. A request that would pass a cap is not filed and is answered `too many open contract requests`:
 
-* at most 4 new requests per requesting identity;
-* at most 64 new requests for the whole node, or the node's
-  `contract_requests_per_node` ([Contract requests](../README.md#contract-requests)).
+* at most 4 open requests for one app;
+* at most 16 open requests for the node.
 
-A live request answered again does not count. A request over either limit is
-refused, and nothing is filed.
-
-After filing, the operation sends the request's entry ID and waits while the
-caller stays connected. A Privileged node, or the user key, answers the
-request with an offer, a
-[`mod.auth.signed_contract`](../../auth/types/mod.auth.signed_contract.md) from
-itself to this node that carries the request's permits, all or some, each with a
-`Delegation` exactly one more than the requested permit's, names the request as its `RequestID`, and holds only the approver's
-signature, or with a
-[`mod.user.signed_decline`](../../user/types/mod.user.signed_decline.md). On an
-offer for this request, this node adds its signature, which completes the
-approver's contract to this node, and signs a
-[`mod.auth.contract`](../../auth/types/mod.auth.contract.md) that:
-
-* has this node as `Issuer` and the identity the request names as `Subject`;
-* carries the offered permits, each byte-equal to its requested permit;
-* names the request's entry ID as `RequestID`;
-* expires 3650 days after signing, or when the offer expires, or when this
-  node's membership expires, whichever is earliest.
-
-The node adds the contract to SwarmState and sends it to the caller. This node
-co-signs only an offer for a request in its own records that is not declined,
-expired or superseded by a later request it filed for the same identity with
-the same set of permits, whose permits follow the offer depth rule, and
-whose issuer may answer it; it co-signs one offer per request, preferring the one the user key
-issued, then the one that expires last, then the one with the lowest entry ID
-([user, App grants](../../user/README.md#app-grants)). A caller that disconnects
-calls again with the same permits: the operation answers the same request ID,
-then the outcome as soon as there is one. An outcome reached while nobody waits
-is kept in SwarmState.
-
-A decline closes the request: this node co-signs no offer for it, and the
-caller receives `contract request declined`. A decline takes back no contract
-that both parties signed already: the caller keeps what it received. A request
-with no answer at its `Timeout` expires. Either outcome ends the request, and
-the next call with the same permits files a new one.
+After filing, the operation sends the request's entry ID and waits while the caller stays connected. It sends each answer to the request as SwarmState receives it, and ends with the result: a contract that has the app as `Subject` and names the request as `RequestID`, the link from this node to the app. A decline of the request is an answer, and it does not end the wait: only the result, or the request's `Timeout`, ends it. A caller that disconnects calls again with the same permits: the operation answers the same request, then the outcome as soon as there is one. An outcome reached while nobody waits stays in SwarmState, and the next call answers it at once while the chain is live.
 
 The default gate refuses a session without a token before routing, and
 refuses every session on a `fresh` or `unclaimed` node
 ([Gate](../README.md#gate)).
-The operation answers `not permitted` to any query that does not come from an
-IPC or WebSocket session with a token, such as a query over the
-[HTTP transport](../../../topics/http-transport.md) from a loopback address or
-a query the node issues itself. The operation answers
-`origin not allowed: network` to a query that arrived over a
-[`Link`](../../../core-definitions/link.md) or over the HTTP transport from a
-non-loopback address.
 
 ## Arguments
 
@@ -98,46 +45,43 @@ that closes before the `eos` arrives receives no answer, and nothing is filed.
 
 The operation returns one of:
 * An `error_message` object reading `origin not allowed: network` if the query
-  arrived over a link or over the HTTP transport from a non-loopback address.
-* An `error_message` object reading `not permitted` if the query does not come
-  from an IPC or WebSocket session with a token.
-* An `error_message` object reading `contract requests not available` if the
-  node has no SwarmState to file into.
+  arrived over a link, or `origin not allowed: <origin>` if it carries a web origin.
+* An `error_message` object reading `not permitted` if the caller is not an app this node hosts.
+* An `error_message` object if this node has no user, or no user has claimed it.
 * An `error_message` object reading `unexpected object: <type>` if an input
   object is neither a `mod.auth.permit` nor an `eos`.
-* An `error_message` object reading `missing permits` if no permit arrives
+* An `error_message` object reading `no permits asked` if no permit arrives
   before the `eos`.
 * An `error_message` object reading `invalid permit: <action>: <detail>`, or
-  `invalid permit: missing action`, if a permit fails the check. Nothing is
+  `invalid permit: missing action`, or `action not requestable: <action>`, if a permit fails the check. Nothing is
   filed.
-* An `error_message` object reading `too many contract requests` if a new
-  request is over a rate limit. Nothing is filed.
-* An `error_message` object if the request was not filed.
-* An `object_id` object, the request's entry ID, followed by one of:
-  * A `mod.auth.signed_contract` object, the contract from this node to the
-    caller that carries out the request's offer.
-  * An `error_message` object reading `contract request declined` if a decline
-    names the request.
-  * An `error_message` object reading `contract request expired` if the
-    request's `Timeout` passed with no answer.
+* An `error_message` object reading `too many open contract requests` if a new
+  request would pass a cap. Nothing is filed.
+* An `error_message` object if the request cannot be filed.
+* A `mod.auth.signed_contract` object, the live chain's contract from this node to the app, when a live chain covers the permits.
+* Otherwise, an `object_id.sha256` object, the request's entry ID, followed by any number of the answers `mod.user.signed_approval`, `mod.user.signed_decline`, `mod.user.signed_contract_proposal` and `mod.user.contract_signature`, followed by one of:
+  * A `mod.auth.signed_contract` object, the contract that has the app as
+    `Subject` and names the request.
+  * An `error_message` object reading `request expired` if the
+    request's `Timeout` passed with no result.
 
 The operation accepts the query before it files, so a refused request receives
 an `error_message` rather than a rejection.
 
 ## Examples
 
-Discovery of one service, approved on a Privileged node:
+Discovery of one service, with the chain live:
 
 ```shellsession
 $ printf '%s\n' '{"Type":"mod.auth.permit","Object":{"Action":"mod.services.service_discovery_action","Constraints":[{"Type":"mod.services.discovery_scope","Object":{"Rules":[{"Services":["bitcoin-wallet"],"Nodes":[]}]}}],"Delegation":0}}' '{"Type":"eos","Object":""}' | astral-query apphost.request_contract -in json -out json
-{"Type":"object_id","Object":"data1..."}
 {"Type":"mod.auth.signed_contract","Object":{"Contract":{"Issuer":"0282fee8775757cdd8fda8b220195f5b8611312cd145c5a1a3aa55df210e779b2c","Subject":"03a7c1f5b9d4e62a8f730ce15d2b4a9c11e8d77c3b5f04a6d92e1b8f72c4d3e5a6","Permits":[{"Action":"mod.services.service_discovery_action","Constraints":[{"Type":"mod.services.discovery_scope","Object":{"Rules":[{"Services":["bitcoin-wallet"],"Nodes":[]}]}}],"Delegation":0}],"ExpiresAt":"2027-05-27T12:00:00+02:00","RequestID":"data1..."},"IssuerSig":{"Data":"MEUCIQ...","Scheme":"asn1"},"SubjectSig":{"Data":"MEQCIA...","Scheme":"asn1"}}}
 ```
 
-Declined:
+A request that is declined and not answered again:
 
 ```shellsession
 $ printf '%s\n' '{"Type":"mod.auth.permit","Object":{"Action":"mod.auth.see_objects_action"}}' '{"Type":"eos","Object":""}' | astral-query apphost.request_contract -in json -out json
-{"Type":"object_id","Object":"data1..."}
-{"Type":"error_message","Object":"contract request declined"}
+{"Type":"object_id.sha256","Object":"data1..."}
+{"Type":"mod.user.signed_decline","Object":{"Decline":{"Issuer":"0282fee8775757cdd8fda8b220195f5b8611312cd145c5a1a3aa55df210e779b2c","RequestID":"data1..."},"IssuerSig":{"Data":"MEUCIQ...","Scheme":"asn1"}}}
+{"Type":"error_message","Object":"request expired"}
 ```
