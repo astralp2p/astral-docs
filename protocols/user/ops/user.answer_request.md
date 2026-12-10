@@ -26,7 +26,7 @@ When SwarmState holds the user's signature on the proposal of a join, the operat
 
 ## Sequence
 
-The chart draws one call. A refusal writes nothing, and the operation answers it as [Returned objects](#returned-objects) lists it.
+The diagram draws one call. A refusal writes nothing, and the operation answers it as [Returned objects](#returned-objects) lists it.
 
 ```text
 Caller                    Node                              SwarmState
@@ -42,7 +42,7 @@ Caller                    Node                              SwarmState
   |<-- the first entry -----|                                 |
 ```
 
-The entries the node adds depend on the answer and on the kind of the request. The names in the tree drop the `mod.user.` prefix of [`mod.user.signed_decline`](../types/mod.user.signed_decline.md), [`mod.user.signed_approval`](../types/mod.user.signed_approval.md), [`mod.user.signed_contract_proposal`](../types/mod.user.signed_contract_proposal.md), [`mod.user.contract_signature`](../types/mod.user.contract_signature.md) and [`mod.user.signed_expulsion`](../types/mod.user.signed_expulsion.md), and the `mod.auth.` prefix of [`mod.auth.signed_contract`](../../auth/types/mod.auth.signed_contract.md):
+The entries the node adds depend on the answer and on the kind of the request, and the diagram below splits them by both. Its names drop the `mod.user.` prefix of [`mod.user.signed_decline`](../types/mod.user.signed_decline.md), [`mod.user.signed_approval`](../types/mod.user.signed_approval.md), [`mod.user.signed_contract_proposal`](../types/mod.user.signed_contract_proposal.md), [`mod.user.contract_signature`](../types/mod.user.contract_signature.md) and [`mod.user.signed_expulsion`](../types/mod.user.signed_expulsion.md), and the `mod.auth.` prefix of [`mod.auth.signed_contract`](../../auth/types/mod.auth.signed_contract.md):
 
 ```text
 answer
@@ -61,7 +61,7 @@ answer
        +-- app registration --> signed_approval
 ```
 
-The entries reach the node that waits on the request, such as the carrier of a join or the filer of an expel request, by the pull of SwarmState ([User, Synchronisation](../README.md#synchronisation)). A decline does not end that wait. [User State, A request's life](../../../topics/user-state.md#a-requests-life) draws the status of the request, which no answer changes, and [Requests and answers](../README.md#requests-and-answers) states the rules.
+The entries reach the node that waits on the request, such as the carrier of a join or the filer of an expel request, by the pull of SwarmState ([user, Synchronisation](../README.md#synchronisation)). A decline does not end that wait. [User State, A request's life](../../../topics/user-state.md#a-requests-life) draws the status of the request, which no answer changes, and [Requests and answers](../README.md#requests-and-answers) states the rules.
 
 ## Arguments
 

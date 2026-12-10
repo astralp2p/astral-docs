@@ -19,7 +19,7 @@ The ban is identity-level and irreversible. The expulsion does not revoke the no
 
 ## Sequence
 
-The chart draws the expulsion of X on a node that holds the user key. Step (1) runs on the node that adds the [`mod.user.signed_expulsion`](../types/mod.user.signed_expulsion.md) and on every member that stores it: the node bans X, emits [`mod.user.swarm_member_left`](../types/mod.user.swarm_member_left.md) when X was a member, and closes its links with X. The dotted arrow is the pull of SwarmState ([User, Synchronisation](../README.md#synchronisation)).
+The diagram draws the expulsion of X on a node that holds the user key. Step (1) runs on the node that adds the [`mod.user.signed_expulsion`](../types/mod.user.signed_expulsion.md) and on every member that stores it: the node bans X, emits [`mod.user.swarm_member_left`](../types/mod.user.swarm_member_left.md) when X was a member, and closes its links with X. The dotted arrow is the pull of SwarmState ([user, Synchronisation](../README.md#synchronisation)).
 
 ```text
 Caller         Node, user key           X, expelled         Other members

@@ -395,8 +395,9 @@ proposes the membership, the joiner signs first, and the user decides.
    membership. The carrier sends it to the joiner, which holds it as its active
    contract.
 
-The chart draws one join. The numbers name the steps above, and the dotted
-arrows are the pull of SwarmState ([Synchronisation](#synchronisation)).
+The diagram draws one join. The numbers name the steps above, and the dotted
+arrows are the pull of SwarmState ([Synchronisation](#synchronisation)). The
+user's approval is drawn in the lane of the node that holds the user key.
 
 ```text
 Caller           Joiner               Carrier              User key holder
@@ -413,8 +414,10 @@ Caller           Joiner               Carrier              User key holder
   |                |                     | adds it             |
   |                |<-- each answer -----|                     |
   |                |                     |.. sync ............>|
-  the user: user.answer_request approve ---------------------->|
-  |                |                     |                     | the user key
+  |                |                     |                     | the user:
+  |                |                     |                     | answer_request
+  |                |                     |                     | approve; the
+  |                |                     |                     | user key
   |                |                     |                     | signs (3)
   |                |                     |<.. sync ............|
   |                |                     | assembles the       |
@@ -429,7 +432,7 @@ membership, so both stay in SwarmState when the joiner then refuses the join.
 When SwarmState already holds a membership of the joiner in force, the carrier
 files nothing: it sends that membership right after its own, then `eos`. When
 the request's `Timeout` passes before the membership exists, the carrier
-answers `request expired`. The chart leaves out the route that
+answers `request expired`. The diagram leaves out the route that
 [`user.join`](ops/user.join.md) looks for before it calls the carrier, and a
 joiner that leaves before the end, which re-attaches to the same request when it
 calls again.
@@ -476,7 +479,7 @@ A node pulls, and nothing is pushed. Two operations serve the copy:
 * [`user.read_swarm_state_entry`](ops/user.read_swarm_state_entry.md) answers
   the stored entries among the IDs it receives.
 
-The chart draws one follow: a node, the follower, pulls the SwarmState of one
+The diagram draws one follow: a node, the follower, pulls the SwarmState of one
 linked peer.
 
 ```text

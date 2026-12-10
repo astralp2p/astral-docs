@@ -27,7 +27,7 @@ The default gate admits `user.file_expel_request` on a `claimed` node from a ses
 
 ## Sequence
 
-The chart draws a request the user approves. Dotted arrows are the pull of SwarmState ([User, Synchronisation](../README.md#synchronisation)), and the user answers with [`user.answer_request`](user.answer_request.md#sequence) on a node that holds the user key.
+The diagram draws a request the user approves. Dotted arrows are the pull of SwarmState ([user, Synchronisation](../README.md#synchronisation)). The user answers with [`user.answer_request`](user.answer_request.md#sequence) on a node that holds the user key, drawn in that node's lane.
 
 ```text
 Caller                         Filing node                  User key holder
@@ -38,15 +38,16 @@ Caller                         Filing node                  User key holder
   |<-- the request ID ------------|                             |
   |<-- each answer, as it comes --|                             |
   |                               |.. sync ....................>|
-  the user: user.answer_request approve ----------------------->|
-  |                               |                             | the user key
-  |                               |                             | signs the
-  |                               |                             | expulsion
+  |                               |                             | the user:
+  |                               |                             | answer_request
+  |                               |                             | approve; the
+  |                               |                             | user key signs
+  |                               |                             | the expulsion
   |                               |<.. sync ....................|
   |<-- the expulsion, eos --------|                             |
 ```
 
-When the request's `Timeout` passes before the expulsion reaches this node, the operation answers `request expired` in place of the expulsion. From the user's signature on, the ban runs as the [`user.expel`](user.expel.md#sequence) chart draws it from step (1), on every node that stores the expulsion. The node that signs it pushes it to X only when it is linked with X. [User State, A request's life](../../../topics/user-state.md#a-requests-life) draws the status of the request.
+When the request's `Timeout` passes before the expulsion reaches this node, the operation answers `request expired` in place of the expulsion. From the user's signature on, the ban runs as the [`user.expel`](user.expel.md#sequence) diagram draws it from step (1), on every node that stores the expulsion. The node that signs it pushes it to X only when it is linked with X. [User State, A request's life](../../../topics/user-state.md#a-requests-life) draws the status of the request.
 
 ## Arguments
 

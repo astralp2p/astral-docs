@@ -45,7 +45,7 @@ The default gate admits `user.adopt` on a `claimed` node from a session with a t
 
 ## Sequence
 
-The adoption is the join of [user, Joins](../README.md#joins) started from the other end. This node, the adopter, asks `node` to run [`user.join`](user.join.md) through it, and `node` then calls [`user.carry_join`](user.carry_join.md) on this node. The numbers name the steps of the join chart; dotted arrows are the pull of SwarmState.
+The adoption is the join of [user, Joins](../README.md#joins) started from the other end. This node, the adopter, asks `node` to run [`user.join`](user.join.md) through it, and `node` then calls [`user.carry_join`](user.carry_join.md) on this node. The numbers name the steps of the join diagram there, and dotted arrows are the pull of SwarmState ([user, Synchronisation](../README.md#synchronisation)). After step (2) the call takes one of two branches, [A] or [B], and both end in step (4).
 
 ```text
 Caller           Adopter                Joiner               User key holder
@@ -58,17 +58,21 @@ Caller           Adopter                Joiner               User key holder
   |                |                       | invitation         |
   |                |<-- user.carry_join ---|                    |
   |                | steps (1) and (2)     |                    |
-  |                | of the join chart     |                    |
+  |                | of the join diagram   |                    |
   |                |                       |                    |
-  |                | if the user calls and |                    |
+  |                | [A] the user calls,   |                    |
   |                | this node holds the   |                    |
-  |                | user key, it signs    |                    |
+  |                | user key: it signs    |                    |
   |                | as the user (3)       |                    |
-  |                |.. otherwise: sync ........................>|
+  |                |                       |                    |
+  |                | [B] any other call:   |                    |
+  |                |.. sync ...................................>|
   |                |                       |                    | the user:
   |                |                       |                    | answer_request
   |                |                       |                    | approve (3)
   |                |<.. sync ...................................|
+  |                |                       |                    |
+  |                | [A] or [B]:           |                    |
   |                | assembles (4)         |                    |
   |                |-- membership, eos --->|                    |
   |                |                       | claims it          |
@@ -76,7 +80,7 @@ Caller           Adopter                Joiner               User key holder
   |<-- membership -|                       |                    |
 ```
 
-Of the two branches after step (2), the call takes the first when the caller is the user and this node holds the user key: the call is the user's approval. In every other case the request waits until the user answers it with [`user.answer_request`](user.answer_request.md) on a node that holds the key. [User State](../../../topics/user-state.md#a-node-and-its-user) draws the states `node` passes through.
+The call takes branch [A] when the caller is the user and this node holds the user key: the call is the user's approval. In every other case it takes branch [B]: the request waits until the user answers it with [`user.answer_request`](user.answer_request.md) on a node that holds the key. [User State](../../../topics/user-state.md#a-node-and-its-user) draws the states `node` passes through.
 
 ## Arguments
 

@@ -15,7 +15,7 @@ The operation sends these objects, in order:
 
 The join request names the caller as `Joiner` and this node as `Carrier`, asks for `tier`, and has a `Timeout` 1 hour after its `FiledAt`. This node signs it. The proposal is a contract from the swarm's user to the caller. The contract carries the permit of `tier` alone, names the request as `RequestID`, and expires 365 days after the request's `FiledAt`. This node proposes it.
 
-[user, Joins](../README.md#joins) draws the join as a chart, this operation included.
+[user, Joins](../README.md#joins) draws the join as a diagram, this operation included.
 
 This node reuses the open join request it filed for the caller at the same tier, and its proposal, and files new ones otherwise. A request is open until its `Timeout` passes or SwarmState holds its result. A caller that calls again, after a restart of either node or a dropped connection, re-attaches to the same request. A new request needs room under two caps on the open requests this node carries: 4 for one caller, and 64 in all.
 

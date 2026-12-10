@@ -4,7 +4,7 @@ Read entries of this node's SwarmState by ID. With `id`, the operation answers t
 
 The caller must hold [`mod.user.see_swarm_action`](../types/mod.user.see_swarm_action.md). The operation answers an `error_message` reading `not permitted` if the caller is not authorized.
 
-A node that follows a peer with [`user.follow_swarm_state`](user.follow_swarm_state.md) reads the entries the peer lists and the node lacks with this operation, at most 64 in one read. [user, Synchronisation](../README.md#synchronisation) draws that pull as a chart.
+A node that follows a peer with [`user.follow_swarm_state`](user.follow_swarm_state.md) reads the entries the peer lists and the node lacks with this operation, at most 64 in one read. [user, Synchronisation](../README.md#synchronisation) draws that pull as a diagram.
 
 The operation answers only entries the SwarmState holds: entries this node has verified and admitted. It reads the SwarmState's index, never the files of the store. Right after a start, the operation answers once this node has loaded its SwarmState and its active contract: it waits for both before it authorizes the caller.
 

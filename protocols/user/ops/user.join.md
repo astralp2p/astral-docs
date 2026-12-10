@@ -11,7 +11,7 @@ The join runs in these steps, each on an object that `node` sends:
 
 A carrier that holds this node's membership in force sends it at once after its own, with no request and no proposal, and the join ends with it.
 
-[user, Joins](../README.md#joins) draws the join as a chart, from this node's caller to the node that signs with the user key.
+[user, Joins](../README.md#joins) draws the join as a diagram, from this node's caller to the node that signs with the user key.
 
 The join ends in these cases:
 
