@@ -24,6 +24,45 @@ A node also answers some requests on its own, as itself, by the same rules and w
 
 When SwarmState holds the user's signature on the proposal of a join, the operation returns it and signs nothing. When it holds this node's answer to a contract request or an expel request, the operation returns the entries it holds.
 
+## Sequence
+
+The chart draws one call. A refusal writes nothing, and the operation answers it as [Returned objects](#returned-objects) lists it.
+
+```text
+Caller                    Node                              SwarmState
+  |                         |                                 |
+  |-- user.answer_request ->|                                 |
+  |   id and answer         |                                 |
+  |                         | waits until ready, answers one  |
+  |                         | request at a time; refuses an   |
+  |                         | unknown, expired or future      |
+  |                         | request, and a caller without   |
+  |                         | the approve action of its kind  |
+  |                         |-- adds its entries, in order -->|
+  |<-- the first entry -----|                                 |
+```
+
+The entries the node adds depend on the answer and on the kind of the request. The names in the tree drop the `mod.user.` prefix of [`mod.user.signed_decline`](../types/mod.user.signed_decline.md), [`mod.user.signed_approval`](../types/mod.user.signed_approval.md), [`mod.user.signed_contract_proposal`](../types/mod.user.signed_contract_proposal.md), [`mod.user.contract_signature`](../types/mod.user.contract_signature.md) and [`mod.user.signed_expulsion`](../types/mod.user.signed_expulsion.md), and the `mod.auth.` prefix of [`mod.auth.signed_contract`](../../auth/types/mod.auth.signed_contract.md):
+
+```text
+answer
+  +-- decline --> signed_decline, by this node's key
+  +-- approve, by the kind of the request
+       +-- join request --> contract_signature by the user key on the
+       |                    carrier's proposal; no approval
+       +-- expel request --> signed_expulsion by the user key that names
+       |                     the request; no approval
+       +-- contract request
+       |    +-- filed by another node --> signed_approval,
+       |    |     signed_contract_proposal from this node to the filer,
+       |    |     this node's contract_signature on it
+       |    +-- filed by this node --> signed_approval, and
+       |          signed_contract from this node to the app
+       +-- app registration --> signed_approval
+```
+
+The entries reach the node that waits on the request, such as the carrier of a join or the filer of an expel request, by the pull of SwarmState ([User, Synchronisation](../README.md#synchronisation)). A decline does not end that wait.
+
 ## Arguments
 
 * id (object_id.sha256, required) – The request's entry ID, as [`user.swarm_requests`](user.swarm_requests.md) streams it.
