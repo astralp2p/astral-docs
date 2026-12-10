@@ -17,6 +17,37 @@ After the expulsion enters SwarmState, every node that holds it bans the node: t
 
 The ban is identity-level and irreversible. The expulsion does not revoke the node's memberships.
 
+## Sequence
+
+The chart draws the expulsion of X on a node that holds the user key. Step (1) runs on the node that adds the [`mod.user.signed_expulsion`](../types/mod.user.signed_expulsion.md) and on every member that stores it: the node bans X, emits [`mod.user.swarm_member_left`](../types/mod.user.swarm_member_left.md) when X was a member, and closes its links with X. The dotted arrow is the pull of SwarmState ([User, Synchronisation](../README.md#synchronisation)).
+
+```text
+Caller         Node, user key           X, expelled         Other members
+  |                 |                       |                   |
+  |-- user.expel -->|                       |                   |
+  |                 | signs the expulsion   |                   |
+  |                 | with the user key,    |                   |
+  |                 | adds it to SwarmState |                   |
+  |                 | (1) bans X, closes    |                   |
+  |                 | the links with X      |                   |
+  |                 |-- push, once -------->|                   |
+  |<-- expulsion ---|                       |                   |
+  |                 |                       | accepts its own   |
+  |                 |                       | expulsion, closes |
+  |                 |                       | member links and  |
+  |                 |                       | clears its active |
+  |                 |                       | contract          |
+  |                 |<-- answer ------------|                   |
+  |                 | refuses X's links     |                   |
+  |                 |.. sync ..................................>|
+  |                 |                       |                   | run (1); one
+  |                 |                       |                   | linked with X
+  |                 |                       |                   | pushes it too
+  |                 |                       |<-- push ----------|
+```
+
+The node answers the caller once the expulsion is in SwarmState; the push to X runs aside. A node refuses X's links once X has answered a push from it, by accepting or by refusing it. When X does not answer, the push repeats the next time the node gains a link with X. X accepts only an expulsion that names it and that its user issued, and is `unclaimed` after it.
+
 ## Arguments
 
 * identity (string8, required) – The node to expel, given as a hex public key or a name resolved via the directory.
