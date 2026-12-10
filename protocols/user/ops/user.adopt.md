@@ -7,8 +7,8 @@ The adoption is a join that the carrier starts. It adds no entry and no signatur
 The operation runs in these steps:
 
 1. This node resolves `node` and looks for a route to it, as [`user.join`](user.join.md) does for its carrier: a link to `node`, or an endpoint this node resolves for it, is a route, and otherwise this node broadcasts a [`mod.nearby.scan_message`](../../nearby/types/mod.nearby.scan_message.md) and waits up to 3 seconds, or to the query's deadline when that comes first. A route that this node does not find comes from [`nodes.add_endpoint`](../../nodes/ops/nodes.add_endpoint.md) or [`nodes.new_link`](../../nodes/ops/nodes.new_link.md) on this node.
-2. This node sends `node` a `user.join` query as itself, with this node as the carrier and `tier`. `node` admits it as an invitation ([user.join, Invitation](user.join.md#invitation)): it holds no active contract, the caller is the carrier it names, and its nearby mode is not Silent. A node that holds an active contract, or an expulsion of itself, refuses it.
-3. The join runs as `user.join` describes it. `node` calls [`user.carry_join`](user.carry_join.md) on this node, which files the join request for `node` and a proposal of its membership, and `node` signs the proposal.
+2. This node sends `node` a `user.join` query as itself, with this node as the carrier and `tier`. `node` admits it as an invitation ([user.join, Invitation](user.join.md#invitation)) when it arrives over a link from the carrier it names, while `node` holds no active contract and its nearby mode is not Silent.
+3. The join runs as `user.join` describes it. `node` calls [`user.carry_join`](user.carry_join.md) on this node, which files the join request for `node` and a proposal of its membership, and `node` signs the proposal. Before it signs, `node` reads this node's membership, and a node that holds an expulsion of itself by the user, the issuer of that membership, refuses the join with `identity expelled from swarm`. The request and the proposal are filed by then and stay in SwarmState.
 4. The user approves the request with [`user.answer_request`](user.answer_request.md). When the caller is the user and this node can sign with the user key, this node answers the request itself as soon as `node` has signed, and the call is the user's approval. A key that a signer holds, such as a Coldcard's, signs after the user presses the device. In any other case the request stays open until the user answers it on a node that can sign with the user key: a caller that is not the user, and a node that does not hold the key.
 5. With both signatures in SwarmState, this node hands `node` its membership. `node` stores it, claims itself with it and answers it to this node, which returns it.
 
@@ -30,11 +30,18 @@ The operation refuses the query in these cases, in this order:
 * `node` does not resolve: answered `unknown identity`.
 * `node` resolves to the anonymous identity: answered `zero identity`.
 * `node` names this node: answered `cannot join self`.
-* `tier` names no tier: answered `invalid tier: want member, trusted or privileged_member`.
 * The caller is not authorized: answered `not permitted`. `node` is resolved before the caller is authorized.
+* This node holds a ban of `node`, because the user has expelled it: answered `identity expelled from swarm`.
 * SwarmState holds a membership of `node` that is in force: answered `node is already a swarm member`.
+* `tier` names no tier: answered `invalid tier: want member, trusted or privileged_member`.
 
-`node` can still refuse the invitation. A refusal reaches the caller as the error `node` answers to `user.join`: `node already claimed` when `node` holds an active contract, whoever the user is, `not permitted` when `node` is in nearby mode Silent, and `identity expelled from swarm` when `node` holds an expulsion of itself by the user whose swarm it is asked to join.
+`node` can still refuse the invitation: it answers `node already claimed` when it holds an active contract, whoever the user is, and `not permitted` when its nearby mode is Silent. A node that holds an expulsion of itself by the user whose swarm it is asked to join admits the invitation and refuses the join in step 3 with `identity expelled from swarm`, after this node has filed the request and the proposal. A refusal reaches the caller as the error `node` answers to `user.join`.
+
+## Gate
+
+The default gate admits `user.adopt` on a `claimed` node from a session with a token: the `claimed` list of `gate.states` lists `*`. The gate refuses it on a `fresh` or `unclaimed` node and from a session without a token ([Gate](../../apphost/README.md#gate)). An `apphost.yaml` that replaces the `claimed` list of `gate.states` lists `user.adopt` for the op to run.
+
+`gate.tokenless` does not list `user.adopt`, so a session without a token never reaches it.
 
 ## Arguments
 
@@ -51,9 +58,10 @@ The operation returns one of:
 * An `error_message` reading `unknown identity` if `node` does not resolve.
 * An `error_message` reading `zero identity` if `node` resolves to the anonymous identity.
 * An `error_message` reading `cannot join self` if `node` names this node.
-* An `error_message` reading `invalid tier: want member, trusted or privileged_member` if `tier` names no tier.
 * An `error_message` reading `not permitted` if the caller is not authorized.
+* An `error_message` reading `identity expelled from swarm` if this node holds a ban of `node`.
 * An `error_message` reading `node is already a swarm member` if SwarmState holds a membership of `node` that is in force.
+* An `error_message` reading `invalid tier: want member, trusted or privileged_member` if `tier` names no tier.
 * An `error_message` reading `route not found` if this node knows no route to `node` after the wait.
 * An error that `user.join` answers on `node`: `node already claimed`, `not permitted`, `identity expelled from swarm`, `carrier shows no membership of its own`, `membership does not match the join`, `carrier ended the join without a membership`, `too many open join requests` or `request expired`, with the text it has there.
 * An `error_message` if `node` cannot be reached, or if answering the request fails.

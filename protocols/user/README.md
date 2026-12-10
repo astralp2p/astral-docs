@@ -401,8 +401,9 @@ re-attaches to the same open request and receives the same membership body.
 
 A member starts the same join with [`user.adopt`](ops/user.adopt.md). The member
 asks a node without an active contract to run [`user.join`](ops/user.join.md)
-through it, as an invitation: the node admits the query only from the carrier
-it names, and only while it holds no active contract. The four steps above
+through it, as an invitation: the node admits the query only over a link from
+the carrier it names, only while it holds no active contract, and not in nearby
+mode Silent. The four steps above
 follow, with the member as the carrier. When the caller of `user.adopt` is the
 user and the member can sign with the user key, the member answers the request
 in the same call, which is the user's approval. Any other caller leaves the
