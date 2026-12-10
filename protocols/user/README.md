@@ -25,11 +25,13 @@ files the join request and a proposal of the membership in SwarmState with
 that session, and the user signs it by approving the request with
 [`user.answer_request`](ops/user.answer_request.md) ([Joins](#joins)).
 [`user.adopt`](ops/user.adopt.md) starts the same join from the carrier: a member
-asks a node without an active contract to join through it. Only the
-user expels: `user.expel` needs `mod.user.admin_swarm_action`, signs the ban
-with the user key and adds it to SwarmState; the list of bans is inspectable via
-`user.list_expelled`. Banned nodes hold a `mod.user.signed_expulsion`. A node
-asks for a ban with
+asks a node without an active contract to join through it.
+[`user.introduce`](ops/user.introduce.md) makes two members meet: this node
+links to the named node and the two synchronise SwarmState in both directions,
+with no contract pushed. Only the user expels: `user.expel` needs
+`mod.user.admin_swarm_action`, signs the ban with the user key and adds it to
+SwarmState; the list of bans is inspectable via `user.list_expelled`. Banned
+nodes hold a `mod.user.signed_expulsion`. A node asks for a ban with
 [`user.file_expel_request`](ops/user.file_expel_request.md), which files an
 expel request that the user approves with
 [`user.answer_request`](ops/user.answer_request.md).
@@ -53,8 +55,9 @@ key, `reconcile_interval`, `sibling_sync_interval`, `sibling_sync_disabled` or
 [`user.follow_swarm_state`](ops/user.follow_swarm_state.md) and
 [`user.read_swarm_state_entry`](ops/user.read_swarm_state_entry.md).
 `user.contract` asks for no action and answers every directly linked caller.
-`mod.user.admin_swarm_action` covers `user.expel` and
-[`user.adopt`](ops/user.adopt.md).
+`mod.user.admin_swarm_action` covers `user.expel`,
+[`user.adopt`](ops/user.adopt.md) and
+[`user.introduce`](ops/user.introduce.md).
 [`user.answer_request`](ops/user.answer_request.md) asks for the approve action
 of the request's kind ([Requests and answers](#requests-and-answers)). The
 handler of each decides who holds it ([auth, Authority in a
@@ -73,6 +76,14 @@ node that is not a member refuses the follow. Each new link to a node reopens
 the follow over that link once the stream of the old one ends. Memberships,
 contracts and expulsions reach the members through SwarmState alone: a node
 pushes no contract to a member and accepts no pushed contract.
+
+[`user.introduce`](ops/user.introduce.md) links this node to a member that no
+member links yet and runs one sync with it in both directions at once. When
+neither node holds the other's membership, the first read in each direction
+presents the reader's own membership, as
+[`user.carry_join`](ops/user.carry_join.md) sends the carrier's first. The
+serving node admits it by its signatures and its anchor, the user key, as it
+admits every entry. The presented membership is part of a read, and no push.
 
 When the local swarm gains a member, the node pulls the member's endpoints, and
 pulls its alias with `user.info`, as itself. The member refuses `user.info`
