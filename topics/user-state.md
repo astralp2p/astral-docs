@@ -156,11 +156,10 @@ stored ([`mod.user.request_status`](../protocols/user/types/mod.user.request_sta
   assembled from signatures given before it.
 * After the `Timeout`,
   [`user.answer_request`](../protocols/user/ops/user.answer_request.md) refuses
-  the request with `request expired`, and the nodes that answer requests on
-  their own pass it by. One answer still follows: the filer of a contract
-  request signs, as the subject, a proposal that reaches it after the
-  `Timeout`, and every node that holds both signatures assembles the
-  approver's contract to the filer. The host links its app only before the
+  the request with `request expired`, and no node answers it on its own, with
+  one exception. The filer of a contract request signs, as the subject, a
+  proposal that reaches it after the `Timeout`, and every node that holds both
+  signatures assembles the approver's contract to the filer. The host links its app only before the
   `Timeout`, so that contract fulfils the request only when the request names
   the filer itself. A request for an app stays `expired`, and the app asks
   again.
