@@ -2,10 +2,13 @@
 
 A node decides what it lets in at two levels. The gate decides which
 operations are open at all, by whether the caller has a token and what state
-the node is in. The admission policies decide the questions that need an
-answer each time: may this app register, may this node join the swarm, should
-this node accept that invitation. [Node Setup](node-setup.md) explains the
-node states and the manager this page relies on.
+the node is in. Authorization decides the questions that need an answer each
+time: may this app register, may this node join the swarm. Each of those
+questions is a request in SwarmState, and the user, or a node that auth allows,
+answers it. The node asks no delegate and holds no admission setting of its own,
+except one switch for the host's approval of its own apps
+([The switch](#the-switch)). [Node Setup](node-setup.md) explains the node
+states and the manager this page relies on.
 
 ## The gate
 
@@ -33,196 +36,91 @@ What a session reaches under the default lists:
 | State | Without a token | With a token, the node's token included |
 |-------|-----------------|-----------------------------------------|
 | `fresh` | `.spec`, [`sys.register_manager`](../protocols/sys/ops/sys.register_manager.md), [`user.info`](../protocols/user/ops/user.info.md) | the same |
-| `unclaimed` | `.spec`, `user.info`, [`apphost.register`](../protocols/apphost/ops/apphost.register.md) | `.spec`, `user.info`, [`user.derive_identity`](../protocols/user/ops/user.derive_identity.md), [`user.bootstrap`](../protocols/user/ops/user.bootstrap.md), [`user.join`](../protocols/user/ops/user.join.md), `apphost.register`, [`apphost.bind`](../protocols/apphost/ops/apphost.bind.md), [`apphost.register_handler`](../protocols/apphost/ops/apphost.register_handler.md), [`apphost.cancel`](../protocols/apphost/ops/apphost.cancel.md), [`nodes.resolve_endpoints`](../protocols/nodes/ops/nodes.resolve_endpoints.md) |
+| `unclaimed` | `.spec`, `user.info`, [`apphost.register`](../protocols/apphost/ops/apphost.register.md) | `.spec`, `user.info`, [`user.derive_identity`](../protocols/user/ops/user.derive_identity.md), [`user.bootstrap`](../protocols/user/ops/user.bootstrap.md), [`user.join`](../protocols/user/ops/user.join.md), `apphost.register`, [`apphost.bind`](../protocols/apphost/ops/apphost.bind.md), [`apphost.register_handler`](../protocols/apphost/ops/apphost.register_handler.md), [`apphost.cancel`](../protocols/apphost/ops/apphost.cancel.md), [`nodes.resolve_endpoints`](../protocols/nodes/ops/nodes.resolve_endpoints.md), [`crypto.register_signer`](../protocols/crypto/ops/crypto.register_signer.md) |
 | `claimed` | `.spec`, `apphost.register`, `sys.register_manager`, `user.info` | every operation |
 
 A list the file supplies replaces the default list, and an omitted list keeps
-its default.
+its default. `apphost.yaml` and `user.yaml` accept no key a module does not
+know: a node whose file names one does not start.
 
-## The five policies
+The gate admits an operation and no more. `user.bootstrap` and `user.join`
+admit the node and the manager alone, `crypto.register_signer` admits the
+manager alone while the node is unclaimed, and `nodes.resolve_endpoints`
+checks the caller's authorization itself.
 
-| Policy | Decides | Setter | Tree path | Request | Decision | Refusal |
-|--------|---------|--------|-----------|---------|----------|---------|
-| App register | each [`apphost.register`](../protocols/apphost/ops/apphost.register.md) | `apphost.set_app_register_policy` (removed) | `/mod/apphost/policy/app_register` | [`mod.apphost.app_register_request`](../protocols/apphost/types/mod.apphost.app_register_request.md) | [`mod.apphost.app_register_decision`](../protocols/apphost/types/mod.apphost.app_register_decision.md) | `registration declined` |
-| Grant request | each `apphost.request_grant` (removed) | `apphost.set_grant_request_policy` (removed) | `/mod/apphost/policy/grant_request` | [`mod.apphost.grant_policy_request`](../protocols/apphost/types/mod.apphost.grant_policy_request.md) | [`mod.apphost.grant_decision`](../protocols/apphost/types/mod.apphost.grant_decision.md) | `grant declined` |
-| [Swarm](../core-definitions/swarm.md) join | each `user.request_membership` (removed), the request of a node that joins this node's swarm | `user.set_swarm_join_policy` (removed) | `/mod/user/policy/swarm_join` | [`mod.user.swarm_join_request`](../protocols/user/types/mod.user.swarm_join_request.md) | [`mod.user.swarm_join_decision`](../protocols/user/types/mod.user.swarm_join_decision.md) | `request declined` |
-| Swarm invite | each `user.accept_membership` (removed), an invitation to a node without an active contract | `user.set_swarm_invite_policy` (removed) | `/mod/user/policy/swarm_invite` | [`mod.user.swarm_invite_request`](../protocols/user/types/mod.user.swarm_invite_request.md) | [`mod.user.swarm_invite_decision`](../protocols/user/types/mod.user.swarm_invite_decision.md) | `invitation declined` |
-| Contract accept | each [`user.accept_contract`](../protocols/user/ops/user.accept_contract.md), a signed contract the node activates | `user.set_contract_accept_policy` (removed) | `/mod/user/policy/contract_accept` | [`mod.user.contract_accept_request`](../protocols/user/types/mod.user.contract_accept_request.md) | [`mod.user.contract_accept_decision`](../protocols/user/types/mod.user.contract_accept_decision.md) | `contract declined` |
+## Answering requests
 
-The node decides each of the five policies in this order:
+A request is a signed entry that a node files in SwarmState, and it stays
+answerable for at most 1 hour. Two kinds come from the operations this page
+treats:
 
-1. A stored delegate decides.
-2. Otherwise the config value decides ([Config values](#config-values)).
-3. Otherwise the code default `reject_all` decides.
+| Request | Filed by | Answered by | Action |
+|---------|----------|-------------|--------|
+| [App](../core-definitions/app.md) registration | the node that hosts the app, when an app calls `apphost.register` | the user, every Privileged node, and the host itself while [the switch](#the-switch) is on | [`mod.user.approve_app_registration_action`](../protocols/user/types/mod.user.approve_app_registration_action.md) |
+| Join | the carrier, when a node calls `user.join` | the user alone | [`mod.user.approve_join_action`](../protocols/user/types/mod.user.approve_join_action.md) |
 
-The default config values are `reject_all`:
+* [`user.answer_request`](../protocols/user/ops/user.answer_request.md) answers
+  a request: `approve` or `decline`. It asks auth for the action of the
+  request's kind on behalf of the caller, and answers `no power` when auth
+  refuses. [`user.swarm_requests`](../protocols/user/ops/user.swarm_requests.md)
+  lists the requests with their status. An approval an answering node signs is
+  checked against that node when it is read, so the node that signs it must
+  hold the power too.
+* The user answers a join with the user key, on a node that can sign with it. A
+  manager, a Privileged node and any other identity hold no power over a join,
+  and the manager holds none over a registration either: a role grants no
+  answer. A contract the user signs that names the action hands the right on.
+* A Privileged node approves an app registration on its own, when the request
+  reaches it, so a node that is Privileged itself, such as a node a claim
+  made, approves its own apps at once. A host that is a `member` or a `trusted`
+  node waits for a Privileged node or the user. The user approves it with
+  `user.answer_request` on a node that may approve, for example the node that
+  holds the user key.
+* An answer is information. An approval or a decline leaves the request's
+  status as it is, and a decline does not end a registration or a join that
+  waits: only a result or the end of the hour does. The user may still approve
+  after a decline until the request's `Timeout`.
+* A node caps the open requests it files, because every member keeps every
+  request: a host holds at most 4 open registrations of one web origin and
+  name, and 64 in all, and a carrier at most 4 open joins of one joiner and 64
+  in all. A call that would pass a cap answers `registration declined` or `too
+  many open join requests`.
+* An approval app, such as Control Plane, lists requests with
+  `user.swarm_requests` and answers them with `user.answer_request`, under a
+  token that auth allows.
 
-* The app register policy refuses every registration.
-* The grant request policy refuses every request.
-* The swarm join policy declines every requester.
-* The swarm invite policy declines every invitation.
-* The contract accept policy declines every contract.
+### The switch
 
-The node stores no other policy state. A value stored at
-`/mod/apphost/policy/grant_request_mode` decides nothing.
-
-## Config values
-
-`policies.app_register` and `policies.grant_request` in `apphost.yaml`, and
-`policies.swarm_join`, `policies.swarm_invite` and `policies.contract_accept`
-in `user.yaml`, hold the config values. A value is one of:
-
-* `accept_all`: the policy accepts. The app register policy writes every permit
-  an app asks for,
-  [`mod.auth.admin_manage_apps_action`](../protocols/auth/types/mod.auth.admin_manage_apps_action.md)
-  included. The grant request policy grants every permit an app asks for,
-  `mod.auth.admin_manage_apps_action` included. The swarm join policy admits
-  every requester. The swarm invite policy accepts every invitation. The
-  contract accept policy accepts every contract that passes validation.
-* `reject_all`: the policy refuses.
-* A mapping of `identity`, `operation` and `timeout`: the policy asks a
-  delegate, as a stored delegate does. `identity` and `operation` are required.
-  `timeout` lies in 0 to `10m`; zero waits 10 minutes. The node resolves
-  `identity` at each decision. An `identity` that does not resolve refuses the
-  decision.
-
-Any other value stops the node at startup. A key the file omits keeps its
+`register_self_approve` in `apphost.yaml` lets the host approve the
+registration of an app it hosts, whatever its own tier is. It is off by
 default.
 
 ```yaml
 # apphost.yaml
-policies:
-  app_register: {identity: control-plane, operation: cp.approve_app, timeout: 5m}
-  grant_request: reject_all
+register_self_approve: true
 ```
 
-```yaml
-# user.yaml
-policies:
-  swarm_join: accept_all
-  swarm_invite: reject_all
-  contract_accept: accept_all
-```
+* On a claimed node the switch lets the host approve a request it filed itself.
+  It never lets a host approve a request another host filed. The host passes it
+  on to nobody: the setting belongs to this node.
+* On an unclaimed node SwarmState holds no request, so the switch lets the host
+  mint the app at once.
+* `apphost.register` is on the `tokenless` list, so any local program, or any
+  page open in a local browser, can file a registration. With the switch on, the
+  host approves each of them itself, and the registrant needs no
+  approver. This is why it is off by default.
 
-## Delegating a decision
+### Before the claim
 
-A delegate is named in one of two ways:
-
-* The [manager appointment](node-setup.md#appointing-the-manager) binds the
-  policies the manager takes on, with the manager as their delegate, and
-  clears the delegate of every other policy.
-* A setter names a delegate at any later time.
-
-A setter takes `identity` and `operation`, and an optional `timeout`:
-
-* `identity` names the delegate, as a hex public key or a name the directory
-  resolves. The setter refuses the node's own identity and `anyone`.
-* `operation` names the op the node queries on the delegate, such as
-  `apphost.decide_app_register`.
-* `timeout` bounds the wait for one answer. Omitted, zero or negative waits 10
-  minutes. A value above 10 minutes is refused.
-* A setter without `identity` and `operation` clears the delegate. The policy
-  then applies its config value.
-
-Every setter requires
-[`mod.auth.configure_node_state_action`](../protocols/auth/types/mod.auth.configure_node_state_action.md),
-the action that changes the node's tree. The user identity, the node identity
-and the node's [manager](../protocols/sys/README.md#manager) hold the action by
-default. The manager keeps it after the claim. The default gate admits the setters
-on a `claimed` node only, so before the claim only the manager appointment
-binds a delegate. A setter answers [`ack`](../primitive-types/ack.md) once the
-choice is saved in the node's tree. The choice survives a restart.
-
-For each decision, the node queries the delegate's operation as the node itself,
-sends one request object and reads one object back:
-
-* A decision object with `Allow` true accepts. A
-  [`mod.apphost.app_register_decision`](../protocols/apphost/types/mod.apphost.app_register_decision.md)
-  also lists the permits the node writes for the new app. It refuses even with
-  `Allow` true when an entry in its `Authorizers` is null, invalid or names an
-  `Actor`.
-* A decision object with `Allow` false refuses.
-* A delegate that cannot be reached, answers nothing within `timeout`, or
-  answers any other object refuses.
-* The wait also ends, and the decision refuses, when the caller of the decided
-  op disconnects.
-* A question already asked keeps the delegate it was asked of when the policy
-  changes.
-
-A refused decision answers the caller with the refusal message of the table
-above.
-
-## Approval apps
-
-An approval app is an app that serves the decision ops and is named as their
-delegate. The node assumes no particular approval app. Any app that serves a
-decision op can be one.
-
-On a `fresh` node, an approval app becomes the node's manager with
-[`sys.register_manager`](../protocols/sys/ops/sys.register_manager.md)
-and binds the policies it decides
-([Node Setup, The manager](node-setup.md#the-manager)). The manager then calls
-the setters under the `mod.auth.configure_node_state_action` it holds.
-
-On a node that is not `fresh`, an approval app obtains its identity with
-[`apphost.register`](../protocols/apphost/ops/apphost.register.md), like every
-other app. The register policy decides the registration. A holder of
-`mod.auth.configure_node_state_action`, such as the user, the manager or a
-session with the node's token ([Session Identity](session-identity.md#the-nodes-token)), names
-the app a delegate with the setters.
-
-Control Plane is a ready-made approval app. Its specification at
-[control-plane-specs v6.1 `docs/node-setup.md`](https://git.satforge.dev/astralp2p/control-plane-specs/src/tag/v6.1/docs/node-setup.md#taking-the-delegation)
-predates the manager appointment: it takes the delegation with the setters.
-
-## Before the claim
-
-A node that is to ask before it admits takes these steps:
-
-1. The approval app calls `sys.register_manager` on the `fresh` node and
-   binds the policies it decides. The node is then `unclaimed`.
-2. The approval app serves its decision ops.
-3. The approval app claims the node with
-   [`user.bootstrap`](../protocols/user/ops/user.bootstrap.md) or
-   [`user.join`](../protocols/user/ops/user.join.md) under its App token
-   ([User and Swarm](user-and-swarm.md#claiming-a-node)).
-
-A policy the appointment does not bind applies its config value.
-
-The swarm invite and contract accept policies decide only while the node has no
-active contract: before the claim, and again once the active contract is
-cleared, as after an expulsion or at a start that finds it expired. A running
-node keeps an expired active contract until it restarts. A linked peer reaches
-`user.accept_membership` on a node without an active contract; the default
-swarm invite policy declines its invitation
-([Node Exposure](node-exposure.md#linked-peers)). A delegate named while the
-node is claimed stays in the tree and decides once the node has no active
-contract again.
-
-## What a delegate sees
-
-* A [`mod.apphost.app_register_request`](../protocols/apphost/types/mod.apphost.app_register_request.md)
-  carries the caller's web `Origin`, empty for a local IPC caller, so a delegate
-  can refuse pages in a browser. It carries the `Name` the app gives itself,
-  which the node does not verify, and the permits the app asks for on each
-  record.
-* A [`mod.apphost.grant_policy_request`](../protocols/apphost/types/mod.apphost.grant_policy_request.md)
-  carries the `Requester` that receives the grants, its web `Origin`, the
-  `Permits` and the `Duration`.
-* A [`mod.user.swarm_join_request`](../protocols/user/types/mod.user.swarm_join_request.md)
-  carries the `Requester`, the node that asks to join.
-* A [`mod.user.swarm_invite_request`](../protocols/user/types/mod.user.swarm_invite_request.md)
-  carries the `Inviter` and the offered `Contract`.
-* A [`mod.user.contract_accept_request`](../protocols/user/types/mod.user.contract_accept_request.md)
-  carries the `Caller` and the `Contract`.
-
-## Reading the current policy
-
-[`tree.get`](../protocols/tree/ops/tree.get.md) on a delegate path of the table
-reads a policy's delegate as a `policy.delegate` object. An absent delegate
-means the config value decides. `tree.get` does not read the config values.
-`tree.get` requires
-[`mod.auth.see_node_state_action`](../protocols/auth/types/mod.auth.see_node_state_action.md).
+* A `fresh` node answers nothing but the manager appointment. The manager is
+  provisioned by `sys.register_manager` itself, with no request.
+* An `unclaimed` node has no user, so SwarmState admits no entry on it. A
+  registration files no request there. It is declined with `registration
+  declined: this node is unclaimed and register_self_approve is off`, unless the
+  switch is on, and then the node mints the app. A join request cannot be
+  carried to it: `user.carry_join` answers `no active contract`.
+* The claim adds the contracts of the apps registered before it to
+  SwarmState.
 
 ## Distribution and test configuration
 
@@ -236,26 +134,19 @@ gate:
   states:
     fresh: [.spec, sys.register_manager, user.info]
     unclaimed: [.spec, user.info, user.derive_identity, user.bootstrap, user.join, apphost.register,
-                apphost.bind, apphost.register_handler, apphost.cancel, nodes.resolve_endpoints]
+                apphost.bind, apphost.register_handler, apphost.cancel, nodes.resolve_endpoints,
+                crypto.register_signer]
     claimed: ["*"]
-policies:
-  app_register: reject_all
-  grant_request: reject_all
+register_self_approve: false
 ```
 
-```yaml
-# user.yaml
-policies:
-  swarm_join: reject_all
-  swarm_invite: reject_all
-  contract_accept: reject_all
-```
+`user.yaml` has no key.
 
 The only way forward from `fresh` is the manager appointment. The claim
 operations need a token, which the manager holds after its appointment.
 
-A test node claims without a manager, and every admission policy accepts. The
-astrald end-to-end tests run every node with this configuration:
+A test node claims without a manager. The astrald end-to-end tests run every
+node with this configuration:
 
 ```yaml
 # apphost.yaml
@@ -263,25 +154,16 @@ gate:
   tokenless: [.spec, apphost.register, user.info, user.derive_identity, user.bootstrap, user.join]
   states:
     fresh: ["*"]
-policies:
-  app_register: accept_all
-  grant_request: accept_all
-```
-
-```yaml
-# user.yaml
-policies:
-  swarm_join: accept_all
-  swarm_invite: accept_all
-  contract_accept: accept_all
 ```
 
 * A session without a token calls `user.bootstrap` or `user.join` on a `fresh`
   node and claims it in one query. `sys.register_manager` is not on the
   `tokenless` list, so a test that appoints a manager calls it with the node's
   token.
-* The `unclaimed` and `claimed` lists keep their defaults.
-* Under `accept_all`, any local program, or any page open in a local browser,
-  that registers holds every permit it asks for, and any app with a token
-  grants itself every permit it requests. This configuration does not
-  belong on a node a user owns.
+* The `unclaimed` and `claimed` lists keep their defaults, and the switch stays
+  off. A test whose node registers an app while unclaimed, or as a Member that
+  no Privileged node answers, turns `register_self_approve` on for that node
+  alone, in its own configuration.
+* A `tokenless` list that names `user.bootstrap` and `user.join` lets any local
+  program, or any page open in a local browser, claim a `fresh` node. This
+  configuration does not belong on a node a user owns.

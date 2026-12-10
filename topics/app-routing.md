@@ -19,11 +19,19 @@
   [`mod.nodes.relay_for_action`](../protocols/nodes/types/mod.nodes.relay_for_action.md). The `App`
   is the `Issuer` and the `Node` is the `Subject`: the `App` permits that `Node` to relay on its
   behalf.
-* The `Contract` is signed when the `App` provisions itself: `apphost.register` mints an `Identity`
-  and signs the `Contract` in one step. There is no second path — an `App` does not bring an
-  `Identity` of its own to a `Node`.
+* The `Contract` is signed when the `App` registers. `apphost.register` files a registration
+  request in [SwarmState](user-and-swarm.md#what-a-swarm-is) for the host. Once an approver that
+  auth allows approves it ([Node Policies, Answering requests](node-policies.md#answering-requests)),
+  the host mints an `Identity` and signs the `Contract` in one step. The `Contract` is the result of
+  the request. On a `Node` no [`User`](../core-definitions/user.md) has claimed, SwarmState holds no request: the host mints the
+  `Identity` and signs the `Contract` at once when `register_self_approve` is on, and declines the
+  registration otherwise. There is no second path — an `App` does not bring an `Identity` of its own
+  to a `Node`.
 * The `Contract` is what makes an `App` addressable. An `Identity` no `Contract` names is an
   `Identity` no `Node` relays for, and a `Query` addressed to it resolves to no host.
+* The `Contract` carries the relay `Permit` and routes nothing else. An `App` that needs another
+  `Permit` asks the swarm for it with
+  [`apphost.request_contract`](../protocols/apphost/ops/apphost.request_contract.md).
 * An `App` hosted on several `Nodes` signs a `Contract` with each. The `Identities` are distinct —
   a `Node` assigns its own — so an `App` on two `Nodes` is two `Identities`, never one reachable at
   two places.
@@ -36,14 +44,13 @@
 * A `claimed` `Node` ([User and Swarm](user-and-swarm.md)) keeps as candidates only the
   `Subjects` that are current members of its
   [`Local Swarm`](../core-definitions/local-swarm.md). A `Subject` the `User` expelled, or whose
-  membership `Contract` expired, is no candidate, so the `Node` neither links to it nor sends it
-  the calling `App`'s `Contract` for this `Query`. A `Node` that is not `claimed` keeps every
-  `Subject`.
+  membership `Contract` expired, is no candidate, so the `Node` does not link to it for this
+  `Query`. A `Node` that is not `claimed` keeps every `Subject`. A `Node` is never its own
+  candidate.
 * The `Node` links to a candidate and sends the `Query` as a relay frame naming the original
   `Caller` and the `Target`, rather than as a `Query` of its own. The framing is in
-  [`Link Multiplexer`](link-mux.md).
-* The `Node` attaches the calling `App`'s own `Contract` to the outgoing `Query`, so the receiving
-  `Node` can establish that the caller permits this relayer to speak for it.
+  [`Link Multiplexer`](link-mux.md). The receiving `Node` authorizes the relay from the `Contracts`
+  it holds ([Authorizing the relay](#authorizing-the-relay)).
 * The `Node` tries the candidates one at a time, in the order it found them. The first candidate
   that accepts the `Query` ends the routing. A candidate that does not accept does not end it, and
   the next candidate is tried.
@@ -52,45 +59,20 @@
   accepts, the `Node` does not link to the `Target` afterwards. Linking to the candidates shares one
   budget of 120 s, which the caller's deadline ends earlier.
 * Each candidate that does not accept leaves one of three answers: a refusal (any `Reject Code`
-  other than `7`, the generic `1` included, or a candidate that received the calling `App`'s
-  `Contract` and did not accept it), unavailable (`Reject Code` `7`, or a candidate the `Node`
-  could not reach or could not deliver the `Contract` to), or no route (the candidate answered
+  other than `7`, the generic `1` included), unavailable (`Reject Code` `7`, or a candidate the
+  `Node` could not reach), or no route (the candidate answered
   [no route here](link-mux.md#response-semantics)).
 * When no candidate accepts, the `Query` fails with the first refusal; with no refusal, it fails as
   unavailable (`7`) when any candidate was unavailable; otherwise it fails as route not found.
-* Resolution consults held `Contracts`, and on a miss asks linked members once. A `Node` that
-  holds no such `Contract` for the `Target`, and reaches the `Target` over no `Link` of its own,
-  asks each member of its `Swarm` it holds a `Link` with for the `Target`'s relay `Contracts`, with
-  [`user.relay_contracts`](../protocols/user/ops/user.relay_contracts.md), all members at once.
-* The `Node` indexes the first answered `Contract` that passes the admission rule of
-  [Reach](#reach), with the answering member as the delivering `Node`, and stops asking. The
-  candidates are then the `Subjects` of the relay `Contracts` the `Target` issued that the `Node`
-  holds.
-* The ask lasts at most 10 s and runs as a detached flight, so it runs on when the `Query` that
-  started it ends. A `Query` waits for the flight at most 3 s, then routes on without a candidate.
-  `Queries` to one `Target` that miss while a flight for it runs share that flight, so each miss
-  asks the members once. A `Contract` that arrives after the `Query` stopped waiting, within the
-  10 s, is indexed all the same, and the next `Query` to the `Target` finds its candidate in the
-  index without an ask.
-* A `Contract` that arrived within the 10 s is still indexed after the 10 s end. Indexing it and
-  reading the index back share one deadline 2 s past the 10 s, so a flight, which later `Queries`
-  to the `Target` join, lasts at most until the deadline. A flight ends as soon as a `Contract`
-  is indexed and read back or every member has answered, and runs past the 10 s only while a
-  `Contract` that arrived by the 10 s is indexed and read back. The deadline is advisory: the
-  `Node` passes it as a context, and the flight outlasts it by as long as the index ignores that
-  context.
-* The `Node` never asks for a `Target` that is the `Node` itself, a member of its
-  [`Local Swarm`](../core-definitions/local-swarm.md), or its `User`. The ask's own `Queries`
-  target members, so an ask never starts another ask.
-* An ask that yields no candidate leaves the `Query` failing as route not found.
-* The `Node` records a miss for a `Target` only when every member it asked answered without an
-  error before the 10 s ended and none held a `Contract` the `Node` admits. For 30 s after a
-  recorded miss, the `Node` asks nothing for that `Target`, and a `Query` to it with no held
-  `Contract` fails as route not found without an ask.
-* An ask whose 10 s ended before every member answered, or in which any member's ask failed with
-  an error, records no miss, so the next `Query` to the `Target` asks again. A `Node` with no
-  `Link` to a member of its `Swarm` has nobody to ask, and that is an answer of none: the miss is
-  recorded.
+* Resolution consults the `Contracts` the `Node` holds, and no other source: a `Node` asks no member
+  for a `Contract` it lacks, and sends no `Contract` of the calling `App` along with the `Query`.
+  SwarmState delivers the relay `Contracts` of the `Apps` every member hosts ([Reach](#reach)). A
+  `Query` routed before SwarmState delivered a `Contract` finds no candidate and fails as route not
+  found, and a relay that lacks the calling `App`'s `Contract` refuses the `Query`. The next `Query`
+  finds the `Contract` once the synchronisation has delivered it.
+* A `Node` that holds no candidate tries to link to the `Target` itself, for up to 120 s. When it
+  cannot, the `Query` fails as unavailable (`7`) if the `Node` holds an endpoint of the `Target`,
+  since a later attempt may link to it, and as route not found otherwise.
 
 ## Authorizing the relay
 
@@ -108,26 +90,6 @@
 * A `Node` that holds no `Contract` for the `Caller` refuses the relay. Holding one is what
   distinguishes a `Caller` a `Node` will carry from one it will not.
 
-## Sending to a node over its own link
-
-* A `Node` that routes a `Query` of a local `App` to a `Node` identity over a `Link` to that `Node`,
-  held or retrieved for the `Query`, pushes the calling `App`'s `Contract` to the `Target` before
-  it sends the `Query`. The `Contract` is the one the `Query` carries
-  ([Resolving the host](#resolving-the-host)). The `Target` then holds the `Contract` the relay
-  authorization of [Authorizing the relay](#authorizing-the-relay) asks for, whether or not a
-  synchronisation or an earlier push delivered it.
-* The `Node` pushes once per `Link` and `Contract`. A later `Query` of the same `App` over the same
-  `Link` pushes nothing, and a `Query` over another `Link` pushes again. `Queries` that start
-  together over one `Link` push once.
-* A push lasts at most 5 s. A push that fails, is refused or reaches the 5 s is not remembered, so
-  the next `Query` over the `Link` pushes again. The `Query` is sent after every push, whatever its
-  outcome, and the `Target` admits or refuses it by the `Contracts` it holds.
-* A `Node` pushes nothing when the `Caller` is the `Node` itself, or when the `Query` carries no
-  `Contract`.
-* A `Node` that receives a pushed `Contract` it holds already accepts it and changes nothing.
-* The relay path of [Resolving the host](#resolving-the-host) is unchanged: it pushes the
-  `Contract` to each candidate before the `Query`.
-
 ## Failures
 
 * A `Query` to an `App` ends in one of the
@@ -137,8 +99,8 @@
 |---------|---------------|-----------------|
 | unavailable (`7`) | host unreachable, host's `Link` closed while routing, host starting | retry with backoff, 1 s doubling to 30 s, bounded |
 | timeout | host behind a dead `Link` | retry with backoff, bounded |
-| route not found | `App` not registered on its host, removed, unknown, its relay `Contract` held neither by the `Node` nor by any linked member, or every host a former member | discover again, or stop |
-| rejected `1` or another code | host refused the relay or the calling `App`'s `Contract` (for one, the host was expelled from the `Swarm`), or the `App` refused the `Query` | stop |
+| route not found | `App` not registered on its host, removed, unknown, its relay `Contract` not held by the `Node` yet, or every host a former member | discover again, or stop |
+| rejected `1` or another code | host refused the relay, for example because it holds no `Contract` of the calling `App` or the relayer was expelled from the `Swarm`, or the `App` refused the `Query` | stop |
 | target not allowed | the `Caller`'s `Node` policy excludes the `Target` | stop |
 
 * An `App` that is removed from its host and an `App` that is not registered on it yet both answer
@@ -156,36 +118,28 @@
 
 ## Reach
 
-* A `Node` holds an `App`'s `Contract` only if it was given one. When a `Link` to a member of its
-  `Swarm` first comes up, a `Node` gives that member the `Contracts` of the `Apps` every member
-  hosts, as far as the `Node` holds them and they pass the admission rule below. It leaves out the
-  `Contracts` whose `Subject` is the receiving member. A new member therefore learns the `Apps` of
-  the whole `Swarm` from the first member it links to, before it links to their hosts.
-* A `Node` gives the `Contract` of an `App` it hosts to the members it is linked to when the `App`
-  registers. A member not linked at that moment receives it at its next first `Link` to any member
-  that holds it.
-* A member that missed both deliveries obtains the `Contract` when it routes a `Query` to the
-  `App`: it asks its linked members on the miss ([Resolving the host](#resolving-the-host)).
+* A `Node` holds an `App`'s `Contract` only if SwarmState delivered it or the `Node` signed it as the
+  host. A host adds the relay `Contract` of each `App` it hosts to its own SwarmState when it
+  indexes it, at registration. Every member pulls what it lacks from the peers it is linked to, so a
+  `Contract` reaches the whole `Swarm` without the `Node` linking to the host. A new member learns
+  the `Apps` of the whole `Swarm` from the first peer it follows, before it links to their hosts.
 * A relay `Contract` is one that carries a `Permit` for `mod.nodes.relay_for_action`, alone or
   beside other `Permits`. Routing finds an `App`'s hosts by that `Permit`, so every relay
   `Contract` routes.
-* A `Node` indexes a relay `Contract` only when it passes one admission rule:
+* SwarmState admits a relay `Contract` only when both signatures verify and its `Subject` is a
+  member of the `Swarm`. Admission reads no clock and no expulsion, so every `Node` keeps the same
+  set.
+* A `Node` indexes a relay `Contract` for routing only when it passes one admission rule:
   * its `Subject` is the `Node` itself or a member of the `Node`'s
     [`Local Swarm`](../core-definitions/local-swarm.md), and an expelled `Node` is not a member;
   * the `Issuer` signature and the `Subject` signature verify;
   * it has not expired.
-* A relay `Contract` that another `Node` delivers is indexed only when the delivering `Node` is a
-  member of the `Local Swarm` as well. The delivering `Node` need not be the `Subject`.
-* Between `Nodes`, only a relay `Contract` whose every `Permit` is for
-  `mod.nodes.relay_for_action` travels. A `Node` refuses a delivered relay `Contract` that carries
-  another `Permit`, and gives no such `Contract` to a member.
-* The rule holds on every path into the index: a `Contract` another `Node` delivers, a `Contract`
-  the `Node` signs for an `App` it hosts, and a `Contract` the `Node` reads again from its own
-  storage when it rebuilds its index. A rebuilt index therefore holds no `Contract` whose `Subject`
-  has been expelled.
-* An unrelated `App` acquires no route by offering its own `Contract`: the `Subject` is already a
-  member and has signed the `Contract`, so a forwarding member hands out only `Contracts` a host in
-  the `Swarm` agreed to.
+* The rule holds on every path into the index: a `Contract` SwarmState delivers, a `Contract` the
+  `Node` signs for an `App` it hosts, and a `Contract` the `Node` reads again from its own storage
+  when it rebuilds its index. A rebuilt index therefore holds no `Contract` whose `Subject` has been
+  expelled.
+* An unrelated `App` acquires no route by itself: the `Subject` of a relay `Contract` is a member
+  that signed it, so only a host in the `Swarm` makes an `App` reachable.
 * The reach of an `App` `Identity` is therefore the `Swarm` its host belongs to. In a
   [`Local Swarm`](../core-definitions/local-swarm.md) that `Swarm` is one `User`'s own `Nodes`: an
   `App` addresses its counterpart on any of them, and an `App` outside the `Swarm` addresses none.
