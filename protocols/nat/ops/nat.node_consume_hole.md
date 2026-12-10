@@ -2,10 +2,15 @@
 
 Hand a hole out of the local pool through a two-phase lock-then-take handshake. The node first removes the hole named by `pair` from its pool; if no hole with that nonce exists the operation fails. The role depends on `identity`: when `identity` is set the node acts as the initiator, opens `nat.node_consume_hole` on the named peer, locks the hole, and returns an `ack`; when `identity` is omitted the node acts as the responder and drives the exchange over the channel, receiving a `lock` `nat.consume_hole_signal`, replying `locked`, receiving `take`, replying `taken`, and finally returning the `nat.hole`. The operation fails if the hole is already locked by another consumer or the handshake does not complete.
 
-The caller must hold
-[`mod.auth.admin_network_action`](../../auth/types/mod.auth.admin_network_action.md).
-The operation answers an `error_message` reading `not permitted` before any hole
-leaves the pool when the caller is not authorized.
+When `identity` is omitted, the peer of the hole calls the responder side, and
+the caller must hold
+[`mod.nodes.connect_action`](../../nodes/types/mod.nodes.connect_action.md).
+When `identity` is set, the node starts the exchange itself, and the caller must
+hold
+[`mod.auth.admin_network_action`](../../auth/types/mod.auth.admin_network_action.md)
+instead. The operation answers an `error_message` reading `not permitted` before
+`identity` is resolved and before any hole leaves the pool when the caller is
+not authorized.
 
 ## Arguments
 

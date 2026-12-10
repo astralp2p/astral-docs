@@ -7,7 +7,7 @@ The operation binds a fresh UDP socket on an IPv4 port the node chooses, and ans
 The operation never sends UDP. The observed endpoint travels only over the query channel, so a forged source address receives nothing.
 
 The caller must hold
-[`mod.auth.admin_network_action`](../../auth/types/mod.auth.admin_network_action.md).
+[`mod.nodes.connect_action`](../../nodes/types/mod.nodes.connect_action.md).
 The operation answers an `error_message` reading `not permitted` before any
 socket is opened when the caller is not authorized. An authorized caller
 receives an `error_message` reading `nat disabled`, and nothing else, when this

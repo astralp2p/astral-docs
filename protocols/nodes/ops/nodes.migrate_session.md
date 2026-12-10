@@ -2,10 +2,12 @@
 
 Migrate an existing session onto a different link. Used to move traffic between links, e.g. to switch networks or shed pressure.
 
-The caller must hold
-[`mod.auth.admin_network_action`](../../auth/types/mod.auth.admin_network_action.md).
-The operation answers an `error_message` reading `not permitted` before the
-session or the link is looked up when the caller is not authorized.
+Without `start`, the caller must hold
+[`mod.nodes.connect_action`](../types/mod.nodes.connect_action.md). With
+`start`, the node starts the migration itself, and the caller must hold
+[`mod.auth.admin_network_action`](../../auth/types/mod.auth.admin_network_action.md)
+instead. The operation answers an `error_message` reading `not permitted` before
+the session or the link is looked up when the caller is not authorized.
 
 Without `start`, the operation is the responder side of a migration initiated
 across the session's current [`Link`](../../../core-definitions/link.md). After

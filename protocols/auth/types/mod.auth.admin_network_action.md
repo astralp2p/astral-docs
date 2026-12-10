@@ -4,21 +4,24 @@ A [`mod.auth.action`](mod.auth.action.md) requesting permission for the actor to
 administer the node's network: read its network state, make it do network work,
 and control its links and listeners.
 
-The action gates 26 operations in three tiers. A holder of the action holds all
-three tiers.
+The action gates 17 operations in three tiers, and two more when the node starts
+them itself. A holder of the action holds all three tiers.
 
-* Read network state – `nodes.links`, `nodes.sessions`,
-  `nodes.resolve_endpoints`, `ip.local_addrs`, `ip.public_ip_candidates`,
-  `ip.default_gateway`, `nat.list_holes`, `kcp.list_endpoint_local_mappings`
-  and `nearby.list`.
+* Read network state – `nodes.links`, `nodes.sessions`, `ip.local_addrs`,
+  `ip.public_ip_candidates`, `ip.default_gateway`, `nat.list_holes`,
+  `kcp.list_endpoint_local_mappings` and `nearby.list`.
 * Initiate network work and consume holes – `nodes.new_link`, `nat.punch`,
-  `nat.node_punch`, `nat.node_consume_hole`, `nat.reflect_udp`,
-  `nearby.broadcast` and `nearby.scan`.
+  `nearby.broadcast` and `nearby.scan`, and `nat.node_consume_hole` when
+  `identity` is set.
 * Control links and listeners – `nodes.add_endpoint`, `nodes.close_link`,
-  `nodes.migrate_session`, `tcp.new_ephemeral_listener`,
-  `tcp.close_ephemeral_listener`, `kcp.new_ephemeral_listener`,
-  `kcp.close_ephemeral_listener`, `kcp.set_endpoint_local_port`,
-  `kcp.remove_endpoint_local_port` and `nat.set_enabled`.
+  `tcp.new_ephemeral_listener`, `tcp.close_ephemeral_listener` and
+  `nat.set_enabled`, and `nodes.migrate_session` when `start` is set.
+
+`nodes.resolve_endpoints`, `nat.node_punch`, `nat.reflect_udp`, the four `kcp`
+listener and port operations, and the other path of `nodes.migrate_session` and
+`nat.node_consume_hole` submit
+[`mod.nodes.connect_action`](../../nodes/types/mod.nodes.connect_action.md)
+instead. A caller that holds this action holds that one too.
 
 Each of these operations submits the action with the query's caller as the
 actor. The operation submits it before it reads network state, schedules work,

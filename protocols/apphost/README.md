@@ -123,7 +123,7 @@ The `unclaimed` list holds
 [`nodes.resolve_endpoints`](../nodes/ops/nodes.resolve_endpoints.md), so the
 manager reads the node's endpoints before the claim, and another device claims
 the node by address. The operation requires
-[`mod.auth.admin_network_action`](../auth/types/mod.auth.admin_network_action.md)
+[`mod.nodes.connect_action`](../nodes/types/mod.nodes.connect_action.md)
 itself. The `tokenless` list does not hold it.
 
 * A WebSocket session is gated as an IPC session is, whatever its `Origin`

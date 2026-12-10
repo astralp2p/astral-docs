@@ -3,7 +3,7 @@
 Stop an ephemeral KCP listener running on the given UDP port. The operation fails if no ephemeral listener exists on that port.
 
 The caller must hold
-[`mod.auth.admin_network_action`](../../auth/types/mod.auth.admin_network_action.md).
+[`mod.nodes.connect_action`](../../nodes/types/mod.nodes.connect_action.md).
 The operation answers an `error_message` reading `not permitted` before any
 listener is closed when the caller is not authorized.
 

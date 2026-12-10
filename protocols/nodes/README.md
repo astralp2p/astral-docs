@@ -121,8 +121,8 @@ subject.
   holds a link with. Each push is bounded to 15 s. A failed push is not retried.
 * The message carries no endpoints. Endpoints travel only through
   `nodes.resolve_endpoints`, which answers a holder of
-  [`mod.auth.admin_network_action`](../auth/types/mod.auth.admin_network_action.md)
-  and a member of the local swarm asking about a member
+  [`mod.nodes.connect_action`](types/mod.nodes.connect_action.md), such as a
+  member of the local swarm
   ([Swarm only](ops/nodes.resolve_endpoints.md#swarm-only)).
 
 ### Receiving an announcement

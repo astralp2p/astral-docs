@@ -3,7 +3,7 @@
 Remove the local UDP port mapping for a remote KCP endpoint. The operation answers an `error_message` reading `invalid kcp endpoint` if `endpoint` cannot be parsed.
 
 The caller must hold
-[`mod.auth.admin_network_action`](../../auth/types/mod.auth.admin_network_action.md).
+[`mod.nodes.connect_action`](../../nodes/types/mod.nodes.connect_action.md).
 The operation answers an `error_message` reading `not permitted` before
 `endpoint` is parsed or any mapping changes when the caller is not authorized.
 
