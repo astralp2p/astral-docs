@@ -185,18 +185,21 @@ answers one with an approval, an offer or a decline signed by the node.
 join request at tier `privileged_member` when the user key is a software key
 held on the node; it is accepted only from a local query by the user.
 
-An entry is a signed object, stored as `swarmstate/<kind>/<object id>`, where
-the kind is a [`mod.user.entry_kind`](types/mod.user.entry_kind.md):
+An entry is a signed object, stored as `swarmstate/<object id>`. These are the
+entries:
 
-| Kind | Entry | Signed by |
-|------|-------|-----------|
-| `requests` | [`mod.user.signed_contract_request`](types/mod.user.signed_contract_request.md) | the filing node |
-| `requests` | [`mod.user.signed_join_request`](types/mod.user.signed_join_request.md) | the joining node |
-| `requests` | [`mod.user.signed_expel_request`](types/mod.user.signed_expel_request.md) | the filing member |
-| `approvals` | [`mod.user.signed_approval`](types/mod.user.signed_approval.md), of an expel request only | the answering member or the user key |
-| `declines` | [`mod.user.signed_decline`](types/mod.user.signed_decline.md) | the answering member or the user key |
-| `contracts` | [`mod.auth.signed_contract`](../auth/types/mod.auth.signed_contract.md): a membership, an app contract, or an offer | issuer and subject; an offer, the issuer only |
-| `expels` | [`mod.user.signed_expulsion`](types/mod.user.signed_expulsion.md) | the user key |
+| Entry | Signed by |
+|-------|-----------|
+| [`mod.user.signed_contract_request`](types/mod.user.signed_contract_request.md) | the filing node |
+| [`mod.user.signed_join_request`](types/mod.user.signed_join_request.md) | the carrier |
+| [`mod.user.signed_expel_request`](types/mod.user.signed_expel_request.md) | the filing member |
+| [`mod.user.signed_apphost_register_identity_request`](types/mod.user.signed_apphost_register_identity_request.md) | the app's host |
+| [`mod.user.signed_approval`](types/mod.user.signed_approval.md) | the answering member or the user key |
+| [`mod.user.signed_decline`](types/mod.user.signed_decline.md) | the answering member or the user key |
+| [`mod.user.signed_contract_proposal`](types/mod.user.signed_contract_proposal.md) | the proposing member |
+| [`mod.user.contract_signature`](types/mod.user.contract_signature.md) | none of its own: it carries the issuer's or the subject's signature on the proposal's contract |
+| [`mod.auth.signed_contract`](../auth/types/mod.auth.signed_contract.md) | issuer and subject |
+| [`mod.user.signed_expulsion`](types/mod.user.signed_expulsion.md) | the user key |
 
 An entry's ID is the object ID of the signed form exactly as stored, signatures
 included. Every reference holds that ID: an answer's `RequestID` and a
@@ -501,21 +504,12 @@ it.
 
 ### Events
 
-The module emits an event for each change of what the stored entries mean, as a
-`mod.events.event` to the node's own receivers
-([events](../events/README.md)). An event is a signal to read the entries
-again, and a receiver acts on the current state, not on the event. Each node
-emits an event for every valid entry it holds, and a receiver filters by the
-subject it serves. A node emits nothing for the entries it already holds when
-it starts.
-
-| Event | Emitted when |
-|-------|--------------|
-| [`mod.user.swarm_request_filed`](types/mod.user.swarm_request_filed.md) | a valid request appears |
-| [`mod.user.swarm_offer_added`](types/mod.user.swarm_offer_added.md) | a valid offer appears: its request is live and not declined, and its issuer is not expelled |
-| [`mod.user.swarm_contract_added`](types/mod.user.swarm_contract_added.md) | a contract that counts appears: both signatures are valid |
-| [`mod.user.swarm_request_approved`](types/mod.user.swarm_request_approved.md) | an expel request gets a counting approval, or the user key's expulsion of its subject |
-| [`mod.user.swarm_request_declined`](types/mod.user.swarm_request_declined.md) | a request's status becomes `declined` |
-| [`mod.user.swarm_request_expired`](types/mod.user.swarm_request_expired.md) | a request's status becomes `expired` |
-| [`mod.user.swarm_node_banned`](types/mod.user.swarm_node_banned.md) | a valid expulsion of a node takes effect on this node |
-| [`mod.user.swarm_member_joined`](types/mod.user.swarm_member_joined.md), [`mod.user.swarm_member_left`](types/mod.user.swarm_member_left.md) | the set of members changes |
+The module emits no event for an entry of SwarmState. The only events it emits,
+as a `mod.events.event` to the node's own receivers
+([events](../events/README.md)), are
+[`mod.user.swarm_member_joined`](types/mod.user.swarm_member_joined.md) and
+[`mod.user.swarm_member_left`](types/mod.user.swarm_member_left.md), one for
+each node that enters or leaves the local swarm member set. A receiver reads
+the stored entries with the operations of [Synchronisation](#synchronisation).
+[`mod.user.swarm_node_banned`](types/mod.user.swarm_node_banned.md) is defined,
+and the module does not emit it.
