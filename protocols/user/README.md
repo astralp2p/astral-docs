@@ -17,17 +17,14 @@ The user key signs every `privileged_member` membership in a ceremony.
 `user.bootstrap` claims a node without an active contract in one call: it
 derives the user's key from BIP-39 words, signs the node's privileged
 membership for both parties, activates it and issues an access token for the
-user. `user.accept_contract` activates a privileged membership already signed
-by the user key and by this node (node setup and the cold-card path).
-`user.derive_identity` answers the user that words derive and changes nothing.
+user. `user.derive_identity` answers the user that words derive and changes nothing.
 `user.mnemonic` answers the words `user.bootstrap` stored, to the user or the
 manager, for a later backup; `user.forget_mnemonic` deletes them.
 [`user.join`](ops/user.join.md) makes a node without an active contract ask to
 join through a `trusted` or `privileged_member` node, its carrier, with a join
 request; the carrier writes it into SwarmState with
 [`user.carry_join`](ops/user.carry_join.md) and signs the membership with the
-joiner in that session ([Joins](#joins)). `user.introduce` pushes a claimed node's active
-contract to a member of its user's swarm. Only the user expels: `user.expel`
+joiner in that session ([Joins](#joins)). Only the user expels: `user.expel`
 needs `mod.user.expel_action`, signs the ban with the user key and adds it to
 SwarmState; the list of bans is inspectable via `user.list_expelled`. Banned
 nodes hold a `mod.user.signed_expulsion`.
@@ -51,11 +48,10 @@ except `user.contract` — `user.info`, `user.list_siblings`,
 `user.swarm_status`, `user.list_expelled`,
 [`user.swarm_requests`](ops/user.swarm_requests.md),
 [`user.follow_swarm_state`](ops/user.follow_swarm_state.md) and
-[`user.read_swarm_state_entry`](ops/user.read_swarm_state_entry.md) — and
-`user.new_node_contract` when `user` is omitted on a claimed node.
+[`user.read_swarm_state_entry`](ops/user.read_swarm_state_entry.md).
 `user.contract` asks for no action and answers every directly linked caller.
 `mod.user.admin_swarm_action` covers every change to what the swarm holds —
-`user.introduce` and `user.answer_request`.
+`user.answer_request`.
 `mod.user.expel_action` covers `user.expel`. The handler of each decides who
 holds it ([auth, Authority in a
 swarm](../auth/README.md#authority-in-a-swarm)): the user holds
@@ -110,21 +106,13 @@ node without an active contract refuses no node. On the node that issues the
 expulsion, the answer ends the direct push of the expulsion to the expelled
 node, so that push completes before the node closes its links with it.
 
-A node contacts the nodes [`nearby`](../nearby/README.md) finds on the local
-network only when the peer's `mod.nearby.peer_seen` names the node's own user.
-It links at once to such a peer that is a member of its local swarm and is not
-linked, instead of waiting out the link's backoff of up to 15 minutes. It
-contacts any other such peer at most once a minute, and at most once an hour
-after the peer's contract failed the check. A failed link or query holds the next
-attempt for a minute only. The node keeps these limits for at most 512 peers; when
-it holds 512, it forgets the peer whose next attempt comes first. It links to the peer at the
-endpoints nearby resolves, reads the peer's contract with `user.contract`, and
-checks it: a node contract issued by the node's user to the peer, both
-signatures valid, not expired, and the peer not expelled. Only when the check
-passes does the node introduce itself as `user.introduce` does: it pushes its
-active contract, and the two synchronise. A failed check sends nothing of the
-node's own. Unowned nodes and nodes of other users are listed, never contacted.
-A `user.introduce` call is unaffected.
+A node acts on a [`mod.nearby.peer_seen`](../nearby/types/mod.nearby.peer_seen.md)
+only when it names the node's own user. It links at once to a peer that is a
+member of its local swarm and is not linked, instead of waiting out the link's
+backoff of up to 15 minutes. It ignores every other peer: a node of its user
+that is no member enters the swarm through a join ([Joins](#joins)), and the
+node reads no contract of a peer and pushes none of its own. Unowned nodes and
+nodes of other users are listed by `nearby`, never contacted.
 
 The active contract is validated on every application — the issuer's signature,
 the subject's signature, subject identity match, remaining validity, and one
@@ -180,9 +168,7 @@ A request stays answerable for at most 1 hour: its `Timeout` is after its
 hour. Its status is a [`mod.user.request_status`](types/mod.user.request_status.md),
 derived from the stored entries and never stored. Who may answer a request
 depends on the answerer's [tier](types/mod.user.tier.md), as
-[`mod.user.approval`](types/mod.user.approval.md) lists. The merge check decides
-each offered entry with a
-[`mod.user.entry_verdict`](types/mod.user.entry_verdict.md).
+[`mod.user.approval`](types/mod.user.approval.md) lists.
 
 An answer is a reaction to a request and gives no authority to anything. What a
 request yields is a contract, and the contract's authority is its own two

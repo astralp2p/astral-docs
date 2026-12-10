@@ -13,7 +13,7 @@ binding as the policy's delegate, with the manager as `identity`.
   `apphost.request_grant` (removed),
   `user.request_membership` (removed),
   `user.accept_membership` (removed) and
-  [`user.accept_contract`](../../user/ops/user.accept_contract.md).
+  `user.accept_contract` (removed).
 * Operation (string8) – The operation the node queries on the manager for each
   decision. Required.
 * Timeout (duration) – How long the node waits for one answer. Zero waits 10

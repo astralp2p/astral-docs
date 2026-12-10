@@ -20,8 +20,7 @@
   * A `nonce64` parameter is named for what the nonce identifies: `query_id`,
     `link_id`, `session_id`.
   * A parameter naming an identity by its role in the operation keeps the
-    role's name: `user.new_node_contract` takes `user` and `node`, and
-    `shell.shell` takes `as`.
+    role's name: `user.join` takes `node`, and `shell.shell` takes `as`.
 * The `Target` of a [`Query`](../core-definitions/query.md) is the identity the
   query is routed to, such as the `target:` prefix of
   [`astral-query`](../tools/astral-query.md). It is not an operation parameter.

@@ -11,11 +11,9 @@ One action gates every read op in the `user` protocol except `user.contract`
 [`user.swarm_requests`](../ops/user.swarm_requests.md),
 `user.follow_swarm_state` and `user.read_swarm_state_entry` — and
 `apphost.hosts`. Between them they answer one question: who belongs to this
-swarm and what its state holds. `user.new_node_contract` asks it when `user` is
-omitted on a node with an active contract, since its default user is the active
-contract's issuer. [`user.contract`](../ops/user.contract.md) asks for no action:
-it answers the active contract to every caller that holds a direct link to the
-node.
+swarm and what its state holds. [`user.contract`](../ops/user.contract.md) asks
+for no action: it answers the active contract to every caller that holds a
+direct link to the node.
 
 Two handlers decide it, and only on a node with an active contract. One allows
 the user identity and this node itself, and is not node-local, so a contract the

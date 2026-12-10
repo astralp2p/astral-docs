@@ -8,7 +8,7 @@ and an access token for that user.
 
 * Identity (identity) – The user, the issuer of the node's active contract.
 * Mnemonic (string16) – The BIP-39 words the node generated, separated by
-  single spaces. Empty when the caller sent the words.
+  single spaces. Empty when the caller sent the words or named a key.
 * Token (string8) – An access token issued for the user, valid for 365 days.
   An [apphost](../../apphost/README.md) session that authenticates with it acts
   as the user.

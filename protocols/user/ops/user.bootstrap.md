@@ -3,7 +3,8 @@
 Claim this node, which has no active contract, for a user in one call. The user's key is derived
 from BIP-39 words along the path `m/1791'/0'/0'/0/0`, the path a Coldcard
 derives its Astral key on. The words arrive in the input stream, or the node
-generates 24 words when `generate` is set. The node signs the claim contract as
+generates 24 words when `generate` is set. With `key`, the node reads no words
+and the user is the identity `key` names. The node signs the claim contract as
 the user, with the derived key held in memory, and as itself. The node then
 validates the contract, stores and indexes the user's private key, stores the
 words as a [`mod.user.mnemonic`](../types/mod.user.mnemonic.md), stores the
@@ -11,15 +12,11 @@ contract, and sets the contract as the active contract. Last, the node issues
 an access token for the user. The reply is a
 [`mod.user.bootstrap_result`](../types/mod.user.bootstrap_result.md).
 
-`user.bootstrap` is the one-call form of [node setup](../../../topics/user-and-swarm.md#one-call). It claims the node with the
-same contract as the chain
-[`bip137sig.seed`](../../bip137sig/ops/bip137sig.seed.md),
-[`bip137sig.derive_key`](../../bip137sig/ops/bip137sig.derive_key.md),
-[`objects.store`](../../objects/ops/objects.store.md),
-[`user.new_node_contract`](user.new_node_contract.md),
-[`auth.sign_contract`](../../auth/ops/auth.sign_contract.md) and
-[`user.accept_contract`](user.accept_contract.md). The contract carries the
-permits of `user.new_node_contract` and expires 365 days after the call.
+`user.bootstrap` is the one-call form of [node setup](../../../topics/user-and-swarm.md#one-call). The claim
+contract is a `privileged_member` membership from the user to this node, with
+one permit, no constraints and no `RequestID`. It expires 365 days after the
+call. The node signs it inside the operation and never through
+[`auth.sign_contract`](../../auth/ops/auth.sign_contract.md).
 
 The node refuses the query in these cases, in this order:
 
@@ -33,13 +30,27 @@ The node refuses the query in these cases, in this order:
   The manager calls with its App token.
 
 The node signs the claim contract as the node, whether the caller is the node
-or the manager. The claim contract passes the claim rule of
-[`auth.sign_contract`](../../auth/ops/auth.sign_contract.md) before any
-signature. A user the rule refuses is answered with an `error_message`, and the
-node is unchanged. A user the node has had re-claims it with the same words once
-its contract has expired or is cleared.
+or the manager. A user the node has had claims it again once its contract has
+expired or is cleared.
 
-The words never appear in a log line. The node stores the words, generated or
+With `key`, the node claims itself for the user that `key` names. It reads no
+words, derives no key and stores no key and no words. It signs the claim
+contract as the user through the signer that holds the user's key:
+
+* A key that the node indexes signs at once, so the node or the manager may
+  claim the node again for that user.
+* A key that a signer holds, registered with
+  [`crypto.register_signer`](../../crypto/ops/crypto.register_signer.md), such
+  as a [Coldcard](../../coldcard/README.md)'s, signs after the device asks for a press. The call waits for the
+  press, 5 minutes by default (`signer_timeout` in `crypto.yaml`), and does not
+  retry. A press that does not come answers an error and leaves the node
+  `unclaimed`.
+
+`key` excludes `generate` and `passphrase`: a call that names them with `key`
+is answered `key excludes generate and passphrase`. The reply holds `key` as its
+`Identity` and an empty `Mnemonic`.
+
+The words never appear in a log line. Without `key`, the node stores the words, generated or
 sent, as a [`mod.user.mnemonic`](../types/mod.user.mnemonic.md) in its default
 repository, so the user can back them up later with
 [`user.mnemonic`](user.mnemonic.md). The passphrase is never stored. A repeat
@@ -67,29 +78,39 @@ the node claimed.
 ## Arguments
 
 * generate (bool, optional) – When true, the node generates 24 words from 256
-  bits of entropy and reads no input. Defaults to false.
+  bits of entropy and reads no input. Defaults to false. Excluded by `key`.
 * passphrase (string, optional) – BIP-39 passphrase of the seed. Defaults to
-  empty.
+  empty. Excluded by `key`.
+* key (identity, optional) – Key mode: the user the claim names. The node reads
+  no words, and a signer that holds the key signs the claim. Excludes `generate`
+  and `passphrase`.
 * in (string) – Optional input stream format (e.g. `json`).
 * out (string) – Optional output stream format (e.g. `json`).
-* (stream) – Without `generate`: one `string16` holding the BIP-39 words,
-  separated by whitespace.
+* (stream) – Without `generate` and without `key`: one `string16` holding the
+  BIP-39 words, separated by whitespace.
 
 ## Returned objects
 
 The query is answered with the `error_message` named in the cases above.
 Otherwise the operation returns one of:
 * A `mod.user.bootstrap_result` once the node is claimed. Its `Mnemonic` holds
-  the generated words, and is empty when the caller sent the words. Its `Token`
-  holds the user's access token.
+  the generated words, and is empty when the caller sent the words or named a
+  `key`. Its `Token` holds the user's access token.
 * An `error_message` reading `invalid mnemonic` or
   `mnemonic must be 12, 15, 18, 21, or 24 words` if the words are not valid
   BIP-39 words.
-* An `error_message` reading
-  `claim refused: the claim rule of auth.sign_contract refuses this user` if the
-  claim rule refuses the user.
+* An `error_message` reading `key excludes generate and passphrase` if the
+  query names `key` with `generate` or `passphrase`.
+* An `error_message` reading `no signing scheme available for key secp256k1:<hex>: …`
+  if `key` is given and no signer holds the key: the node indexes no
+  `mod.crypto.private_key` for it and no `crypto.register_signer` binding holds
+  it.
+* An `error_message` carrying the signer's own reason if the signer refuses the
+  claim contract or does not answer in time, such as a press declined on the
+  device.
 * An `error_message` reading `user key derivation requires the bip137sig module`
-  if the node runs without the `bip137sig` module.
+  if the node runs without the `bip137sig` module. Key mode needs no such
+  module.
 * An `error_message` reading `the node has an active contract` if another
   claim completes after this query is accepted and before this claim.
 * An `error_message` if the input is missing or is not a `string16`, or if word
@@ -106,5 +127,10 @@ $ astral-query user.bootstrap -generate true -out json
 ```shellsession
 $ echo '{"Type":"string16","Object":"penalty stadium garlic ... rifle fitness garage"}' \
     | astral-query user.bootstrap -in json -out json
+{"Type":"mod.user.bootstrap_result","Object":{"Identity":"02a1...","Mnemonic":"","Token":"b9c2e1a3d4f5867a"}}
+```
+
+```shellsession
+$ astral-query user.bootstrap -key 02a1... -out json
 {"Type":"mod.user.bootstrap_result","Object":{"Identity":"02a1...","Mnemonic":"","Token":"b9c2e1a3d4f5867a"}}
 ```

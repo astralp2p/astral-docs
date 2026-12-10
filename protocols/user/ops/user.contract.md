@@ -1,9 +1,10 @@
 # user.contract
 
 Return the node's active contract to a caller that holds a direct link to the
-node. A node that finds a peer of its own user through
-[nearby](../../nearby/README.md) reads the peer's contract with this operation
-and checks it before it introduces itself to the peer ([user](../README.md)).
+node. The operation is a read for external clients, such as a tool that shows
+which user a node belongs to ([user](../README.md)). The `user` module of a
+node reads no peer's contract with it: a node enters a swarm through
+[`user.join`](user.join.md), and SwarmState carries every membership.
 
 The node refuses the query in these cases, in this order:
 
@@ -20,7 +21,7 @@ the node, and is answered `not permitted`.
 
 The contract names the node's user. Its permits show whether the node is a
 management node ([user](../README.md)). Its expiry, by default 365 days after
-the contract was made, shows when the user claimed or adopted the node. Every
+the contract was made, shows when the user claimed the node or the node joined the swarm. Every
 node that links to this node reads the contract, also a node outside the
 user's swarm. In mode `1` (Visible) every node on the local
 network learns this node's identity from its

@@ -20,30 +20,10 @@ issuer is checked first, then the subject. A refused issuer answers
 for a caller that arrives as the node and names the node. A refused contract
 reaches no key.
 
-One contract passes without the signer rule: the claim contract of
-[node setup](../../../topics/node-setup.md).
-The node signs it while all of these hold:
-
-* The caller is the node. A local caller that presents no identity is
-  rewritten to the node's identity.
-* The subject is the node. The issuer is not the node.
-* The contract is the privileged membership
-  [`user.new_node_contract`](../../user/ops/user.new_node_contract.md) writes:
-  exactly one permit, `mod.user.privileged_member_action`, with delegation 0
-  and no constraints, and no `RequestID`.
-* The contract expires more than 1 hour from now and at most 365 days and
-  1 hour from now. 365 days is the default validity of
-  `user.new_node_contract`.
-* The node holds no active contract: it is `fresh` or `unclaimed`.
-
-The rule reads nothing of the issuer's history. A user the node has had
-re-claims it once its contract is cleared or has expired. An identity the node
-minted through [`apphost.register`](../../apphost/ops/apphost.register.md),
-[`messaging.create_mailbox`](../../messaging/ops/messaging.create_mailbox.md) or
-[`mcp.create_agent`](../../mcp/ops/mcp.create_agent.md) passes as issuer.
-
-[`user.bootstrap`](../../user/ops/user.bootstrap.md) applies the same rule to
-the claim contract it signs.
+No contract passes without the signer rule, the node's own session included.
+The node signs the claim contract of [node setup](../../../topics/node-setup.md)
+inside [`user.bootstrap`](../../user/ops/user.bootstrap.md), with the user's key
+and its own, and never through this operation.
 
 An authorized contract is signed as the issuer, then as the subject. The node
 must hold the private keys of both parties. A missing issuer key fails with:

@@ -83,7 +83,7 @@ link. A linked peer that holds no grant reaches these operations:
   the contract was made, shows when the user claimed or adopted the node.
   Before the claim `user.contract` answers `no active contract`.
 * On a `fresh` or `unclaimed` node only:
-  [`user.accept_contract`](../protocols/user/ops/user.accept_contract.md),
+  `user.accept_contract` (removed),
   `user.accept_membership` (removed),
   and [`user.info`](../protocols/user/ops/user.info.md), which answers the
   node's `State` and `Manager`. The apphost gate does not apply to a linked

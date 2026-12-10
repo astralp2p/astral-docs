@@ -81,10 +81,7 @@ subject.
 ### First-hand notice
 
 * A first-hand pull is a pull of a member's endpoints from that member itself.
-  A node starts one on its first link to a member and on a membership contract
-  that the subject itself pushes, which is how a node that joins with
-  `user.introduce` reaches its first sibling before that sibling lists it in its
-  local swarm.
+  A node starts one on its first link to a member.
 * After a first-hand pull ends, the node forwards one
   [`mod.nodes.endpoints_changed_message`](types/mod.nodes.endpoints_changed_message.md)
   with `Subject` set to that member, as in step 4 of
