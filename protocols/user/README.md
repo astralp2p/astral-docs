@@ -11,6 +11,8 @@ members are the identities whose membership holds there. Once a node has an acti
 it can serve information about the user (`user.info`) and enumerate the swarm
 (`user.swarm_status`, `user.list_siblings`). `user.contract` answers the active
 contract to any caller that holds a direct link to the node.
+[User State](../../topics/user-state.md) draws the states a node passes through
+with respect to its user.
 
 The user key signs every membership. `user.bootstrap` claims a node without an
 active contract in one call: it derives the user's key from BIP-39 words, signs
@@ -134,6 +136,9 @@ the subject's signature, subject identity match, remaining validity, and one
 tier permit — so a stored value that fails validation never takes effect.
 
 ## SwarmState entries
+
+[User State](../../topics/user-state.md#swarmstate-entries) draws the entries
+below, how answers and results name a request, and a request's life.
 
 The `user` protocol defines the entry types of SwarmState, the signed record of
 who belongs to a user's swarm and what its members asked for and were given.

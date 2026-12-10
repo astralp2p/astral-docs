@@ -61,7 +61,7 @@ answer
        +-- app registration --> signed_approval
 ```
 
-The entries reach the node that waits on the request, such as the carrier of a join or the filer of an expel request, by the pull of SwarmState ([User, Synchronisation](../README.md#synchronisation)). A decline does not end that wait.
+The entries reach the node that waits on the request, such as the carrier of a join or the filer of an expel request, by the pull of SwarmState ([User, Synchronisation](../README.md#synchronisation)). A decline does not end that wait. [User State, A request's life](../../../topics/user-state.md#a-requests-life) draws the status of the request, which no answer changes, and [Requests and answers](../README.md#requests-and-answers) states the rules.
 
 ## Arguments
 

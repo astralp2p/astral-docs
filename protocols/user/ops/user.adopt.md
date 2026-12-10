@@ -76,7 +76,7 @@ Caller           Adopter                Joiner               User key holder
   |<-- membership -|                       |                    |
 ```
 
-Of the two branches after step (2), the call takes the first when the caller is the user and this node holds the user key: the call is the user's approval. In every other case the request waits until the user answers it with [`user.answer_request`](user.answer_request.md) on a node that holds the key.
+Of the two branches after step (2), the call takes the first when the caller is the user and this node holds the user key: the call is the user's approval. In every other case the request waits until the user answers it with [`user.answer_request`](user.answer_request.md) on a node that holds the key. [User State](../../../topics/user-state.md#a-node-and-its-user) draws the states `node` passes through.
 
 ## Arguments
 

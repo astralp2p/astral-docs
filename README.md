@@ -97,6 +97,7 @@ Contents:
   * Narratives
     * [Node Setup](topics/node-setup.md) - start here: how a new node gets a manager and an owner, its three states, what guards it, and how a distribution differs from a test node
     * [User and Swarm](topics/user-and-swarm.md) - what a user and a swarm are, the user key, claiming a node in one call or step by step, joining a swarm, losing the owner, and the refusals
+    * [User State](topics/user-state.md) - a node's states with respect to the user, the SwarmState entry kinds and how answers and results name requests, a request's life, and where each flow is drawn
     * [Node Policies](topics/node-policies.md) - the gate in each node state, the five admission policies, their config values and delegates, approval apps, and the distribution and test configurations
     * [Session Identity](topics/session-identity.md) - every query runs as an identity: what the gate admits with and without a token in each node state, the settings that change it, and the node's token
     * [Node Exposure](topics/node-exposure.md) - what a fresh node opens: each surface's default bind, who reaches it before and after the claim, what a linked peer reaches, the setting that closes it, and how a node outside the swarm reaches the node

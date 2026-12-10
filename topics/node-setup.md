@@ -59,6 +59,9 @@ manager to any session the gate lets through.
 * `claimed` – a user owns the node: it holds an active contract the user
   signed.
 
+[User State](user-state.md#a-node-and-its-user) draws `claimed` in more detail:
+the tier of the membership, a membership past its expiry, and an expulsion.
+
 A node never goes back to `fresh`. A node whose contract expired, or whose user
 expelled it, is `unclaimed`, so the first local app that comes along cannot
 make itself the manager of a node that already had an owner. The node records

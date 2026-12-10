@@ -50,6 +50,8 @@ the swarm of its own user is its [`Local Swarm`](../core-definitions/local-swarm
   Every member keeps the same set in its own [VFS](../protocols/vfs/README.md)
   under `/swarmstate`. A node admits an entry only when it rests on the user or
   on a member, and an entry that rests on neither is never stored or passed on.
+  [User State](user-state.md#swarmstate-entries) draws the entries and how they
+  name the requests.
 * A node with a user pulls what it lacks from every linked peer, with
   [`user.follow_swarm_state`](../protocols/user/ops/user.follow_swarm_state.md)
   and

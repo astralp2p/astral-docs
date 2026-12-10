@@ -46,7 +46,7 @@ Caller                         Filing node                  User key holder
   |<-- the expulsion, eos --------|                             |
 ```
 
-When the request's `Timeout` passes before the expulsion reaches this node, the operation answers `request expired` in place of the expulsion. From the user's signature on, the ban runs as the [`user.expel`](user.expel.md#sequence) chart draws it from step (1), on every node that stores the expulsion. The node that signs it pushes it to X only when it is linked with X.
+When the request's `Timeout` passes before the expulsion reaches this node, the operation answers `request expired` in place of the expulsion. From the user's signature on, the ban runs as the [`user.expel`](user.expel.md#sequence) chart draws it from step (1), on every node that stores the expulsion. The node that signs it pushes it to X only when it is linked with X. [User State, A request's life](../../../topics/user-state.md#a-requests-life) draws the status of the request.
 
 ## Arguments
 

@@ -19,6 +19,8 @@ each request.
 
 When more than one applies, the first listed wins, so a result that arrives
 after the Timeout makes the request `fulfilled`.
+[User State, A request's life](../../../topics/user-state.md#a-requests-life)
+draws the three values as states.
 
 The result of a request is one entry that names the request as its `RequestID`
 and has the identity the request is for as its `Subject`:

@@ -1,0 +1,179 @@
+# User State
+
+A [`Node`](../core-definitions/node.md) belongs to at most one
+[`User`](../core-definitions/user.md), and the nodes of one user form that
+user's [`Swarm`](../core-definitions/swarm.md). This page draws that relation
+three ways: the states a node passes through with respect to its user, the
+entries of SwarmState and how they name the requests, and the life of one
+request. [User and Swarm](user-and-swarm.md) explains the user and the swarm in
+plain words, and [Node Setup, Three states](node-setup.md#three-states) the
+three states that [`user.info`](../protocols/user/ops/user.info.md) reports.
+
+## A node and its user
+
+The diagram takes the three states of Node Setup and splits `claimed` by the
+node's membership: in force, or past its expiry. Each arrow names the operation
+or the event that moves the node.
+
+```text
+               appoint a manager
+    fresh  ──────────────────────►  unclaimed  ◄──────────────────┐
+      │                                 │                         │
+      │ user.adopt                      │ user.bootstrap,         │
+      │                                 │ user.join or            │
+      │                                 │ user.adopt              │
+      └────────────────┬────────────────┘                         │
+                       ▼                                          │
+               claimed, in force ─────────────────────────────────┤
+               member, trusted or         the user's expulsion    │
+               privileged_member          reaches it              │
+                       │                                          │
+                       │ the membership's expiry passes           │
+                       ▼                                          │
+               claimed, expired ──────────────────────────────────┘
+                                          the expulsion reaches it,
+                                          or the node restarts
+```
+
+* The tier is fixed when the node gets its membership.
+  [`user.bootstrap`](../protocols/user/ops/user.bootstrap.md) claims the node as
+  `privileged_member`, and [`user.join`](../protocols/user/ops/user.join.md) or
+  [`user.adopt`](../protocols/user/ops/user.adopt.md) at the tier asked for,
+  `member` when none is named. A node that is a member already gets no new
+  request from [`user.carry_join`](../protocols/user/ops/user.carry_join.md), so
+  a tier never changes. [`mod.user.tier`](../protocols/user/types/mod.user.tier.md)
+  lists what each tier may do.
+* Under the default gate, `user.bootstrap` and `user.join` run on an
+  `unclaimed` node only. The invitation of `user.adopt` arrives over a link,
+  which the gate does not judge, so it claims a `fresh` node too.
+* An expired membership stays the node's active contract until the node
+  restarts, so `user.info` still reads `claimed`. The auth index no longer
+  counts it, so the node has no tier and is no member, on itself and on every
+  peer. At the next start the node clears the expired contract.
+* An expulsion reaches the expelled node in a push from a node linked with it,
+  or in its pull of SwarmState, and the node applies the one its own copy holds
+  again at each start. The node then closes its links with the members and
+  clears its active contract
+  ([`user.expel`](../protocols/user/ops/user.expel.md#sequence)).
+* Every join path refuses an expelled node: the carrier, the adopter, the
+  user's approval and the joiner's own check of the carrier's membership. No
+  operation lifts a ban, and the user is never expelled.
+* A node never goes back to `fresh`: it records that it was owned.
+
+## SwarmState entries
+
+SwarmState holds four kinds of request and the entries that answer them. Each
+arrow points from an entry to the entry it names, and its label is the field
+that names it.
+
+```text
+      ┌────────────────────────────────────────────────────────────┐
+      │ request: a contract, join, expel or app registration       │
+      │ request, signed by its filer                               │
+      └────────────────────────────────────────────────────────────┘
+              ▲                     ▲                     ▲
+    RequestID │           Contract. │                     │ RequestID, and
+              │           RequestID │                     │ Subject is the
+              │                     │                     │ request's subject
+    ┌─────────┴──────────┐  ┌───────┴────────┐    ┌───────┴──────────┐
+    │ approval or        │  │ proposal of a  │    │ result: a        │
+    │ decline            │  │ contract       │    │ contract or an   │
+    └────────────────────┘  └───────┬────────┘    │ expulsion        │
+                                    ▲             └──────────────────┘
+                         ProposalID │
+                            ┌───────┴────────┐
+                            │ signature of a │
+                            │ party          │
+                            └────────────────┘
+```
+
+* **Requests.** A
+  [`mod.user.signed_contract_request`](../protocols/user/types/mod.user.signed_contract_request.md)
+  is filed by an app's host, for the identity it names; a
+  [`mod.user.signed_join_request`](../protocols/user/types/mod.user.signed_join_request.md)
+  by the carrier, for the joiner; a
+  [`mod.user.signed_expel_request`](../protocols/user/types/mod.user.signed_expel_request.md)
+  by a member, for the node to expel; and a
+  [`mod.user.signed_apphost_register_identity_request`](../protocols/user/types/mod.user.signed_apphost_register_identity_request.md)
+  by an app's host, for itself. Each carries one signature, its filer's, and a
+  `Timeout` at most 1 hour after its `FiledAt`. SwarmState admits it once its
+  filer is a member.
+* **Answers.**
+  [`mod.user.signed_approval`](../protocols/user/types/mod.user.signed_approval.md)
+  and [`mod.user.signed_decline`](../protocols/user/types/mod.user.signed_decline.md)
+  name the request in `RequestID`. An approval answers an app registration or a
+  contract request only; a decline answers any kind. A
+  [`mod.user.signed_contract_proposal`](../protocols/user/types/mod.user.signed_contract_proposal.md)
+  puts up a contract whose `RequestID` names the request, and a
+  [`mod.user.contract_signature`](../protocols/user/types/mod.user.contract_signature.md)
+  carries one party's signature on that contract and names the proposal in
+  `ProposalID`. No answer ends the request or changes its status.
+* **Results.** A
+  [`mod.auth.signed_contract`](../protocols/auth/types/mod.auth.signed_contract.md)
+  that names the request in `RequestID` and has the request's subject as
+  `Subject` ends a join request, a contract request or an app registration
+  request: the joiner's membership, the contract to the identity a contract
+  request names, or the app's relay contract to its host. Every node that holds
+  the proposal of a membership and both signatures on it assembles the
+  membership ([user, Two signatures](../protocols/user/README.md#two-signatures)).
+  A
+  [`mod.user.signed_expulsion`](../protocols/user/types/mod.user.signed_expulsion.md)
+  that names the request ends an expel request. `user.expel` signs an
+  expulsion with no `RequestID`, which ends no request.
+* **IDs.** Every reference holds the entry ID of the signed form as stored,
+  signatures included, not the ID of the unsigned body
+  ([user, SwarmState entries](../protocols/user/README.md#swarmstate-entries)).
+
+## A request's life
+
+A request's status is derived from SwarmState when it is read, and never
+stored ([`mod.user.request_status`](../protocols/user/types/mod.user.request_status.md)).
+
+```text
+            the filer adds the signed request
+                        │
+                        ▼
+                  ┌──────────┐     a result enters          ┌───────────┐
+  an answer ────► │   open   │ ───────────────────────────► │ fulfilled │
+  (no change)     └──────────┘                              └───────────┘
+                        │                                         ▲
+                        │ the Timeout passes                      │
+                        ▼                                         │
+                  ┌──────────┐     a result enters                │
+  an answer ────► │ expired  │ ───────────────────────────────────┘
+  (no change)     └──────────┘
+```
+
+* A result wins: a request whose result SwarmState holds is `fulfilled`,
+  whatever its `Timeout`. A result can still enter after the `Timeout`, for
+  example a contract assembled from signatures given before it, since the
+  assembly reads no clock.
+* After the `Timeout`,
+  [`user.answer_request`](../protocols/user/ops/user.answer_request.md) refuses
+  the request with `request expired`, so no new answer is signed.
+* Nothing leaves the set. An expired request stays, and counts toward no cap
+  on open requests, so a new call files a new request.
+* [`user.carry_join`](../protocols/user/ops/user.carry_join.md),
+  [`user.file_expel_request`](../protocols/user/ops/user.file_expel_request.md)
+  and
+  [`apphost.request_contract`](../protocols/apphost/ops/apphost.request_contract.md)
+  wait for the result while their caller stays connected, and answer
+  `request expired` at the `Timeout`. No answer ends the wait, a decline
+  included.
+
+## Where each flow is drawn
+
+* [user, Joins](../protocols/user/README.md#joins) – a join through a carrier,
+  from the caller of `user.join` to the node that signs with the user key.
+* [`user.adopt`](../protocols/user/ops/user.adopt.md#sequence) – the same join,
+  started by the carrier.
+* [`user.introduce`](../protocols/user/ops/user.introduce.md#sequence) – two
+  members that meet through a read of SwarmState.
+* [`user.answer_request`](../protocols/user/ops/user.answer_request.md#sequence)
+  – one answer, and the entries it adds by the kind of the request.
+* [`user.expel`](../protocols/user/ops/user.expel.md#sequence) – the ban, the
+  push to the expelled node and the sync to the members.
+* [`user.file_expel_request`](../protocols/user/ops/user.file_expel_request.md#sequence)
+  – a member's request that the user expel a node.
+* [user, Synchronisation](../protocols/user/README.md#synchronisation) – the
+  pull of SwarmState from one linked peer.

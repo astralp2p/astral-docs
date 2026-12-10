@@ -46,7 +46,7 @@ Caller         Node, user key           X, expelled         Other members
   |                 |                       |<-- push ----------|
 ```
 
-The node answers the caller once the expulsion is in SwarmState; the push to X runs aside. A node refuses X's links once X has answered a push from it, by accepting or by refusing it. When X does not answer, the push repeats the next time the node gains a link with X. X accepts only an expulsion that names it and that its user issued, and is `unclaimed` after it.
+The node answers the caller once the expulsion is in SwarmState; the push to X runs aside. A node refuses X's links once X has answered a push from it, by accepting or by refusing it. When X does not answer, the push repeats the next time the node gains a link with X. X accepts only an expulsion that names it and that its user issued, and is `unclaimed` after it ([User State](../../../topics/user-state.md#a-node-and-its-user)). [`user.file_expel_request`](user.file_expel_request.md#sequence) draws the path through a request.
 
 ## Arguments
 

@@ -66,7 +66,7 @@ Caller               A, this node                         B, the named node
   |<-- ack -------------|                                     |
 ```
 
-When B refuses the read, B answers `not permitted` in place of the first entry ID, and the operation ends with that refusal. When the bound of 30 seconds passes before this node counts B as a member, the operation answers the `error_message` that starts with `wait for the membership of`.
+When B refuses the read, B answers `not permitted` in place of the first entry ID, and the operation ends with that refusal. When the bound of 30 seconds passes before this node counts B as a member, the operation answers the `error_message` that starts with `wait for the membership of`. [User State](../../../topics/user-state.md#swarmstate-entries) draws the entries the two nodes then pull from each other.
 
 ## Arguments
 
