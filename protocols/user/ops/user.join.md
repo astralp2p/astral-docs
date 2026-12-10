@@ -22,15 +22,17 @@ A join through another carrier is a new request. A decline of the request does n
 
 The node refuses the query in these cases, in this order:
 
+* The query is no invitation, and the caller is neither the node nor the node's
+  [manager](../../sys/README.md#manager): answered with `not permitted`. A
+  local caller that presents no identity is rewritten to the node's identity.
+  The manager calls with its App token. The caller is checked before the
+  origin: the invitation is the only network query the operation admits, so a
+  caller that does not invite has no origin worth naming.
 * The query is no invitation, and its origin is `network`, `mcp` or any origin
   other than local: answered with an `error_message` reading
   `origin not allowed: <origin>`.
 * The node has an active contract: answered with an `error_message` reading
   `node already claimed`.
-* The query is no invitation, and the caller is neither the node nor the node's
-  [manager](../../sys/README.md#manager): answered with `not permitted`. A
-  local caller that presents no identity is rewritten to the node's identity.
-  The manager calls with its App token.
 * `node` does not resolve: answered with an `error_message` reading
   `unknown identity`.
 * `node` resolves to the anonymous identity: answered with `zero identity`.
@@ -89,9 +91,11 @@ shows the commands.
 
 ## Invitation
 
-An unclaimed node also admits a query from the carrier it names. A query of any
-origin whose caller is the node that `node` resolves to is an invitation: the
-carrier asks this node to join through itself. [`user.adopt`](user.adopt.md) on
+An unclaimed node also admits a query from the carrier it names. A query that
+arrives over a link from the node that `node` resolves to is an invitation: the
+carrier asks this node to join through itself. A local session, and a remote
+`bind_http` client ([HTTP Transport](../../../topics/http-transport.md)), are
+not, whatever their caller. [`user.adopt`](user.adopt.md) on
 the carrier sends it, as the carrier, with the carrier as `node` and the `tier`
 the adopter asked for. The join then runs as above. This node still signs the
 proposal of its own membership, and the user still signs the approval, so an
@@ -99,7 +103,8 @@ invitation adds no way around SwarmState.
 
 The invitation arrives over a link, not through an apphost session, so the
 default gate ([Gate](../../apphost/README.md#gate)) does not judge it. A query
-from any other caller is no invitation, and the refusals above apply to it.
+from any other caller, or by any other route, is no invitation, and the refusals
+above apply to it.
 
 The node refuses an invitation in these cases, in this order:
 
