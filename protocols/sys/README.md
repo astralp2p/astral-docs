@@ -40,11 +40,12 @@ removes the manager. A claim keeps it.
 
 The manager:
 
-* is the delegate of each policy its appointment binds;
 * holds
   [`mod.auth.configure_node_state_action`](../auth/types/mod.auth.configure_node_state_action.md)
-  in every node state, `claimed` included, so it may call the policy setters
-  ([Node Policies, Delegating a decision](../../topics/node-policies.md#delegating-a-decision));
+  in every node state, `claimed` included, so it may call
+  [`tree.set`](../tree/ops/tree.set.md),
+  [`tree.delete`](../tree/ops/tree.delete.md) and
+  [`dir.set_alias`](../dir/ops/dir.set_alias.md);
 * holds [`mod.vfs.manage_action`](../vfs/types/mod.vfs.manage_action.md) and
   [`mod.vfs.read_action`](../vfs/types/mod.vfs.read_action.md) for every VFS of
   the node in every node state, so it lists, creates and limits every VFS, sets
