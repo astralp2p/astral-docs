@@ -42,19 +42,18 @@ A node emits a
 [`mod.user.swarm_member_left`](types/mod.user.swarm_member_left.md) event for
 each node that enters or leaves its local swarm member set.
 
-```yaml
-reconcile_interval: 1h
-sibling_sync_interval: 6h
-sibling_sync_disabled: false
-```
+The module reads no setting from `user.yaml`. A `user.yaml` that sets a removed
+key, `reconcile_interval`, `sibling_sync_interval`, `sibling_sync_disabled` or
+`policies`, is refused, and the node does not start.
 
 Two actions gate the protocol. `mod.user.see_swarm_action` covers every read
 except `user.contract` — `user.info`, `user.list_siblings`,
-`user.swarm_status` and `user.list_expelled` — and
+`user.swarm_status`, `user.list_expelled`,
+[`user.swarm_requests`](ops/user.swarm_requests.md),
+[`user.follow_swarm_state`](ops/user.follow_swarm_state.md) and
+[`user.read_swarm_state_entry`](ops/user.read_swarm_state_entry.md) — and
 `user.new_node_contract` when `user` is omitted on a claimed node.
 `user.contract` asks for no action and answers every directly linked caller.
-`user.relay_contracts` and `user.relay_digest` ask for no action and answer only
-the other members of the local swarm.
 `mod.user.admin_swarm_action` covers every change to what the swarm holds —
 `user.introduce` and `user.answer_request`.
 `mod.user.expel_action` covers `user.expel`. The handler of each decides who
@@ -68,58 +67,20 @@ node-local handler that passes it on to nobody. Every swarm member holds
 (`mod.nodes.relay_for_action` with the user as `ForID`) need the user key or a
 contract chain from the user key; no membership grants any of them.
 
-Each time a node gains a link to a swarm member, inbound or outbound, it
-synchronises with it, in this order: it pushes the active contract, the user's
-expulsions and the membership contracts of the other members, pulls the
-member's alias, pushes the relay contracts of the apps the swarm's members
-host that the member lacks. Every new link runs the synchronisation, not only
-the first link to the member. The alias pull queries the member as the node, and
-the member admits it only once it holds this node's contract. A node also synchronises with a linked node when a
-pushed membership contract admits that node to its local swarm, because the
-link to that node preceded the contract. A node also synchronises with a
-member when one of its links to the member closes and another link to the
-member remains. A new link to a member makes the node probe its older links to
-that member ([Link Mux, Keepalive](../../topics/link-mux.md#keepalive)), so a
-dead older link closes within its ping timeout and the synchronisation runs
-over a remaining link. The node runs one such synchronisation per member at a
-time; closes during it start at most one more after it. The relay contracts
-it pushes are those it holds that pass the admission rule of
-[App Routing](../../topics/app-routing.md#reach), except those whose subject is
-the member and except those the member holds. Before it pushes, the node asks
-the member which relay contracts it holds with
-[`user.relay_digest`](ops/user.relay_digest.md), as itself, within 10 seconds,
-and skips each relay contract whose object ID the member lists. A node pushes
-no relay contract when the member lists all of them. A relay contract the member
-refused or never received is absent from its digest, so the node pushes it on
-the next synchronisation. A digest that fails, whether by error, refusal,
-unknown operation, an unfinished stream or the 10 seconds, leaves the node
-pushing every relay contract it would push without a digest. The digest changes
-no admission: the member admits each pushed relay contract by the same rule as
-any other. A pushed app relay contract lets the member route a query addressed
-to the app through the app's host. An app registered while the two nodes are
-already linked reaches the member when it registers: the node pushes the
-registered app's relay contract to every linked member at once, and pushes it
-again to a member the push did not reach, up to 3 times, after 10 seconds, after
-1 minute and after 5 minutes. A member's retries stop at its first answer,
-whether the member accepts the contract or refuses it, when the member is no
-longer a linked member, and when the node stops. A member that refuses the
-contract receives it again from a later synchronisation, once its local swarm
-lists the node.
-A member that routes a query to an app whose relay contract it does not hold
-asks its linked members for it with `user.relay_contracts`, once per miss
-([App Routing, Resolving the host](../../topics/app-routing.md#resolving-the-host)).
+A node follows the SwarmState of every node it holds a link with, while the
+node has a user and the linked node is not banned
+([Synchronisation](#synchronisation)). It follows any linked node, not only the
+members, since a node that has just claimed knows no member yet, and a linked
+node that is not a member refuses the follow. Each new link to a node reopens
+the follow over that link once the stream of the old one ends. Memberships,
+contracts and expulsions reach the members through SwarmState alone: a node
+pushes no contract to a member and accepts no pushed contract.
 
-A node synchronises with every linked member again every `sibling_sync_interval`
-(`user.yaml`, default 6 hours), in the order and by the rules of a new link's
-synchronisation, so a member that missed a relay contract for any reason holds it
-within one interval. Each wait lasts the interval plus a random delay of up to
-10 % of it. A zero `sibling_sync_interval` selects the default; a negative one,
-or `sibling_sync_disabled: true`, turns the periodic synchronisation off. The
-periodic synchronisation reaches linked members only. It starts one
-synchronisation per linked member, concurrently, and skips a member whose
-previous periodic synchronisation has not finished. A link-triggered
-synchronisation with the member is unaffected and runs when its link event
-fires.
+When the local swarm gains a member, the node pulls the member's endpoints, and
+pulls its alias with `user.info`, as itself. The member refuses `user.info`
+until it holds this node's membership, which reaches it by its own follow of
+this node, so the node pulls the alias again after a delay that starts at 1
+second and doubles, up to 5 pulls.
 
 A node wakes its link to a member of its local swarm when a
 [`mod.nodes.endpoints_updated_event`](../nodes/types/mod.nodes.endpoints_updated_event.md)
@@ -127,16 +88,15 @@ names the member: a node that is not linked to the member dials at once instead
 of waiting out the link's backoff of up to 15 minutes
 ([Endpoint exchange in the local swarm](../nodes/README.md#endpoint-exchange-in-the-local-swarm)).
 
-A node redelivers the user's expulsions. Each time a node gains a link to a
-node its user has expelled, it pushes the user's expulsions to that node, the
-expelled node's own expulsion included, and synchronises nothing else with it.
-Every `reconcile_interval` (`user.yaml`, default 1 hour) a node pushes the
-user's expulsions to every linked swarm member and to every linked node its
-user has expelled. A zero or negative `reconcile_interval` selects the default.
-A node that receives an expulsion it already holds stores nothing new and closes
-its links to the expelled node again. A node that receives its own expulsion
-leaves the swarm: it stops maintaining its links to the members, closes them and
-clears its active contract.
+A node pushes an expulsion to the node it bans, since the expelled node can no
+longer read SwarmState. The node that adds an expulsion, and every node linked
+with the expelled node when it stores the expulsion, pushes it to the expelled
+node once ([`user.expel`](ops/user.expel.md)). Each time a node gains a link to
+a node its user has expelled, it pushes that node its own expulsion alone and
+follows nothing of it. The members learn an expulsion from SwarmState. A node
+accepts a pushed expulsion only when it names the node and its user issued it,
+and then leaves the swarm: it closes its links with the members and clears its
+active contract.
 
 A node refuses links with a node its user has expelled once the expelled node
 has answered a push of its own expulsion from this node, by accepting it or by
@@ -180,10 +140,8 @@ The `user` module keeps each node's copy, checks every entry before it stores
 it, and syncs it ([Synchronisation](#synchronisation)).
 [`user.swarm_requests`](ops/user.swarm_requests.md) lists the stored requests
 with their status, and [`user.answer_request`](ops/user.answer_request.md)
-answers one with an approval, an offer or a decline signed by the node.
-[`user.confirm_join`](ops/user.confirm_join.md) is the user's confirmation of a
-join request at tier `privileged_member` when the user key is a software key
-held on the node; it is accepted only from a local query by the user.
+answers one with an approval, the user's signature on a joiner's membership, or
+a decline.
 
 An entry is a signed object, stored as `swarmstate/<object id>`. These are the
 entries:
@@ -257,8 +215,8 @@ it. A contract with only the issuer's signature, an offer, is stored and passed
 on but never counts: it makes no one a member, grants no permit, and adds no
 link to a chain. A contract with a missing or invalid subject signature grants
 nothing, wherever it is held, and every producer of a membership collects the
-subject's signature: the carrier, the user key's ceremony, `user.bootstrap` and
-`user.confirm_join`.
+subject's signature: a join, whose joiner signs the proposal of its membership
+([`user.carry_join`](ops/user.carry_join.md)), and `user.bootstrap`.
 
 The authority of a contract is walked from the actor through issuers to the
 handler or the external authority that allows the action
@@ -473,34 +431,27 @@ carrier's own time, and the cap at the issuer's membership bounds what a later
 ### Synchronisation
 
 Each node's copy of SwarmState lives in the node's own [VFS](../vfs/README.md),
-owned by the node identity, under `swarmstate/<kind>/<object id>`. `/swarmhead`
-holds the number of stored entries in decimal; it only grows and is never
-synced. A merge is a union: nothing is overwritten or deleted. The merge check
-([Two signatures](#two-signatures)) runs on every entry from every route, and
-again on every stored entry when the node starts: an entry that fails it is left
-out of the copy and never served.
+owned by the node identity, under `swarmstate/<object id>`. A merge is a union:
+nothing is overwritten or deleted. The node checks every entry from every route
+before it stores it, and every stored entry again when it starts: an entry that
+fails is left out of the copy and never served.
 
-Three operations exchange the set between nodes:
+A node pulls, and nothing is pushed. Two operations serve the copy:
 
-* [`user.swarm_digest`](ops/user.swarm_digest.md) answers the entry IDs this
-  node stores;
-* [`user.swarm_fetch`](ops/user.swarm_fetch.md) answers the stored entries
-  among the IDs it receives;
-* [`user.swarm_push`](ops/user.swarm_push.md) offers one entry.
+* [`user.follow_swarm_state`](ops/user.follow_swarm_state.md) streams the IDs
+  of the stored entries, and with `follow` the IDs of the entries stored later;
+* [`user.read_swarm_state_entry`](ops/user.read_swarm_state_entry.md) answers
+  the stored entries among the IDs it receives.
 
-`user.swarm_digest` and `user.swarm_fetch` serve this node, the user, and
-every identity whose membership holds here. `user.swarm_push` serves every
-identified caller, since the check decides what enters. A node pulls (digest,
-then fetch of what it lacks, at most 256 IDs per fetch) from every linked swarm
-member every 15 seconds. On a first link of a claimed node it first offers the
-peer its own membership, so the peer admits its pull, and then pulls. When the
-node stores its own membership, as at a claim, it does the same with every
-peer it holds a link with. A node claimed while already linked therefore needs
-no new link. Every entry this node stores is pushed to its linked swarm
-members. Each member gets its own push, in the order the entries were stored,
-and each push is bounded to 15 s. The write that stored the entries does not
-wait for these pushes. A failed push is not retried: the member's pull repairs
-it.
+Both serve the holders of `mod.user.see_swarm_action`: the user, this node and
+every member of the swarm. A node follows each linked node with
+`user.follow_swarm_state`, `follow` set to `true`, and reads the entries it
+lacks with `user.read_swarm_state_entry`, at most 64 in one read. It reads no
+entry larger than 64 KiB, the largest the store admits. A follow that ends while
+the node stays linked reopens after a delay that starts at 1 second and doubles
+up to 1 minute. It does not reopen after a refusal by a node that is not a
+member, or when the copy is full. Every 30 seconds, plus up to 10 % of that, the
+node indexes the files of its copy that were written without its store.
 
 ### Events
 

@@ -272,15 +272,9 @@ rows. Every row is dialed; the order never skips one.
 ## SwarmState
 
 The `nodes` module keeps no SwarmState. The `user` module keeps this node's
-copy, checks every entry, and serves the three operations that exchange it:
-[`user.swarm_digest`](../user/ops/user.swarm_digest.md),
-[`user.swarm_fetch`](../user/ops/user.swarm_fetch.md) and
-[`user.swarm_push`](../user/ops/user.swarm_push.md)
-([user, Synchronisation](../user/README.md#synchronisation)). The `nodes`
-module reacts to the events the `user` module emits when the member set
-changes or a node is banned
-([`mod.user.swarm_member_joined`](../user/types/mod.user.swarm_member_joined.md),
-[`mod.user.swarm_member_left`](../user/types/mod.user.swarm_member_left.md),
-[`mod.user.swarm_node_banned`](../user/types/mod.user.swarm_node_banned.md)):
-it reads the current member set and bans again, maintains links to the members,
-and closes the links of a node that left or was banned.
+copy, checks every entry, and serves the two operations a node pulls it with:
+[`user.follow_swarm_state`](../user/ops/user.follow_swarm_state.md) and
+[`user.read_swarm_state_entry`](../user/ops/user.read_swarm_state_entry.md)
+([user, Synchronisation](../user/README.md#synchronisation)). The `user` module
+also maintains the links to the members and closes the links of a node the user
+banned. The `nodes` module reacts to no event of the `user` module.
