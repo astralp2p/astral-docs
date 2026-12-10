@@ -41,8 +41,10 @@ or the event that moves the node.
   [`user.adopt`](../protocols/user/ops/user.adopt.md) at the tier asked for,
   `member` when none is named. A node that is a member already gets no new
   request from [`user.carry_join`](../protocols/user/ops/user.carry_join.md), so
-  a tier never changes. [`mod.user.tier`](../protocols/user/types/mod.user.tier.md)
-  lists what each tier may do.
+  a tier never changes while the membership is in force. A node whose
+  membership expired joins again, after a restart, at the tier it asks for.
+  [`mod.user.tier`](../protocols/user/types/mod.user.tier.md) lists what each
+  tier may do.
 * Under the default gate, `user.bootstrap` and `user.join` run on an
   `unclaimed` node only. The invitation of `user.adopt` arrives over a link,
   which the gate does not judge, so it claims a `fresh` node too.
@@ -50,10 +52,13 @@ or the event that moves the node.
   restarts, so `user.info` still reads `claimed`. The auth index no longer
   counts it, so the node has no tier and is no member, on itself and on every
   peer. At the next start the node clears the expired contract.
-* An expulsion reaches the expelled node in a push from a node linked with it,
-  or in its pull of SwarmState, and the node applies the one its own copy holds
-  again at each start. The node then closes its links with the members and
-  clears its active contract
+* An expulsion reaches the expelled node only in a push: every node that holds
+  the ban refuses the node's follow and reads of SwarmState. The node that signs
+  the ban pushes it, and so does every node linked with the expelled node when
+  it stores the ban. Every node that holds the ban pushes it again on each new
+  link with the expelled node, until the expelled node answers it. The expelled
+  node applies the one its own copy holds again at each start. It then closes
+  its links with the members and clears its active contract
   ([`user.expel`](../protocols/user/ops/user.expel.md#sequence)).
 * Every join path refuses an expelled node: the carrier, the adopter, the
   user's approval and the joiner's own check of the carrier's membership. No
@@ -64,7 +69,8 @@ or the event that moves the node.
 
 SwarmState holds four kinds of request and the entries that answer them. Each
 arrow points from an entry to the entry it names, and its label is the field
-that names it.
+that names it. A result names the request with two fields: its `RequestID`,
+and its `Subject`, which is the request's subject.
 
 ```text
       ┌────────────────────────────────────────────────────────────┐
@@ -72,9 +78,8 @@ that names it.
       │ request, signed by its filer                               │
       └────────────────────────────────────────────────────────────┘
               ▲                     ▲                     ▲
-    RequestID │           Contract. │                     │ RequestID, and
-              │           RequestID │                     │ Subject is the
-              │                     │                     │ request's subject
+    RequestID │  Contract.RequestID │                     │ RequestID, Subject
+              │                     │                     │
     ┌─────────┴──────────┐  ┌───────┴────────┐    ┌───────┴──────────┐
     │ approval or        │  │ proposal of a  │    │ result: a        │
     │ decline            │  │ contract       │    │ contract or an   │
@@ -145,12 +150,19 @@ stored ([`mod.user.request_status`](../protocols/user/types/mod.user.request_sta
 ```
 
 * A result wins: a request whose result SwarmState holds is `fulfilled`,
-  whatever its `Timeout`. A result can still enter after the `Timeout`, for
-  example a contract assembled from signatures given before it, since the
-  assembly reads no clock.
+  whatever its `Timeout`. The assembly of a contract reads no clock, so a
+  result can still enter after the `Timeout`, for example a membership
+  assembled from signatures given before it.
 * After the `Timeout`,
   [`user.answer_request`](../protocols/user/ops/user.answer_request.md) refuses
-  the request with `request expired`, so no new answer is signed.
+  the request with `request expired`, and the nodes that answer requests on
+  their own pass it by. One answer still follows: the filer of a contract
+  request signs, as the subject, a proposal that reaches it after the
+  `Timeout`, and every node that holds both signatures assembles the
+  approver's contract to the filer. The host links its app only before the
+  `Timeout`, so that contract fulfils the request only when the request names
+  the filer itself. A request for an app stays `expired`, and the app asks
+  again.
 * Nothing leaves the set. An expired request stays, and counts toward no cap
   on open requests, so a new call files a new request.
 * [`user.carry_join`](../protocols/user/ops/user.carry_join.md),
