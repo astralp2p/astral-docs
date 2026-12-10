@@ -1,6 +1,6 @@
 # mod.auth.signed_contract
 
-A `mod.auth.contract` co-signed by its issuer and subject. Both signatures
+A `mod.auth.contract` signed by its issuer and subject. Both signatures
 must verify against the corresponding identities before the auth module will
 index the contract or consult it when authorizing actions.
 

@@ -2,7 +2,7 @@
 
 A grant from one identity (the issuer) to another (the subject), authorising
 the subject to perform a set of actions on the issuer's behalf until a given
-expiry time. A contract on its own carries no signatures; once co-signed by
+expiry time. A contract on its own carries no signatures; once signed by
 the issuer and the subject it becomes a `mod.auth.signed_contract` and can
 be indexed by the `auth` module. A contract carries authority only when both
 signed it ([Authority in a swarm](../README.md#authority-in-a-swarm)).

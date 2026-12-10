@@ -18,12 +18,12 @@ default permission on other members, allowing them to carry app discoveries.
 The hosting node checks the app's own scope when it filters the members'
 results. The node has no default grant for its own identity.
 
-Other identities need a scoped node-local grant or a signed contract. A grant
-comes from [`apphost.register`](../../apphost/ops/apphost.register.md),
-`apphost.request_grant` (removed) or
-`apphost.grant` (removed). apphost refuses a
-discovery permit whose constraints do not hold exactly one scope naming a
-service before it writes the grant. Grants for different services add up.
+Other identities need a signed contract with a scoped permit. An app asks its
+host for one with
+[`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md),
+which refuses a discovery permit whose constraints do not hold exactly one scope
+naming a service before it files the request. Contracts for different services
+add up.
 
 ## Fields
 

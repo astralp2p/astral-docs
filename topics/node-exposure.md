@@ -43,17 +43,15 @@ node. A setting lives in `<name>.yaml` in the node's config directory.
   `/mod/tor/settings/listen` and `/mod/tor/settings/dial` at every start. A
   runtime change of either lasts until the next start.
 * `listen` in `ether.yaml` takes effect at the next start.
-* The app register policy refuses every registration by default. A delegate
-  set by
-  `apphost.set_app_register_policy` (removed)
-  or `policies.app_register: accept_all` admits registrations
-  ([Node Policies](node-policies.md)).
+* On a claimed node a registration waits for an approval. On an unclaimed node
+  `register_self_approve` decides, and it is off by default
+  ([Node Policies](node-policies.md#the-switch)).
 * Any page open in a local browser reaches `/.ws`. On a `fresh` node, that page
   can appoint itself the manager with
   [`sys.register_manager`](../protocols/sys/ops/sys.register_manager.md)
   and then claim the node with the manager's token. On an `unclaimed` or
-  `claimed` node, that page can call `apphost.register`, which the app register
-  policy decides.
+  `claimed` node, that page can call `apphost.register`, which waits for the
+  approval above.
 * [`mod.nearby.mode`](../protocols/nearby/types/mod.nearby.mode.md) lists what
   each nearby mode discloses. A node without an active contract broadcasts in Visible unless
   its stored mode is `0` (Silent). A claimed node broadcasts in Stealth by
@@ -83,17 +81,15 @@ link. A linked peer that holds no grant reaches these operations:
   the contract was made, shows when the user claimed or adopted the node.
   Before the claim `user.contract` answers `no active contract`.
 * On a `fresh` or `unclaimed` node only:
-  `user.accept_contract` (removed),
-  `user.accept_membership` (removed),
-  and [`user.info`](../protocols/user/ops/user.info.md), which answers the
+  [`user.info`](../protocols/user/ops/user.info.md), which answers the
   node's `State` and `Manager`. The apphost gate does not apply to a linked
   peer.
-  The default swarm invite policy, `reject_all`, declines an invitation from a
-  linked peer ([Node Policies](node-policies.md#before-the-claim)).
 * On a claimed node only:
-  `user.request_membership` (removed).
-  The default swarm join policy, `reject_all`, declines the peer. Under
-  `accept_all`, the node signs the peer a swarm membership contract. A swarm member passes the checks that admit the user's nodes, such
+  [`user.carry_join`](../protocols/user/ops/user.carry_join.md). The node
+  carries the join of any linked peer: it files a join request and a proposal of
+  the membership in SwarmState, at most 4 open requests for one peer and 64 in
+  all, and the peer holds a membership only when the user approves the request
+  ([User and Swarm, Joining a swarm](user-and-swarm.md#joining-a-swarm)). A swarm member passes the checks that admit the user's nodes, such
   as [`mod.auth.admin_network_action`](../protocols/auth/types/mod.auth.admin_network_action.md).
 
 Every other operation refuses a network caller, or requires an authorization
@@ -102,14 +98,14 @@ that the peer fails under the default config.
 is one of them: a linked peer outside the swarm learns no endpoint of the node
 ([Endpoint exchange](#endpoint-exchange)).
 
-A claimed node dials out when nearby verifies a node of its own user
-([user](../protocols/user/README.md)). It links to the peer's source IP on the
-TCP or KCP port the peer's status carries, `1791` and `1792` when the status
-carries no ports ([nearby](../protocols/nearby/README.md)), reads the peer's
-contract with `user.contract`, and pushes its own contract only when the peer's
-contract passes the check. It dials no unowned node and no node of another user. A node
-in mode `0` (Silent) dials as well, unless `silent_listen` in `nearby.yaml` is
-`false`.
+A claimed node dials out when nearby verifies a member of its own swarm that it
+is not linked to ([user](../protocols/user/README.md)). It links to the peer's
+source IP on the TCP or KCP port the peer's status carries, `1791` and `1792`
+when the status carries no ports
+([nearby](../protocols/nearby/README.md)). It dials no unowned node, no node of
+another user and no node of its user that is not a member: that node joins with
+`user.join`. A node in mode `0` (Silent) dials as well, unless `silent_listen`
+in `nearby.yaml` is `false`.
 
 ## Endpoint exchange
 

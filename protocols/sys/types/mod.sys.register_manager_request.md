@@ -7,12 +7,12 @@ node's manager.
 ## Fields
 
 * Name (string8) – The name the app gives itself. The node does not verify it.
-* GrantPermits ([]mod.auth.permit) – The permits the app asks to hold as
-  node-local grants, with their constraints.
 * ContractPermits ([]mod.auth.permit) – The permits the app asks to hold in a
-  signed node→app contract, with their constraints.
-* Policies ([]mod.sys.policy_binding) – The policies the manager decides,
-  one [`mod.sys.policy_binding`](mod.sys.policy_binding.md) each.
+  signed node→manager contract, each with its constraints. It may hold
+  [`mod.auth.sudo_action`](../../auth/types/mod.auth.sudo_action.md).
+* Policies ([]mod.sys.policy_binding) – Removed. The node refuses a request that
+  names any [`mod.sys.policy_binding`](mod.sys.policy_binding.md), so send an
+  empty list.
 
 ## Example
 
@@ -21,14 +21,10 @@ node's manager.
   "Type": "mod.sys.register_manager_request",
   "Object": {
     "Name": "control-plane",
-    "GrantPermits": [
+    "ContractPermits": [
       { "Action": "mod.user.see_swarm_action" }
     ],
-    "ContractPermits": [],
-    "Policies": [
-      { "Policy": "app_register", "Operation": "cp.approve_app", "Timeout": 0 },
-      { "Policy": "swarm_join", "Operation": "cp.approve_join", "Timeout": 60000000000 }
-    ]
+    "Policies": []
   }
 }
 ```

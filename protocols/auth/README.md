@@ -2,13 +2,13 @@
 
 The `auth` protocol manages capability grants between identities. An issuer
 grants a subject a set of `mod.auth.permit`s in a `mod.auth.contract`,
-co-signed by both parties as a `mod.auth.signed_contract`. The node indexes
+signed by both parties as a `mod.auth.signed_contract`. The node indexes
 such contracts and consults them, alongside locally registered handlers,
 when authorizing typed actions (`mod.auth.action` and its concrete subtypes).
 
-[`auth.sign_contract`](ops/auth.sign_contract.md) co-signs a contract
-presented on the stream using private keys held by the node, for a local caller
-that may sign as both of its parties. The node indexes every
+[`auth.sign_contract`](ops/auth.sign_contract.md) signs a contract presented on
+the stream with the private keys of both parties held by the node, for a local
+caller that may sign as both of its parties. The node indexes every
 validly signed `mod.auth.signed_contract` in its local repository itself; no
 operation indexes a contract on request.
 
@@ -17,8 +17,9 @@ operation indexes a contract on request.
 On a node with a swarm, a contract carries authority only when both its issuer
 and its subject signed it. A contract with a missing or invalid signature of
 either grants nothing, whatever its permits say, and a contract with the
-issuer's signature alone, an offer in
-[SwarmState](../user/README.md#swarmstate-entries), never counts.
+issuer's signature alone never counts. SwarmState holds the signature of each
+party apart from the contract
+([user, Two signatures](../user/README.md#two-signatures)).
 
 The node authorizes an action for an actor by walking issuers from the actor.
 Each hop asks, in this order:
@@ -85,8 +86,8 @@ Every other action a Privileged member takes comes from the handlers registered
 for that action or from a permit it carries in a contract.
 
 **App grants** are two contracts: the approver's to the app's host, whose
-permits are requested permits, all or some, each with a `Delegation` exactly
-one more than the requested permit's, then the host's to the app. The walk from the app passes the
+permits are the requested permits, each with a `Delegation` exactly one more
+than the requested permit's, then the host's to the app. The walk from the app passes the
 host, then the approver, then the approver's own issuers until a handler or the external authority
 answers, so the host is in every chain
 ([user, App grants](../user/README.md#app-grants)).

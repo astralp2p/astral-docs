@@ -27,10 +27,11 @@ swarm](../auth/README.md#authority-in-a-swarm)). The node keeps no
 grant table; a node upgraded from a release that kept one drops
 `apphost__grants` at start.
 
-`apphost.register` and `apphost.request_contract` check every permit they
-receive before anything is filed. A permit that fails the check refuses the
-whole call with an `error_message` reading `invalid permit: <action>:
-<detail>`, and nothing is filed. The check refuses:
+`apphost.request_contract` and
+[`sys.register_manager`](../sys/ops/sys.register_manager.md) check every permit
+they receive before anything is filed or signed. A permit that fails the check
+refuses the whole call with an `error_message` reading `invalid permit:
+<action>: <detail>`, and nothing is filed or signed. The check refuses:
 
 * a permit without an action, as `invalid permit: missing action`;
 * an action the node does not know, as `invalid permit: <action>: unknown
@@ -51,77 +52,23 @@ when it authorizes ([auth](../auth/README.md)).
 
 ## Contract requests
 
-A contract request asks the swarm for permits for an app, in place of a grant.
 [`apphost.request_contract`](ops/apphost.request_contract.md) files a
 [`mod.user.signed_contract_request`](../user/types/mod.user.signed_contract_request.md)
-into SwarmState ([SwarmState entries](../user/README.md#swarmstate-entries)).
-The app's host files and signs the request, and the request names the app.
+into SwarmState for an app the node hosts
+([SwarmState entries](../user/README.md#swarmstate-entries)). A node that auth
+allows approves it with [`user.answer_request`](../user/ops/user.answer_request.md):
+it writes an approval, the proposal of its contract to the host and its issuer
+signature. The host signs that contract as subject and then signs the contract
+to the app, so the app's authority is the chain app, host, approver, and on
+through the approver's issuers to the handler or the external authority that
+allows the action ([user, App grants](../user/README.md#app-grants)). The host
+never signs for a request another node filed.
 
-A Privileged node, or the user key, answers the request with an offer or a
-decline ([`user.answer_request`](../user/ops/user.answer_request.md)). An offer
-is a contract from the approver to the host with only the approver's signature, the
-requested permits, all or some, each with a `Delegation` exactly one more than the requested
-permit's ([user, App grants](../user/README.md#app-grants)), and the request's
-entry ID as `RequestID`. SwarmState carries it to the host like any entry. The host adds its
-signature to an offer for a request it filed, and then signs a contract from
-itself to the identity the request names, with the offered permits, each
-byte-equal to its requested permit.
-The grant is these two contracts: approver to host, host to app, and the
-authority of the app's permits is the chain app, host, approver, and on through the approver's issuers to the handler or the external authority that allows the action. The host
-never signs on an offer for a request another node filed, and never for another
-identity. An app moved to another node files a new request there.
-
-The host co-signs at most one offer per request, and only when all of these
-hold:
-
-* the request is in the host's own records, not only in SwarmState;
-* the request is not declined, not expired, and has no other co-signed offer;
-* the request is not superseded: the host has filed no later request for the
-  same identity with the same set of permits;
-* the offer's permits follow the offer depth rule: at least one permit, each
-  equal to a distinct requested permit except for a `Delegation` exactly one
-  more, and no other permit;
-* the offer's issuer may answer the request.
-
-A decline closes the request: the host refuses to co-sign a stored offer for
-it, and SwarmState drops new ones. A decline takes back no contract that both
-parties signed. The host's contract to the app expires no later than the
-approver's contract to the host, and it expires 3650 days after signing at the
-latest, so expelling the host, or the end of its membership, ends the app's
-grant as well.
-
-**Residual risk.** The host holds the offered permits with one more
-`Delegation` than requested, `Delegation` 1 for an app's usual `Delegation` 0,
-and nothing limits to whom it passes them. It may sign them to any identity, including
-one outside the swarm, and need not publish that contract: a node's auth
-indexes a contract it receives from anywhere. A permit's constraints cannot
-narrow this, since an action evaluates them without knowing the contract it was
-reached through. The host already holds the app's key. The added risk is that
-it can hand the permits to identities that act without it, until the host is
-expelled or its contract expires.
-
-Registration stays local: [`apphost.register`](ops/apphost.register.md) issues
-the identity and the access token at once, and files one contract request for
-`mod.auth.serve_apps_action`, `mod.auth.use_blueprints_action` and the permits
-the registration asks. Only the permits wait in SwarmState. The host checks
-SwarmState for offers on its requests every 5 seconds, co-signs them, and
-indexes the contracts it signs.
-
-Two `apphost.yaml` keys tune contract requests. An omitted key, or `0`, keeps
-the default:
-
-| Key | Default | Meaning |
-|-----|---------|---------|
-| `contract_requests_per_node` | `64` | The most new contract requests the node files in a sliding window of 1 hour, all apps together. The limit per requesting identity, 4, is fixed. |
-| `contract_request_poll` | `5s` | How often the host checks SwarmState for answers to the requests it filed. A duration such as `500ms`. |
-
-```yaml
-contract_requests_per_node: 64
-contract_request_poll: 5s
-```
-
-A device keeps the defaults. A test world that registers many apps on one node
-within the hour raises the first and shortens the second.
+A registration asks for no permits. [`apphost.register`](ops/apphost.register.md)
+issues the identity and the access token once a registration request is
+approved, and the app asks for other permits with `apphost.request_contract`.
+`register_self_approve` in `apphost.yaml` lets the host approve its own apps'
+registrations; it is off by default ([Node Policies](../../topics/node-policies.md#the-switch)).
 
 ## Node states and the manager
 

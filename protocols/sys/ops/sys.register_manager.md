@@ -10,26 +10,30 @@ appoints a manager. Local-only — a query from the network is answered
 
 After accepting the query, the operation reads one
 [`mod.sys.register_manager_request`](../types/mod.sys.register_manager_request.md)
-from the channel. `Name`, `GrantPermits` and `ContractPermits` mean what they
-mean in a [`mod.apphost.register_request`](../../apphost/types/mod.apphost.register_request.md).
-`Policies` must be empty: the five policies are requests in SwarmState, which a
-node answers with [`user.answer_request`](../../user/ops/user.answer_request.md).
+from the channel. `Name` means what it means in a
+[`mod.apphost.register_request`](../../apphost/types/mod.apphost.register_request.md).
+`ContractPermits` are the manager's permits. `Policies` must be empty: policies
+are removed, and a node answers the requests in SwarmState with
+[`user.answer_request`](../../user/ops/user.answer_request.md).
 
 The operation checks the request before it changes anything:
 
-* Every permit of both lists passes the permit check of
+* Every permit of `ContractPermits` passes the permit check of
   [Permits](../../apphost/README.md#permits).
 * The request binds no policy.
 
 No contract request is filed: the `fresh` node is its own root and signs one
-node→app contract holding
-[`mod.auth.serve_apps_action`](../../auth/types/mod.auth.serve_apps_action.md),
-[`mod.auth.use_blueprints_action`](../../auth/types/mod.auth.use_blueprints_action.md),
-every permit of `GrantPermits` and every permit of `ContractPermits`. The
-contract expires with the access token.
+node→manager contract holding every permit of `ContractPermits`, and signs none
+when the list is empty. The contract expires with the access token. Like every
+app the node hosts, the manager holds
+[`mod.auth.serve_apps_action`](../../auth/types/mod.auth.serve_apps_action.md)
+and
+[`mod.auth.use_blueprints_action`](../../auth/types/mod.auth.use_blueprints_action.md)
+through node-local handlers, not through the contract.
 `ContractPermits` may hold
 [`mod.auth.sudo_action`](../../auth/types/mod.auth.sudo_action.md): the node
-signs it, although [`apphost.register`](../../apphost/ops/apphost.register.md)
+signs it, although
+[`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md)
 refuses it.
 
 The node writes the manager record at `/mod/sys/manager` last and answers
@@ -64,8 +68,13 @@ The operation returns one of:
   `unexpected object: eos` for an `eos`.
 * An `error_message` object reading `invalid permit: <action>: <detail>`, or
   `invalid permit: missing action`, if a permit fails the check.
-* An `error_message` object reading `policies are removed: answer the requests
-  in SwarmState with user.answer_request` if `Policies` is not empty.
+* An `error_message` object reading `action not requestable: <action>` if a
+  permit names an action that no request may ask for, other than
+  `mod.auth.sudo_action`
+  ([`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md)
+  lists them).
+* An `error_message` object reading `policies are removed: send no Policies` if
+  `Policies` is not empty.
 * An `error_message` object reading `node is not fresh` if the node has a
   manager, has an active contract, or has held one before.
 * An `error_message` object if any later step failed. The node stays `fresh`.
@@ -76,13 +85,13 @@ The operation checks the request before it checks the node state.
 ## Examples
 
 ```shellsession
-$ echo '{"Type":"mod.sys.register_manager_request","Object":{"Name":"control-plane","GrantPermits":[],"ContractPermits":[],"Policies":[{"Policy":"app_register","Operation":"cp.approve_app","Timeout":0},{"Policy":"swarm_join","Operation":"cp.approve_join","Timeout":300000000000}]}}' | astral-query sys.register_manager -in json -out json
+$ echo '{"Type":"mod.sys.register_manager_request","Object":{"Name":"control-plane","ContractPermits":[{"Action":"mod.user.see_swarm_action"}],"Policies":[]}}' | astral-query sys.register_manager -in json -out json
 {"Type":"apphost.access_token","Object":{"Identity":"03864ef025fde8fb587d989186ce6a4a186895ee44a926bfc370e2c366597a3f8f","Token":"b9c2e1a3d4f5867a","ExpiresAt":"2036-05-25T12:00:00+02:00"}}
 ```
 
 A node that is not fresh:
 
 ```shellsession
-$ echo '{"Type":"mod.sys.register_manager_request","Object":{"Name":"control-plane","GrantPermits":[],"ContractPermits":[],"Policies":[]}}' | astral-query sys.register_manager -in json -out json
+$ echo '{"Type":"mod.sys.register_manager_request","Object":{"Name":"control-plane","ContractPermits":[],"Policies":[]}}' | astral-query sys.register_manager -in json -out json
 {"Type":"error_message","Object":"node is not fresh"}
 ```

@@ -1,19 +1,17 @@
 # mod.auth.admin_manage_apps_action
 
 A [`mod.auth.action`](mod.auth.action.md) requesting permission for the actor to
-administer the node's app, agent and participant credentials and the node-local
-grants it records: the [`apphost`](../../apphost/README.md) access tokens the
-node issues, the [`mcp`](../../mcp/README.md) agents, the
+administer the node's app, agent and participant credentials: the
+[`apphost`](../../apphost/README.md) access tokens the node issues, the
+[`mcp`](../../mcp/README.md) agents, and the
 [`messaging`](../../messaging/README.md) participants whose mailboxes the node
-hosts, and the grants that say what an identity may do here.
+hosts.
 
-The action gates eleven operations — `apphost.create_token`,
-`apphost.list_tokens`, `apphost.delete_token`, `apphost.grant`,
-`apphost.revoke`, `apphost.list_grants`, `mcp.create_agent`,
-`mcp.list_agents`, `mcp.delete_agent`, `messaging.create_mailbox` and
-`messaging.delete_mailbox`. Each operation submits the action before it reads
-or changes a credential or a grant, and answers a refused caller with an
-`error_message` reading `not permitted`.
+The action gates `apphost.create_token`, `apphost.list_tokens`,
+`apphost.delete_token`, `mcp.create_agent`, `mcp.list_agents`,
+`mcp.delete_agent`, `messaging.create_mailbox` and `messaging.delete_mailbox`.
+Each operation submits the action before it reads or changes a credential, and
+answers a refused caller with an `error_message` reading `not permitted`.
 
 Two further operations submit the action as an administrative override rather
 than a gate. [`apphost.bind`](../../apphost/ops/apphost.bind.md) and
@@ -29,55 +27,30 @@ Listing is administration, not a separate read tier. `apphost.list_tokens` and
 `mcp.list_agents` hand out the bearer credentials they enumerate, and a bearer
 of an access token acts as the identity the token authenticates.
 
-Granting is administration on the same footing. A caller that may mint an access
-token for any identity already acts as that identity, so recording a grant
-confers no authority this action did not already carry.
-`apphost.grant` (removed),
-`apphost.revoke` (removed) and
-`apphost.list_grants` (removed) therefore
-share the action rather than naming one of their own.
-
 An MCP agent's credential and a messaging participant's credential are apphost
 access tokens, so one action covers all three protocols.
 
-`apphost.delete_token`, `apphost.grant`, `apphost.revoke`,
-`apphost.list_grants`, `mcp.create_agent`, `mcp.list_agents`,
+`apphost.delete_token`, `mcp.create_agent`, `mcp.list_agents`,
 `mcp.delete_agent`, `messaging.create_mailbox` and
 `messaging.delete_mailbox` also answer `origin not allowed: network` to a query
 that arrived over a [`Link`](../../../core-definitions/link.md), whatever the
-caller holds. A grant
-authorizes on one node and travels nowhere, so it is neither written nor
-enumerated over a link.
+caller holds.
 
 A permit for this action carries no constraints. A permit whose `Constraints`
 bundle is non-empty is refused rather than granted in full.
 
 The user identity and the node's own identity hold this action by default, and
 nobody else. A local caller that carries no identity acts as the node's own
-identity. Any other identity holds the action through a node-local grant, which
-`apphost.grant` (removed),
-[`apphost.register`](../../apphost/ops/apphost.register.md) or an approved
-`apphost.request_grant` (removed) records,
-or through a [`mod.auth.signed_contract`](mod.auth.signed_contract.md) the node
-has indexed.
+identity. Any other identity holds the action through a
+[`mod.auth.signed_contract`](mod.auth.signed_contract.md) the node has indexed.
 
-An app, an agent or another participant holds this action only through a grant
-or a contract it receives. These paths grant it to whoever asks:
-
-* While the app register policy is `accept_all`, any local program, or any page
-  open in a local browser, obtains it by naming it in the `GrantPermits` of
-  [`apphost.register`](../../apphost/ops/apphost.register.md). The default
-  app register policy, `reject_all`, refuses every registration.
-* On a `fresh` node, any local program, or any page open in a local browser,
-  obtains it by naming it in the `GrantPermits` of
-  [`sys.register_manager`](../../sys/ops/sys.register_manager.md),
-  which asks no policy.
-* While the grant request policy is `accept_all`, any app with a token obtains
-  it with `apphost.request_grant` (removed).
-  Only the config value `policies.grant_request` in `apphost.yaml` selects
-  `accept_all`; its code default, `reject_all`, refuses every request.
-
-Either holder then mints or reads another identity's credentials.
+An app, an agent or another participant holds this action only through a
+contract it receives. No registration grants it to whoever asks:
+[`apphost.register`](../../apphost/ops/apphost.register.md) asks for no permits,
+and [`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md)
+and [`sys.register_manager`](../../sys/ops/sys.register_manager.md) refuse a
+permit for it as an action no request may ask for. A holder mints or reads
+another identity's credentials.
 
 ## Fields
 

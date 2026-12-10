@@ -37,10 +37,11 @@ whole set. The initial `ack` confirms readiness.
 
 * **Identity and permission:** the caller must be an app identity holding
   [`mod.auth.serve_apps_action`](../protocols/auth/types/mod.auth.serve_apps_action.md).
-  [`apphost.register`](../protocols/apphost/ops/apphost.register.md) requests that
-  grant; registration policy decides whether to issue it. A query over a link is
-  answered `origin not allowed: network`; the node identity, or a caller without
-  the permit, is answered `not permitted`. With default apphost settings, a token-less session is denied
+  A node holds it for each app it hosts, from the app's registration with
+  [`apphost.register`](../protocols/apphost/ops/apphost.register.md) on, and no
+  permit carries it. A query over a link is
+  answered `origin not allowed: network`; the node identity, or a caller that
+  does not hold the action, is answered `not permitted`. With default apphost settings, a token-less session is denied
   before routing. See [Session Identity](session-identity.md).
 * **Answer correlation:** each [`services.ask`](../protocols/services/types/services.ask.md)
   names one caller and service. The provider's
@@ -169,22 +170,23 @@ $ echo '{"Type":"mod.services.private_list","Object":{"Entries":[{"Service":"pla
     | astral-query tree.set -path /mod/services/private -in json
 ```
 
-An app needs a scoped grant or contract to see private providers. A
+An app needs a contract that holds a scoped
+`mod.services.service_discovery_action` to see private providers. A
 [`mod.services.discovery_scope`](../protocols/services/types/mod.services.discovery_scope.md)
 pairs services with allowed nodes; an unconstrained permit allows nothing.
-An app asks for a scoped grant at registration, in the `GrantPermits` of
-[`apphost.register`](../protocols/apphost/ops/apphost.register.md), or later
-with `apphost.request_grant` (removed).
-The user can grant it on the app's node with
-`apphost.grant` (removed):
+The app asks its host for the contract with
+[`apphost.request_contract`](../protocols/apphost/ops/apphost.request_contract.md),
+under its access token. The request carries the permit with its scope as the
+constraint, then `eos`. A node that may answer approves the request with
+`user.answer_request`, and the host answers the app its contract:
 
 ```shellsession
-$ echo '{"Type":"mod.apphost.grant_request","Object":{"Identity":"<app>","Duration":0,"Permits":[{"Action":"mod.services.service_discovery_action","Constraints":[{"Type":"mod.services.discovery_scope","Object":{"Rules":[{"Services":["player"]}]}}]}]}}' \
-    | astral-query apphost.grant -in json
+$ printf '%s\n' '{"Type":"mod.auth.permit","Object":{"Action":"mod.services.service_discovery_action","Constraints":[{"Type":"mod.services.discovery_scope","Object":{"Rules":[{"Services":["player"],"Nodes":[]}]}}],"Delegation":0}}' '{"Type":"eos","Object":""}' \
+    | astral-query apphost.request_contract -in json -out json
 ```
 
-Grants for different services add up: an app holding a `player` grant and an
-`inference` grant sees the private providers of both services.
+Contracts for different services add up: an app holding a `player` contract and
+an `inference` contract sees the private providers of both services.
 
 A rule with no `Nodes` allows its services on every node within discovery's reach.
 
