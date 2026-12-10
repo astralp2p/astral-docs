@@ -59,7 +59,7 @@ Caller               A, this node                         B, the named node
   |                     |                                     | see_swarm for A
   |                     |<-- first entry ID, or eos ----------|
   |                     | stops reading                       |
-  |                     |.. A follows B, gets B's membership >|
+  |                     |.. A follows B for B's membership ..>|
   |                     |<.. B follows A, a member now .......|
   |                     | waits until B is a member,          |
   |                     | checking every 250 ms               |
