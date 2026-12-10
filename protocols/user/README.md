@@ -384,6 +384,45 @@ proposes the membership, the joiner signs first, and the user decides.
    membership. The carrier sends it to the joiner, which holds it as its active
    contract.
 
+The chart draws one join. The numbers name the steps above, and the dotted
+arrows are the pull of SwarmState ([Synchronisation](#synchronisation)).
+
+```text
+Caller           Joiner               Carrier              User key holder
+  |                |                     |                     |
+  |-- user.join -->|                     |                     |
+  |                |-- user.carry_join ->|                     |
+  |                |                     | files or reuses the |
+  |                |                     | request and the     |
+  |                |                     | proposal (1)        |
+  |                |<-- its membership --|                     |
+  |                |<-- join request ----|                     |
+  |                |<-- proposal --------|                     |
+  |                |-- signature (2) --->|                     |
+  |                |                     | adds it             |
+  |                |<-- each answer -----|                     |
+  |                |                     |.. sync ............>|
+  the user: user.answer_request approve ---------------------->|
+  |                |                     |                     | the user key
+  |                |                     |                     | signs (3)
+  |                |                     |<.. sync ............|
+  |                |                     | assembles the       |
+  |                |                     | membership (4)      |
+  |                |<-- membership, eos -|                     |
+  |                | claims it           |                     |
+  |<-- membership -|                     |                     |
+```
+
+The carrier files the request and the proposal before it sends its own
+membership, so both stay in SwarmState when the joiner then refuses the join.
+When SwarmState already holds a membership of the joiner in force, the carrier
+files nothing: it sends that membership right after its own, then `eos`. When
+the request's `Timeout` passes before the membership exists, the carrier
+answers `request expired`. The chart leaves out the route that
+[`user.join`](ops/user.join.md) looks for before it calls the carrier, and a
+joiner that leaves before the end, which re-attaches to the same request when it
+calls again.
+
 The membership expires 365 days after the request's `FiledAt`, not after the
 time of signing. A joiner that calls again after a dropped connection
 re-attaches to the same open request and receives the same membership body.
@@ -425,6 +464,33 @@ A node pulls, and nothing is pushed. Two operations serve the copy:
   of the stored entries, and with `follow` the IDs of the entries stored later;
 * [`user.read_swarm_state_entry`](ops/user.read_swarm_state_entry.md) answers
   the stored entries among the IDs it receives.
+
+The chart draws one follow: a node, the follower, pulls the SwarmState of one
+linked peer.
+
+```text
+Follower                                             Peer
+  |                                                 |
+  | on a new link, a member joined, a claim         |
+  | or user.introduce:                              |
+  |-- user.follow_swarm_state follow=true --------->|
+  |                                                 | waits until ready,
+  |                                                 | checks see_swarm
+  |<-- its entry IDs, in order, then eos -----------|
+  |<-- the ID of each entry it adds later ----------|
+  | skips the IDs it holds, IDs it rejected         |
+  | before, and entries over 64 KiB                 |
+  |-- user.read_swarm_state_entry, up to 64 IDs --->|
+  |<-- the stored entries among them ---------------|
+  | adds each entry:                                |
+  |   accepted: stored, its hooks run               |
+  |   not yet: held, added again as the             |
+  |            set grows                            |
+  |   rejected: never fetched again                 |
+  |                                                 |
+  | the stream ends, the peer still linked:         |
+  | reopen after 1 s, doubling up to 1 min          |
+```
 
 Both serve the holders of `mod.user.see_swarm_action`: the user, this node and
 every member of the swarm. A node follows each linked node with
