@@ -103,14 +103,17 @@ of waiting out the link's backoff of up to 15 minutes
 ([Endpoint exchange in the local swarm](../nodes/README.md#endpoint-exchange-in-the-local-swarm)).
 
 A node pushes an expulsion to the node it bans, since the expelled node can no
-longer read SwarmState. The node that adds an expulsion, and every node linked
-with the expelled node when it stores the expulsion, pushes it to the expelled
-node once ([`user.expel`](ops/user.expel.md)). Each time a node gains a link to
-a node its user has expelled, it pushes that node its own expulsion alone and
-follows nothing of it. The members learn an expulsion from SwarmState. A node
-accepts a pushed expulsion only when it names the node and its user issued it,
-and then leaves the swarm: it closes its links with the members and clears its
-active contract.
+longer read SwarmState. The node that signs an expulsion with
+[`user.expel`](ops/user.expel.md) pushes it to the expelled node once, and dials
+the expelled node if it must. Every node linked with the expelled node when it
+stores the expulsion pushes it once too. That includes the node that signs an
+expulsion to approve an expel request with
+[`user.answer_request`](ops/user.answer_request.md), which dials no node it is
+not linked with. Each time a node gains a link to a node its user has expelled,
+it pushes that node its own expulsion alone and follows nothing of it. The
+members learn an expulsion from SwarmState. A node accepts a pushed expulsion
+only when it names the node and its user issued it, and then leaves the swarm:
+it closes its links with the members and clears its active contract.
 
 A node refuses links with a node its user has expelled once the expelled node
 has answered a push of its own expulsion from this node, by accepting it or by

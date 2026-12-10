@@ -59,11 +59,14 @@ the swarm of its own user is its [`Local Swarm`](../core-definitions/local-swarm
   A peer answers the user, itself and every node whose membership it holds.
   Memberships, expulsions and the relay contracts of apps travel in the set and
   in no other way.
-* One expulsion travels outside the set. A node that holds an expulsion pushes
-  it to the expelled node once, and again at each new link to it, because the
-  expelled node can no longer read the set. A node refuses links with an
-  expelled node once that node has answered its own expulsion from this node;
-  until then it admits them, so the expelled node can receive its expulsion.
+* One expulsion travels outside the set, because the expelled node can no longer
+  read the set. The node that signs it with
+  [`user.expel`](../protocols/user/ops/user.expel.md), and every node linked
+  with the expelled node when it stores it, pushes it to the expelled node once.
+  Every node that holds it pushes it again at each new link to the expelled
+  node. A node refuses links with an expelled node once that node has answered
+  its own expulsion from this node; until then it admits them, so the expelled
+  node can receive its expulsion.
 * The user and every member may read the swarm, for example with
   [`user.info`](../protocols/user/ops/user.info.md) and
   [`user.list_siblings`](../protocols/user/ops/user.list_siblings.md).

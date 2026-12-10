@@ -52,14 +52,21 @@ or the event that moves the node.
   restarts, so `user.info` still reads `claimed`. The auth index no longer
   counts it, so the node has no tier and is no member, on itself and on every
   peer. At the next start the node clears the expired contract.
-* An expulsion reaches the expelled node only in a push: every node that holds
-  the ban refuses the node's follow and reads of SwarmState. The node that signs
-  the ban pushes it, and so does every node linked with the expelled node when
-  it stores the ban. Every node that holds the ban pushes it again on each new
-  link with the expelled node, until the expelled node answers it. The expelled
-  node applies the one its own copy holds again at each start. It then closes
+* An expulsion that another node signs reaches the expelled node only in a
+  push: every node that holds the ban refuses the node's follow and reads of
+  SwarmState. The node that signs the ban with `user.expel` pushes it, and
+  dials the expelled node if it must. Every node linked with the expelled node
+  when it stores the ban pushes it too. That includes the node that signs an
+  approved expel request, which dials no node it is not linked with. Every node
+  that holds the ban pushes it again on each new link with the expelled node,
+  until the expelled node answers it. The expelled node accepts the push, closes
   its links with the members and clears its active contract
-  ([`user.expel`](../protocols/user/ops/user.expel.md#sequence)).
+  ([`user.expel`](../protocols/user/ops/user.expel.md#sequence)). It applies the
+  ban its own copy holds again at each start.
+* A node that signs with the user key can sign its own ban: with `user.expel`,
+  which does not refuse the node's own identity, or by approving an expel
+  request that names it. It then adds the ban itself and leaves the swarm in
+  the same way.
 * Every join path refuses an expelled node: the carrier, the adopter, the
   user's approval and the joiner's own check of the carrier's membership. No
   operation lifts a ban, and the user is never expelled.
