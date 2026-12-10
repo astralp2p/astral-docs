@@ -77,13 +77,14 @@ the follow over that link once the stream of the old one ends. Memberships,
 contracts and expulsions reach the members through SwarmState alone: a node
 pushes no contract to a member and accepts no pushed contract.
 
-[`user.introduce`](ops/user.introduce.md) links this node to a member that no
-member links yet and runs one sync with it in both directions at once. When
-neither node holds the other's membership, the first read in each direction
-presents the reader's own membership, as
-[`user.carry_join`](ops/user.carry_join.md) sends the carrier's first. The
-serving node admits it by its signatures and its anchor, the user key, as it
-admits every entry. The presented membership is part of a read, and no push.
+[`user.introduce`](ops/user.introduce.md) makes this node meet a member that no
+member links yet. This node reads the member's SwarmState with
+`user.follow_swarm_state`, `membership` set to `true`, and presents its own
+membership first in that read, as [`user.carry_join`](ops/user.carry_join.md)
+sends the carrier's first. The member admits it by its signatures and its
+anchor, the user key, as it admits every entry, and then serves the read. The
+member then follows this node as it follows every member. The presented
+membership is part of a read, and no push.
 
 When the local swarm gains a member, the node pulls the member's endpoints, and
 pulls its alias with `user.info`, as itself. The member refuses `user.info`
