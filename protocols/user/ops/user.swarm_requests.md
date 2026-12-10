@@ -31,7 +31,7 @@ The operation returns one of:
   * the stored request, in one of the four signed forms above.
 * An `eos` object terminating the stream.
 
-Before this node has loaded its SwarmState, the stream holds the `eos` alone.
+Right after a start, the operation authorizes the caller, then waits until this node has loaded SwarmState. Until the node has built its ban set, every caller but the user and this node is answered `not permitted`.
 
 ## Examples
 

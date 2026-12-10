@@ -67,7 +67,7 @@ clear the record. Starting over means removing the node's data directory,
 which also gives the node a new identity
 ([Node Exposure, Reset](node-exposure.md#reset)).
 
-[apphost, Node states](../protocols/sys/README.md#node-states) defines the
+[sys, Node states](../protocols/sys/README.md#node-states) defines the
 states.
 
 ## The manager

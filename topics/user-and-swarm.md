@@ -349,15 +349,15 @@ permitted`). The user manages the new node from the carrier with
 A node claimed with the user's words is a member of the user's swarm, but no
 other member holds its membership, and it holds none of theirs. A node answers
 a peer's read of its SwarmState only for a node whose membership it holds, so
-the two sides refuse each other, in both directions, and the node stays alone.
-This is the case when the node that held the user's words is lost and a new
-node is claimed with the same words.
+the two sides refuse each other, in both directions. This is the case when the
+node that held the user's words is lost and a new node is claimed with the same
+words, and the node stays alone until a member and the node are introduced.
 
-No push carries a membership to a member: a node claimed again from the words
-enters the swarm only through a join. The restored node holds the user key, so
-it can answer its own join request as the user. `user.join` refuses a node that
-is claimed (`node already claimed`), and no other operation runs that join for
-it.
+[`user.introduce`](../protocols/user/ops/user.introduce.md), run by the user on
+the restored node for a member, or on a member for the restored node, takes it
+into the swarm: the member admits the restored node's membership because the
+user key issued it. `user.join` refuses the restored node (`node already
+claimed`).
 
 * The lost node stays a member until its contract expires. `user.expel`, on a
   node that holds the user key, bans it for good.

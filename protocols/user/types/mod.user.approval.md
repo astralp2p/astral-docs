@@ -4,10 +4,10 @@ The unsigned body of an answer of yes to a stored request. Issuer signs it.
 Wrap it in [`mod.user.signed_approval`](mod.user.signed_approval.md) before
 storing or propagating it.
 
-An approval answers a request of any kind except a join request. The user's
-yes to a join request is the user key's signature on the membership
-([`mod.user.contract_signature`](mod.user.contract_signature.md)), and a join
-request has no approval.
+An approval answers an app registration request or a contract request. A join
+request and an expel request have none: the user key's signature on the
+membership ([`mod.user.contract_signature`](mod.user.contract_signature.md))
+answers a join, and the signed expulsion answers an expel request.
 
 An approval is a trace and a trigger, and it grants nothing. The node that
 produces the request's result acts on it, and the result counts without it.

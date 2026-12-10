@@ -1,7 +1,7 @@
 # mod.user.expel_request
 
 The unsigned body of a request to expel Subject from the swarm. FiledBy, a
-Trusted or Privileged member, signs it. Only the user key carries it out, by
+member of any tier, signs it. Only the user key carries it out, by
 signing a [`mod.user.signed_expulsion`](mod.user.signed_expulsion.md) that names
 Subject and names the request as its `RequestID`. Wrap it in
 [`mod.user.signed_expel_request`](mod.user.signed_expel_request.md) before

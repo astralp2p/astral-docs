@@ -58,10 +58,12 @@ such as an app with a node-local grant of this action, can still call them.
 A permit for this action carries no constraints. A permit whose `Constraints`
 bundle is non-empty is refused rather than granted in full.
 
-The user identity, the node's own identity and every node member of the node's
-swarm hold this action by default, and nobody else. A node shows the objects in
-its repositories to its swarm peers: a node that authorized its own caller asks
-a peer as itself, and the peer trusts that decision. An app or any other
+The user, the node, every `privileged_member` node of the swarm (also at the
+head of a contract chain) and every `trusted` node acting as itself hold this
+action by default, and nobody else; a `member` node does not. A node shows the
+objects in its repositories to its Trusted and Privileged peers: a node that
+authorized its own caller asks a peer as itself, and the peer trusts that
+decision. An app or any other
 identity holds it through a node-local grant or a signed contract. A local
 caller carrying no identity is routed as the node's own identity.
 

@@ -49,7 +49,8 @@ The module reads no setting from `user.yaml`. A `user.yaml` that sets a removed
 key, `reconcile_interval`, `sibling_sync_interval`, `sibling_sync_disabled` or
 `policies`, is refused, and the node does not start.
 
-`mod.user.see_swarm_action` covers every read except `user.contract` —
+`mod.user.see_swarm_action` covers every read except `user.contract`,
+`user.mnemonic` and `user.derive_identity` —
 `user.info`, `user.list_siblings`, `user.swarm_status`, `user.list_expelled`,
 [`user.swarm_requests`](ops/user.swarm_requests.md),
 [`user.follow_swarm_state`](ops/user.follow_swarm_state.md) and
@@ -305,7 +306,7 @@ contracts, each with both signatures:
 ```
 host files ContractRequest{FiledBy: host, Identity: app, Permits: Q}
 approver answers: Approval; proposal of Contract{Issuer: approver, Subject: host,
-                  Q with Delegation +1, RequestID}; its IssuerSig on that contract
+                  Q with Delegation 1, RequestID}; its IssuerSig on that contract
 host signs the proposal as subject                                approver -> host
 host signs Contract{Issuer: host, Subject: app, Q at Delegation 0}; both keys are on the host
 auth walks: app -> host -> approver -> handler or external authority
@@ -321,11 +322,9 @@ auth walks: app -> host -> approver -> handler or external authority
   approving node is the issuer of the contract, so auth must allow it the action
   too.
 * **Delegation.** The approver's contract to the host holds every permit of the
-  request, each with a `Delegation` exactly one more than the requested
-  permit's, so that the host may pass it on to the app. A requested permit with
-  `Delegation` 0, as an app's permits are, is granted to the host with
-  `Delegation` 1. The host's contract to the app carries the same permits with
-  `Delegation` 0.
+  request, each with a `Delegation` of 1 (`apphost.request_contract` files every
+  permit with `Delegation` 0), so that the host may pass it on to the app. The
+  host's contract to the app carries the same permits with `Delegation` 0.
 * **The host is in every chain.** The contract from the approver expires 3650
   days after the request's `FiledAt` at the latest, and no later than the
   approver's own membership. The expiry nests: the app's contract ends no later
@@ -343,8 +342,8 @@ auth walks: app -> host -> approver -> handler or external authority
   request asks for. It signs the contract to its app once the contract from the
   approver exists and auth allows that approver to approve the request.
 * **Residual risk.** The host's contract from the approver carries each
-  permit with one more `Delegation` than the request asked for, `Delegation` 1
-  for an app's usual `Delegation` 0. The delegation limits how far a grant
+  permit with `Delegation` 1, one more than the `Delegation` 0 that
+  `apphost.request_contract` files. The delegation limits how far a grant
   passes on, not whom it passes to. The host may sign the permits to any
   identity, including one outside the swarm, and need not publish that contract
   to SwarmState: a node's auth indexes a contract it receives from anywhere. A
@@ -391,10 +390,10 @@ re-attaches to the same open request and receives the same membership body.
 
 * The carrier checks no tier and signs no membership: the user's answer decides
   what the joiner receives.
-* The carrier refuses a joiner the user has expelled, and a joiner that is a
-  member whose membership is not in force. It files at most 4 open join requests
-  for one joiner and 64 in all, and answers `too many open join requests`
-  beyond that.
+* The carrier refuses a joiner the user has expelled, and a joiner that the
+  auth index counts as a member while SwarmState holds no membership of it in
+  force. It files at most 4 open join requests for one joiner and 64 in all,
+  and answers `too many open join requests` beyond that.
 * The membership's `RequestID` is the join request's entry ID. A request that
   the user does not answer within its hour expires, and the joiner calls again to
   file a new one.

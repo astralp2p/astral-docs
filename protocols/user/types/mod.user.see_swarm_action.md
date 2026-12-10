@@ -6,8 +6,8 @@ sibling nodes and their link state, the bans the user has issued, and the
 entries of SwarmState. When evaluating the request the auth module matches a
 permit to the action by object type.
 
-One action gates every read op in the `user` protocol except `user.contract`
-— `user.info`, `user.list_siblings`, `user.swarm_status`, `user.list_expelled`,
+One action gates every read op in the `user` protocol except `user.contract`,
+`user.mnemonic` and `user.derive_identity` — `user.info`, `user.list_siblings`, `user.swarm_status`, `user.list_expelled`,
 [`user.swarm_requests`](../ops/user.swarm_requests.md),
 `user.follow_swarm_state` and `user.read_swarm_state_entry` — and
 `apphost.hosts`. Between them they answer one question: who belongs to this
@@ -16,8 +16,9 @@ for no action: it answers the active contract to every caller that holds a
 direct link to the node.
 
 Two handlers decide it, and only on a node with an active contract. One allows
-the user identity and this node itself, and is not node-local, so a contract the
-user signs may pass the permit on. The other allows every current member of the
+the user identity, this node and every `privileged_member` node of the swarm,
+and is not node-local, so a contract the user or a Privileged node signs may
+pass the permit on. The other allows every current member of the
 swarm, of any tier, acting as itself. It is node-local, so a member passes the
 permit on to nobody.
 

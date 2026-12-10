@@ -1,14 +1,12 @@
 # user.list_siblings
 
-List identities of sibling nodes currently linked to this node — that is,
-nodes in the same user swarm with a live link maintained by the sibling
-linker. The caller must hold `mod.user.see_swarm_action`; answered
+List the members of this node's local swarm, other than this node, that this
+node holds a link with, whoever opened the link. The caller must hold `mod.user.see_swarm_action`; answered
 `not permitted` otherwise.
 
 ## Arguments
 
-* zone (zone, optional) – Zone mask included in the context used to enumerate
-  siblings (e.g. `n` for network).
+* zone (zone, optional) – Accepted and ignored.
 
 ## Returned objects
 

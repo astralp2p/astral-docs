@@ -23,7 +23,7 @@ A decline of the request does not end the operation: the user may still approve 
 
 The operation answers only a query that did not arrive over a link: a query of origin `network` is answered `origin not allowed: network`. A swarm member that relays the query as the user could otherwise add any node to the swarm.
 
-The operation refuses the query in these cases, in this order:
+Right after a start the operation waits until this node has loaded SwarmState before it checks the query. The operation refuses the query in these cases, in this order:
 
 * The origin is `network`: answered `origin not allowed: network`.
 * This node has no active contract: answered `no active contract`.

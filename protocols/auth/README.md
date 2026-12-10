@@ -56,10 +56,11 @@ holds it, and a contract chain only carries their answer down to the actor.
 **User powers.** Four things belong to the user. Each is decided by its
 handlers alone:
 
-* Expelling
-  ([`mod.user.expel_action`](../user/types/mod.user.expel_action.md)): the
-  handler allows the actor only when it is the user. The handler is not
-  node-local, so a contract the user signs delegates it through the walk.
+* Approving a join or an expel request
+  ([`mod.user.approve_join_action`](../user/types/mod.user.approve_join_action.md),
+  [`mod.user.approve_expel_action`](../user/types/mod.user.approve_expel_action.md)):
+  each handler allows the actor only when it is the user. Neither handler is
+  node-local, so a contract the user signs delegates either through the walk.
 * Acting as the user ([`mod.auth.sudo_action`](types/mod.auth.sudo_action.md)
   with the user as `AsID`): the handler allows the actor only when it is the
   user. The handler is not node-local, so a contract the user signs delegates
@@ -72,19 +73,21 @@ handlers alone:
   through such a relay contract; no membership grants it, and no node-local
   handler allows it.
 * Administering the swarm
-  ([`mod.user.admin_swarm_action`](../user/types/mod.user.admin_swarm_action.md)):
-  the handler allows the actor only when it is the user. The handler is not
-  node-local, so a contract the user signs delegates it through the walk.
+  ([`mod.user.admin_swarm_action`](../user/types/mod.user.admin_swarm_action.md)),
+  which `user.expel`, `user.adopt` and `user.introduce` ask for: the handler
+  allows the actor only when it is the user. The handler is not node-local, so a
+  contract the user signs delegates it through the walk.
 
 A Privileged member holds no swarm administration. Its membership grants no
-other user power: it covers neither expelling, nor acting as the user, nor
-relaying as the user.
+other user power: it covers neither approving a join or an expel request, nor
+acting as the user, nor relaying as the user.
 Every other action a Privileged member takes comes from the handlers registered
 for that action or from a permit it carries in a contract.
 
 **App grants** are two contracts: the approver's to the app's host, whose
-permits are the requested permits, each with a `Delegation` exactly one more
-than the requested permit's, then the host's to the app. The walk from the app passes the
+permits are the requested permits, each with a `Delegation` of 1
+(`apphost.request_contract` files every permit with `Delegation` 0), then the
+host's to the app. The walk from the app passes the
 host, then the approver, then the approver's own issuers until a handler or the external authority
 answers, so the host is in every chain
 ([user, App grants](../user/README.md#app-grants)).
@@ -108,9 +111,17 @@ an operation submits its action before it acts.
 * [`mod.auth.use_gateway_action`](types/mod.auth.use_gateway_action.md) – register with the node's gateway, reserve a connection through it, and be forwarded by it
 * [`mod.auth.use_blueprints_action`](types/mod.auth.use_blueprints_action.md) – read and register the node's blueprints
 
-Twelve more are declared by the protocols that own them:
-[`mod.user.see_swarm_action`](../user/types/mod.user.see_swarm_action.md) and
-[`mod.user.admin_swarm_action`](../user/types/mod.user.admin_swarm_action.md)
+Twenty more are declared by the protocols that own them:
+[`mod.user.see_swarm_action`](../user/types/mod.user.see_swarm_action.md),
+[`mod.user.admin_swarm_action`](../user/types/mod.user.admin_swarm_action.md),
+[`mod.user.approve_app_registration_action`](../user/types/mod.user.approve_app_registration_action.md),
+[`mod.user.approve_contract_request_action`](../user/types/mod.user.approve_contract_request_action.md),
+[`mod.user.approve_join_action`](../user/types/mod.user.approve_join_action.md),
+[`mod.user.approve_expel_action`](../user/types/mod.user.approve_expel_action.md),
+[`mod.user.expel_action`](../user/types/mod.user.expel_action.md),
+[`mod.user.member_action`](../user/types/mod.user.member_action.md),
+[`mod.user.trusted_action`](../user/types/mod.user.trusted_action.md) and
+[`mod.user.privileged_member_action`](../user/types/mod.user.privileged_member_action.md)
 in the [`user`](../user/README.md) protocol,
 [`mod.nodes.relay_for_action`](../nodes/types/mod.nodes.relay_for_action.md) in
 [`nodes`](../nodes/README.md),
