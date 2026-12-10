@@ -23,7 +23,9 @@ contract ask to join through a member of the swarm, its carrier. The carrier
 files the join request and a proposal of the membership in SwarmState with
 [`user.carry_join`](ops/user.carry_join.md), the joiner signs the proposal in
 that session, and the user signs it by approving the request with
-[`user.answer_request`](ops/user.answer_request.md) ([Joins](#joins)). Only the
+[`user.answer_request`](ops/user.answer_request.md) ([Joins](#joins)).
+[`user.adopt`](ops/user.adopt.md) starts the same join from the carrier: a member
+asks a node without an active contract to join through it. Only the
 user expels: `user.expel` needs `mod.user.admin_swarm_action`, signs the ban
 with the user key and adds it to SwarmState; the list of bans is inspectable via
 `user.list_expelled`. Banned nodes hold a `mod.user.signed_expulsion`. A node
@@ -51,7 +53,8 @@ key, `reconcile_interval`, `sibling_sync_interval`, `sibling_sync_disabled` or
 [`user.follow_swarm_state`](ops/user.follow_swarm_state.md) and
 [`user.read_swarm_state_entry`](ops/user.read_swarm_state_entry.md).
 `user.contract` asks for no action and answers every directly linked caller.
-`mod.user.admin_swarm_action` covers `user.expel`.
+`mod.user.admin_swarm_action` covers `user.expel` and
+[`user.adopt`](ops/user.adopt.md).
 [`user.answer_request`](ops/user.answer_request.md) asks for the approve action
 of the request's kind ([Requests and answers](#requests-and-answers)). The
 handler of each decides who holds it ([auth, Authority in a
@@ -383,6 +386,18 @@ re-attaches to the same open request and receives the same membership body.
 * The membership's `RequestID` is the join request's entry ID. A request that
   the user does not answer within its hour expires, and the joiner calls again to
   file a new one.
+
+A member starts the same join with [`user.adopt`](ops/user.adopt.md). The member
+asks a node without an active contract to run [`user.join`](ops/user.join.md)
+through it, as an invitation: the node admits the query only from the carrier
+it names, and only while it holds no active contract. The four steps above
+follow, with the member as the carrier. When the caller of `user.adopt` is the
+user and the member can sign with the user key, the member answers the request
+in the same call, which is the user's approval. Any other caller leaves the
+request open until the user answers it with `user.answer_request`. The adopter
+needs `mod.user.admin_swarm_action` over the node, which the user holds and
+passes on only through a contract it signs. The adoption adds no entry type to
+SwarmState: the node signs the proposal and the user signs the approval.
 
 ### Synchronisation
 
