@@ -45,12 +45,15 @@ A node is always in one of three states.
 manager to any session the gate lets through.
 
 ```text
-             appoint a manager                claim
+                          user.adopt
+     ┌────────────────────────────────────────────────────┐
+     │       appoint a manager                claim       ▼
    fresh  ─────────────────────►  unclaimed  ───────►  claimed
                                      ▲                    │
                                      └────────────────────┘
-                                   contract expires or the
-                                   user expels the node
+                                   contract expires, at the
+                                   next start, or the user
+                                   expels the node
 ```
 
 * `fresh` – no manager, and no user has ever owned the node.
@@ -59,16 +62,20 @@ manager to any session the gate lets through.
 * `claimed` – a user owns the node: it holds an active contract the user
   signed.
 
+The user can claim a `fresh` node too, through a member, with
+[`user.adopt`](../protocols/user/ops/user.adopt.md): the node runs the join
+that the member invites it to, and needs no manager for it. A running node keeps an
+expired contract, and is `claimed`, until it restarts.
 [User State](user-state.md#a-node-and-its-user) draws `claimed` in more detail:
 the tier of the membership, a membership past its expiry, and an expulsion.
 
-A node never goes back to `fresh`. A node whose contract expired, or whose user
-expelled it, is `unclaimed`, so the first local app that comes along cannot
-make itself the manager of a node that already had an owner. The node records
-at `/mod/user/config/owned` that it was owned, and expiry and expulsion do not
-clear the record. Starting over means removing the node's data directory,
-which also gives the node a new identity
-([Node Exposure, Reset](node-exposure.md#reset)).
+A node never goes back to `fresh`. A node whose contract expired, once it
+restarts, or whose user expelled it, is `unclaimed`, so the first local app that
+comes along cannot make itself the manager of a node that already had an owner.
+The node records at `/mod/user/config/owned` that it was owned, and expiry and
+expulsion do not clear the record. Starting over means removing the node's data
+directory, which also gives the node a new identity ([Node Exposure,
+Reset](node-exposure.md#reset)).
 
 [sys, Node states](../protocols/sys/README.md#node-states) defines the
 states.

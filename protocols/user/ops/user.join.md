@@ -93,15 +93,15 @@ shows the commands.
 
 ## Invitation
 
-An unclaimed node also admits a query from the carrier it names. A query that
-arrives over a link from the node that `node` resolves to is an invitation: the
-carrier asks this node to join through itself. A local session, and a remote
-`bind_http` client ([HTTP Transport](../../../topics/http-transport.md)), are
-not, whatever their caller. [`user.adopt`](user.adopt.md) on
-the carrier sends it, as the carrier, with the carrier as `node` and the `tier`
-the adopter asked for. The join then runs as above. This node still signs the
-proposal of its own membership, and the user still signs the approval, so an
-invitation adds no way around SwarmState.
+A node without an active contract, `fresh` or `unclaimed`, also admits a query
+from the carrier it names. A query that arrives over a link from the node that
+`node` resolves to is an invitation: the carrier asks this node to join through
+itself. A local session, and a remote `bind_http` client ([HTTP
+Transport](../../../topics/http-transport.md)), are not, whatever their caller.
+[`user.adopt`](user.adopt.md) on the carrier sends it, as the carrier, with the
+carrier as `node` and the `tier` the adopter asked for. The join then runs as
+above. This node still signs the proposal of its own membership, and the user
+still signs the approval, so an invitation adds no way around SwarmState.
 
 The invitation arrives over a link, not through an apphost session, so the
 default gate ([Gate](../../apphost/README.md#gate)) does not judge it. A query

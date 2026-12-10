@@ -106,9 +106,10 @@ holds an active contract that the user issues to the node. The claim runs as
 * `user.bootstrap` and `user.join` admit two callers: the node and the
   [manager](node-setup.md#the-manager). The manager calls with its [App](../core-definitions/app.md) token. A session with
   the node's token acts as the node.
-* An unclaimed node also admits one `user.join` query that is not local and
-  comes from neither caller: an invitation over a link from the carrier it
-  names ([user.join, Invitation](../protocols/user/ops/user.join.md#invitation)).
+* A `fresh` or `unclaimed` node also admits one `user.join` query that is not
+  local and comes from neither caller: an invitation over a link from the
+  carrier it names
+  ([user.join, Invitation](../protocols/user/ops/user.join.md#invitation)).
   A member sends it with [`user.adopt`](../protocols/user/ops/user.adopt.md).
 * The default gate admits the claim operations on an `unclaimed` node, to a
   session with a token. A `fresh` node appoints a manager first
