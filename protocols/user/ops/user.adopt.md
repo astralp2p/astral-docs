@@ -43,6 +43,41 @@ The default gate admits `user.adopt` on a `claimed` node from a session with a t
 
 `gate.tokenless` does not list `user.adopt`, so a session without a token never reaches it.
 
+## Sequence
+
+The adoption is the join of [user, Joins](../README.md#joins) started from the other end. This node, the adopter, asks `node` to run [`user.join`](user.join.md) through it, and `node` then calls [`user.carry_join`](user.carry_join.md) on this node. The numbers name the steps of the join chart; dotted arrows are the pull of SwarmState.
+
+```text
+Caller           Adopter                Joiner               User key holder
+  |                |                       |                    |
+  |-- user.adopt ->|                       |                    |
+  |                | waits until ready,    |                    |
+  |                | checks the query      |                    |
+  |                |-- user.join --------->|                    |
+  |                |                       | admits the         |
+  |                |                       | invitation         |
+  |                |<-- user.carry_join ---|                    |
+  |                | steps (1) and (2)     |                    |
+  |                | of the join chart     |                    |
+  |                |                       |                    |
+  |                | if the user calls and |                    |
+  |                | this node holds the   |                    |
+  |                | user key, it signs    |                    |
+  |                | as the user (3)       |                    |
+  |                |.. otherwise: sync ........................>|
+  |                |                       |                    | the user:
+  |                |                       |                    | answer_request
+  |                |                       |                    | approve (3)
+  |                |<.. sync ...................................|
+  |                | assembles (4)         |                    |
+  |                |-- membership, eos --->|                    |
+  |                |                       | claims it          |
+  |                |<-- membership --------|                    |
+  |<-- membership -|                       |                    |
+```
+
+Of the two branches after step (2), the call takes the first when the caller is the user and this node holds the user key: the call is the user's approval. In every other case the request waits until the user answers it with [`user.answer_request`](user.answer_request.md) on a node that holds the key.
+
 ## Arguments
 
 * node (string8, required) – The node to bring into the swarm, as a hex public key or a name, resolved as [`dir.resolve`](../../dir/ops/dir.resolve.md) does.

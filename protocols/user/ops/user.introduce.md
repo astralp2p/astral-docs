@@ -41,6 +41,33 @@ The default gate admits `user.introduce` on a `claimed` node from a session with
 
 The named node reads this node's user from the membership this node presents in the read, also when the named node is outside the swarm. A node outside the swarm does not store the membership, refuses the read, and the operation ends with an error.
 
+## Sequence
+
+The chart draws an introduction that the named node, B, admits. The solid arrows between A and B are the read of [`user.follow_swarm_state`](user.follow_swarm_state.md) that presents this node's membership; dotted arrows are the follows each node then keeps with the other ([User, Synchronisation](../README.md#synchronisation)).
+
+```text
+Caller               A, this node                         B, the named node
+  |                     |                                     |
+  |-- user.introduce -->|                                     |
+  |                     | checks the query; a bound           |
+  |                     | of 30 s starts                      |
+  |                     |-- user.follow_swarm_state --------->|
+  |                     |   with membership=true              |
+  |                     |-- A's membership, first ----------->|
+  |                     |                                     | adds it if it is
+  |                     |                                     | A's; then checks
+  |                     |                                     | see_swarm for A
+  |                     |<-- first entry ID, or eos ----------|
+  |                     | stops reading                       |
+  |                     |.. A follows B, gets B's membership >|
+  |                     |<.. B follows A, a member now .......|
+  |                     | waits until B is a member,          |
+  |                     | checking every 250 ms               |
+  |<-- ack -------------|                                     |
+```
+
+When B refuses the read, B answers `not permitted` in place of the first entry ID, and the operation ends with that refusal. When the bound of 30 seconds passes before this node counts B as a member, the operation answers the `error_message` that starts with `wait for the membership of`.
+
 ## Arguments
 
 * identity (string8, required) – The node to introduce this node to: a hex public key or a name, resolved as [`dir.resolve`](../../dir/ops/dir.resolve.md) does. The named node is normally a running member of the user's swarm.
