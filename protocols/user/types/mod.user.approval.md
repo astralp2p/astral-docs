@@ -18,10 +18,13 @@ answer to a request whose Timeout has passed.
 
 Which identity may approve a request depends on its kind. The answer action of
 the kind decides: for an app registration,
-[`mod.user.approve_app_registration_action`](mod.user.approve_app_registration_action.md).
+[`mod.user.approve_app_registration_action`](mod.user.approve_app_registration_action.md),
+and for a contract request,
+[`mod.user.approve_contract_request_action`](mod.user.approve_contract_request_action.md).
 [`user.answer_request`](../ops/user.answer_request.md) signs an approval of an
-app registration with this node's key. No operation signs an approval of
-another kind yet.
+app registration or of a contract request with this node's key. It signs none
+for an expel request, which the user's
+[`mod.user.signed_expulsion`](mod.user.signed_expulsion.md) answers.
 
 SwarmState admits an approval whose issuer is the user or a member of the
 swarm. Whether the issuer had the power to approve is checked when the approval

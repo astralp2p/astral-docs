@@ -23,7 +23,9 @@ issues the contract is checked separately.
 
 A request is answered with an approval or a decline. The answer action
 [`mod.user.approve_contract_request_action`](mod.user.approve_contract_request_action.md)
-names who may approve it. No operation approves a contract request yet.
+names who may approve it. [`user.answer_request`](../ops/user.answer_request.md)
+approves it, and a Privileged node approves a request of a Privileged filer on
+its own.
 
 ## Fields
 

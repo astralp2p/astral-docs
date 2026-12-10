@@ -16,7 +16,7 @@ channel until an `eos`. Each permit carries its constraints. The operation sets 
 * A permit that carries constraints for an action that evaluates none is answered `invalid permit: <action>: constraints the action ignores`.
 * A permit for an action that no request may ask for is answered `action not requestable: <action>`. These are [`mod.auth.sudo_action`](../../auth/types/mod.auth.sudo_action.md), [`mod.nodes.relay_for_action`](../../nodes/types/mod.nodes.relay_for_action.md), `mod.user.member_action`, `mod.user.trusted_action`, `mod.user.privileged_member_action`, `mod.user.admin_swarm_action`, `mod.user.approve_join_action`, `mod.user.approve_expel_action`, `mod.shell.shell_action`, `mod.auth.configure_node_state_action`, `mod.auth.admin_manage_apps_action` and `mod.vfs.manage_action`.
 
-When a live chain covers the permits, the operation answers it at once, with no request: a contract from this node to the app that holds each permit and names a request as its `RequestID`, whose parent link is active too. The parent link is a contract to this node, from the user or a swarm member, that names the same request.
+When a live chain covers the permits, the operation answers it at once, with no request: a contract from this node to the app that holds each permit and names a request as its `RequestID`, whose parent link is active too. The parent link is a contract to this node, from the user or a swarm member, that names the same request. A Privileged node needs no parent link: it heads the chain of a link it issues, such as the direct link that the user's approval of a request this node filed writes ([`user.answer_request`](../../user/ops/user.answer_request.md)).
 
 Otherwise the node files a
 [`mod.user.signed_contract_request`](../../user/types/mod.user.signed_contract_request.md)
@@ -47,7 +47,7 @@ The operation returns one of:
 * An `error_message` object reading `origin not allowed: network` if the query
   arrived over a link, or `origin not allowed: <origin>` if it carries a web origin.
 * An `error_message` object reading `not permitted` if the caller is not an app this node hosts.
-* An `error_message` object if this node has no user, or no user has claimed it.
+* An `error_message` object reading `this node has no user` if this node has no user, or no user has claimed it.
 * An `error_message` object reading `unexpected object: <type>` if an input
   object is neither a `mod.auth.permit` nor an `eos`.
 * An `error_message` object reading `no permits asked` if no permit arrives

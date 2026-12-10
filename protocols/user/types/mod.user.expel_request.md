@@ -11,7 +11,8 @@ SwarmState admits it once FiledBy is a member of the swarm, whatever its tier. T
 expulsion fulfils the request
 ([`mod.user.request_status`](mod.user.request_status.md)). The answer action
 [`mod.user.approve_expel_action`](mod.user.approve_expel_action.md) allows the
-user alone to approve it. No operation files or approves an expel request yet.
+user alone to approve it. [`user.file_expel_request`](../ops/user.file_expel_request.md)
+files it, and [`user.answer_request`](../ops/user.answer_request.md) approves it.
 
 ## Fields
 

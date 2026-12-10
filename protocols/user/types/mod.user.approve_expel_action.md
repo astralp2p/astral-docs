@@ -8,9 +8,11 @@ type.
 
 The handler allows the actor only when it is the user. Only the user expels, so
 no tier is authorized. The handler is not node-local, so a contract the user
-signs may pass the permit on. No operation asks for the action yet:
-[`user.answer_request`](../ops/user.answer_request.md) answers an `approve` of an
-expel request `request kind not answerable`.
+signs may pass the permit on.
+[`user.answer_request`](../ops/user.answer_request.md) asks for it for the
+caller when it answers an expel request, `approve` or `decline`. An `approve`
+signs the [`mod.user.signed_expulsion`](mod.user.signed_expulsion.md) of the
+request's subject with the user key.
 
 No request for permits may ask for this action
 ([`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md)).

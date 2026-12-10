@@ -27,7 +27,10 @@ request; the carrier writes it into SwarmState with
 joiner in that session ([Joins](#joins)). Only the user expels: `user.expel`
 needs `mod.user.expel_action`, signs the ban with the user key and adds it to
 SwarmState; the list of bans is inspectable via `user.list_expelled`. Banned
-nodes hold a `mod.user.signed_expulsion`.
+nodes hold a `mod.user.signed_expulsion`. A node asks for a ban with
+[`user.file_expel_request`](ops/user.file_expel_request.md), which files an
+expel request that the user approves with
+[`user.answer_request`](ops/user.answer_request.md).
 
 The user module applies no admission policy. A join is signed by a carrier whose
 tier may issue the tier asked for, and an app's permits are a request in
