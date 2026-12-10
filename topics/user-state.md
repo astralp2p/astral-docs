@@ -120,7 +120,8 @@ and its `Subject`, which is the request's subject.
   request: the joiner's membership, the contract to the identity a contract
   request names, or the app's relay contract to its host. Every node that holds
   the proposal of a membership and both signatures on it assembles the
-  membership ([user, Two signatures](../protocols/user/README.md#two-signatures)).
+  membership
+  ([user, Two signatures](../protocols/user/README.md#two-signatures)).
   A
   [`mod.user.signed_expulsion`](../protocols/user/types/mod.user.signed_expulsion.md)
   that names the request ends an expel request. `user.expel` signs an

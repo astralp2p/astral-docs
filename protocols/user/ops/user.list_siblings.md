@@ -1,8 +1,8 @@
 # user.list_siblings
 
 List the members of this node's local swarm, other than this node, that this
-node holds a link with, whoever opened the link. The caller must hold `mod.user.see_swarm_action`; answered
-`not permitted` otherwise.
+node holds a link with, whoever opened the link. The caller must hold
+`mod.user.see_swarm_action`; answered `not permitted` otherwise.
 
 ## Arguments
 

@@ -63,9 +63,9 @@ head of a contract chain) and every `trusted` node acting as itself hold this
 action by default, and nobody else; a `member` node does not. A node shows the
 objects in its repositories to its Trusted and Privileged peers: a node that
 authorized its own caller asks a peer as itself, and the peer trusts that
-decision. An app or any other
-identity holds it through a node-local grant or a signed contract. A local
-caller carrying no identity is routed as the node's own identity.
+decision. An app or any other identity holds it through a node-local grant or a
+signed contract. A local caller carrying no identity is routed as the node's own
+identity.
 
 A node member of the node's swarm holds
 [`mod.nodes.relay_for_action`](../../nodes/types/mod.nodes.relay_for_action.md)

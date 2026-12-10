@@ -63,8 +63,8 @@ manager to any session the gate lets through.
   signed.
 
 The user can claim a `fresh` node too, through a member, with
-[`user.adopt`](../protocols/user/ops/user.adopt.md): the node runs the join
-that the member invites it to, and needs no manager for it. A running node keeps an
+[`user.adopt`](../protocols/user/ops/user.adopt.md): the node runs the join that
+the member invites it to, and needs no manager for it. A running node keeps an
 expired contract, and is `claimed`, until it restarts.
 [User State](user-state.md#a-node-and-its-user) draws `claimed` in more detail:
 the tier of the membership, a membership past its expiry, and an expulsion.

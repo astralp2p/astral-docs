@@ -52,13 +52,14 @@ key, `reconcile_interval`, `sibling_sync_interval`, `sibling_sync_disabled` or
 `policies`, is refused, and the node does not start.
 
 `mod.user.see_swarm_action` covers every read except `user.contract`,
-`user.mnemonic` and `user.derive_identity` —
+[`user.mnemonic`](ops/user.mnemonic.md) and
+[`user.derive_identity`](ops/user.derive_identity.md) —
 `user.info`, `user.list_siblings`, `user.swarm_status`, `user.list_expelled`,
 [`user.swarm_requests`](ops/user.swarm_requests.md),
 [`user.follow_swarm_state`](ops/user.follow_swarm_state.md) and
 [`user.read_swarm_state_entry`](ops/user.read_swarm_state_entry.md).
 `user.contract` asks for no action and answers every directly linked caller.
-`mod.user.admin_swarm_action` covers `user.expel`,
+`mod.user.admin_swarm_action` covers [`user.expel`](ops/user.expel.md),
 [`user.adopt`](ops/user.adopt.md) and
 [`user.introduce`](ops/user.introduce.md).
 [`user.answer_request`](ops/user.answer_request.md) asks for the approve action

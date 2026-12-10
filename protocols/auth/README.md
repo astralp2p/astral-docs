@@ -74,8 +74,10 @@ handlers alone:
   handler allows it.
 * Administering the swarm
   ([`mod.user.admin_swarm_action`](../user/types/mod.user.admin_swarm_action.md)),
-  which `user.expel`, `user.adopt` and `user.introduce` ask for: the handler
-  allows the actor only when it is the user. The handler is not node-local, so a
+  which [`user.expel`](../user/ops/user.expel.md),
+  [`user.adopt`](../user/ops/user.adopt.md) and
+  [`user.introduce`](../user/ops/user.introduce.md) ask for: the handler allows
+  the actor only when it is the user. The handler is not node-local, so a
   contract the user signs delegates it through the walk.
 
 A Privileged member holds no swarm administration. Its membership grants no
