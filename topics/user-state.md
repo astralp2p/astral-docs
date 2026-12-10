@@ -166,10 +166,10 @@ stored ([`mod.user.request_status`](../protocols/user/types/mod.user.request_sta
   the request with `request expired`, and no node answers it on its own, with
   one exception. The filer of a contract request signs, as the subject, a
   proposal that reaches it after the `Timeout`, and every node that holds both
-  signatures assembles the approver's contract to the filer. The host links its app only before the
-  `Timeout`, so that contract fulfils the request only when the request names
-  the filer itself. A request for an app stays `expired`, and the app asks
-  again.
+  signatures assembles the approver's contract to the filer. The host links its
+  app only before the `Timeout`, so that contract fulfils the request only when
+  the request names the filer itself. A request for an app stays `expired`, and
+  the app asks again.
 * Nothing leaves the set. An expired request stays, and counts toward no cap
   on open requests, so a new call files a new request.
 * [`user.carry_join`](../protocols/user/ops/user.carry_join.md),
