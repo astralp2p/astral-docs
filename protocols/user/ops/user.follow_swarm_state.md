@@ -4,14 +4,14 @@ Stream the IDs of the entries in this node's SwarmState, in the order this node 
 
 The caller must hold [`mod.user.see_swarm_action`](../types/mod.user.see_swarm_action.md). The operation answers an `error_message` reading `not permitted` if the caller is not authorized.
 
-With `membership` set to `true`, the caller sends its own membership, a [`mod.auth.signed_contract`](../../auth/types/mod.auth.signed_contract.md), as the first object of the query, and this node reads it before it authorizes the caller. When that contract is a membership whose subject is the caller, this node adds it to SwarmState as it adds every entry, by its signatures and its anchor ([User, Admission](../README.md#admission)). This node ignores any other contract, so a read carries no other contract into the set. A membership the set does not admit, such as one of another user, is not stored, and the authorization that follows refuses the caller. [`user.introduce`](user.introduce.md) presents this node's membership this way. Without `membership`, the caller sends nothing.
+With `membership` set to `true`, the caller sends its own membership, a [`mod.auth.signed_contract`](../../auth/types/mod.auth.signed_contract.md), as the first object of the query, and this node reads it before it authorizes the caller. The caller sends its membership within 5 seconds of the query; otherwise the operation answers an `error_message`. When that contract is a membership whose subject is the caller, this node adds it to SwarmState as it adds every entry, by its signatures and its anchor ([User, Admission](../README.md#admission)). This node ignores any other contract, so a read carries no other contract into the set. A membership the set does not admit, such as one of another user, is not stored, and the authorization that follows refuses the caller. [`user.introduce`](user.introduce.md) presents this node's membership this way. Without `membership`, the caller sends nothing.
 
-The operation sends nothing until this node has loaded its SwarmState. A node follows the SwarmState of a linked peer by calling this operation on the peer with `follow` set to `true`, then reads the entries it lacks with [`user.read_swarm_state_entry`](user.read_swarm_state_entry.md).
+Right after a start, the operation answers once this node has loaded its SwarmState and its active contract: it waits for both before it authorizes the caller. A node follows the SwarmState of a linked peer by calling this operation on the peer with `follow` set to `true`, then reads the entries it lacks with [`user.read_swarm_state_entry`](user.read_swarm_state_entry.md).
 
 ## Arguments
 
 * follow (bool) – When `true`, the stream stays open after the `eos` and carries the ID of each later entry until the caller closes the stream. Defaults to `false`, which ends the stream after the `eos`.
-* membership (bool) – When `true`, the caller sends its own membership as the first object, before this node authorizes it. Defaults to `false`.
+* membership (bool) – When `true`, the caller sends its own membership as the first object, within 5 seconds of the query, before this node authorizes it. Defaults to `false`.
 * in (string) – Optional input stream format (e.g. `json`).
 * out (string) – Optional output stream format (e.g. `json`).
 
@@ -20,6 +20,7 @@ The operation sends nothing until this node has loaded its SwarmState. A node fo
 The operation returns one of:
 * An `error_message` reading `not permitted` if the caller is not authorized.
 * With `membership` set to `true`, an `error_message` if the first object is not a `mod.auth.signed_contract`.
+* With `membership` set to `true`, an `error_message` if the caller sends no membership within 5 seconds of the query.
 * An `object_id.sha256` object for each entry the SwarmState holds when the call starts, in the order this node indexed them.
 * An `eos` object ending that list.
 * With `follow` set to `true`, an `object_id.sha256` object for each entry this node indexes after the `eos`. This node never sends a second `eos`.

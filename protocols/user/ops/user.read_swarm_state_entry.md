@@ -4,7 +4,7 @@ Read entries of this node's SwarmState by ID. With `id`, the operation answers t
 
 The caller must hold [`mod.user.see_swarm_action`](../types/mod.user.see_swarm_action.md). The operation answers an `error_message` reading `not permitted` if the caller is not authorized.
 
-The operation answers only entries the SwarmState holds: entries this node has verified and admitted. It reads the SwarmState's index, never the files of the store. Before this node has loaded its SwarmState, the index is empty and every ID is not found.
+The operation answers only entries the SwarmState holds: entries this node has verified and admitted. It reads the SwarmState's index, never the files of the store. Right after a start, the operation answers once this node has loaded its SwarmState and its active contract: it waits for both before it authorizes the caller.
 
 A SwarmState entry is one of these objects:
 
