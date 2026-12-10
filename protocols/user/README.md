@@ -265,7 +265,8 @@ node keeps the same set whatever order the entries arrive in.
 
 An entry that rests on one the set lacks is refused as not yet, and the node adds
 it again once the set grows. An entry whose own bytes fail is rejected, and the
-node does not fetch it again.
+node does not fetch it again until it restarts: it keeps the IDs it rejected in
+memory.
 
 ### Memberships
 
@@ -306,7 +307,7 @@ tier is fixed when a node joins: there is no promotion.
 ### App grants
 
 An app's permits come from the swarm through the app's host. The grant is two
-contracts, each with both signatures:
+contracts, each with both signatures, except on the filer's own node (below):
 
 ```
 host files ContractRequest{FiledBy: host, Identity: app, Permits: Q}
@@ -326,6 +327,11 @@ auth walks: app -> host -> approver -> handler or external authority
   ([`apphost.request_contract`](../apphost/ops/apphost.request_contract.md)). The
   approving node is the issuer of the contract, so auth must allow it the action
   too.
+* **One contract on the filer's node.** When the user approves the request on
+  the node that filed it, and that node is Privileged, the grant is one
+  contract: the host's to the app, each permit at `Delegation` 0, which the host
+  signs as both parties. No approver's contract exists, and the host heads the
+  chain ([`user.answer_request`](ops/user.answer_request.md)).
 * **Delegation.** The approver's contract to the host holds every permit of the
   request, each with a `Delegation` of 1 (`apphost.request_contract` files every
   permit with `Delegation` 0), so that the host may pass it on to the app. The
@@ -484,14 +490,15 @@ Follower                                             Peer
   |<-- its entry IDs, in order, then eos -----------|
   |<-- the ID of each entry it adds later ----------|
   | skips the IDs it holds, IDs it rejected         |
-  | before, and entries over 64 KiB                 |
+  | since it started, and entries over 64 KiB       |
   |-- user.read_swarm_state_entry, up to 64 IDs --->|
   |<-- the stored entries among them ---------------|
   | adds each entry:                                |
   |   accepted: stored, its hooks run               |
   |   not yet: held, added again as the             |
   |            set grows                            |
-  |   rejected: never fetched again                 |
+  |   rejected: not fetched again until             |
+  |             the node restarts                   |
   |                                                 |
   | the stream ends, the peer still linked:         |
   | reopen after 1 s, doubling up to 1 min          |

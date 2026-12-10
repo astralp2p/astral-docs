@@ -86,11 +86,15 @@ for that action or from a permit it carries in a contract.
 
 **App grants** are two contracts: the approver's to the app's host, whose
 permits are the requested permits, each with a `Delegation` of 1
-(`apphost.request_contract` files every permit with `Delegation` 0), then the
-host's to the app. The walk from the app passes the
-host, then the approver, then the approver's own issuers until a handler or the external authority
-answers, so the host is in every chain
-([user, App grants](../user/README.md#app-grants)).
+([`apphost.request_contract`](../apphost/ops/apphost.request_contract.md) files
+every permit with `Delegation` 0), then the host's to the app. The walk from
+the app passes the host, then the approver, then the approver's own issuers
+until a handler or the external authority answers, so the host is in every
+chain ([user, App grants](../user/README.md#app-grants)). When the user approves
+the request on the filer's own Privileged node, the grant is one contract: the
+host's to the app, each permit at `Delegation` 0, which the host signs as both
+parties. No approver's contract exists, and the host heads the chain
+([`user.answer_request`](../user/ops/user.answer_request.md)).
 
 ## Actions
 
