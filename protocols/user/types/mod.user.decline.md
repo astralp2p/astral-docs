@@ -1,36 +1,33 @@
 # mod.user.decline
 
 The unsigned body of an answer of no to a stored request. Issuer signs it.
-Wrap it in [`mod.user.signed_decline`](mod.user.signed_decline.md) before storing
-or propagating it.
+Wrap it in [`mod.user.signed_decline`](mod.user.signed_decline.md) before
+storing or propagating it.
 
-A decline closes its request and nothing else. The merge check drops every new
-offer for the request, the node an offer names as subject refuses to co-sign a
-stored one, and a carrier signs no membership for it. A decline takes nothing
-back: a contract that both parties signed already keeps its authority, and a
-signed expulsion stays ([SwarmState entries](../README.md#requests-and-answers)).
-A contract is taken back only by expelling a party in its chain, or when it
-expires.
+A decline answers a request of any kind, a join request included. It is a trace,
+not a lock, and it grants nothing. It does not change the request's status
+([`mod.user.request_status`](mod.user.request_status.md)): a result for the same
+request still counts after it, and a contract that both parties signed keeps its
+authority. A decline does not end a
+[`user.join`](../ops/user.join.md) or an
+[`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md) that
+waits for the request's result. A contract is taken back only by expelling a
+party in its chain, or when it expires.
 
-Who may answer depends on the answering node's [tier](mod.user.tier.md):
+[`user.answer_request`](../ops/user.answer_request.md) signs a decline with this
+node's key. It needs no answer action, because a decline grants nothing.
 
-| Answerer | May answer |
-|----------|------------|
-| `privileged_member` | every contract, join and expel request |
-| `trusted` | a join request at tier `member` only |
-| `member` | none |
-| the user key | every request; it needs no tier |
-
-No operation stores, serves or accepts this type yet. It is a [SwarmState entry](../README.md#swarmstate-entries).
+SwarmState admits a decline whose issuer is the user or a member of the swarm.
 
 ## Fields
 
 * Issuer (identity) – Identity that answers and signs the decline.
 * RequestID (object_id) – Entry ID of the stored signed request it answers: a
   [`mod.user.signed_contract_request`](mod.user.signed_contract_request.md),
-  [`mod.user.signed_join_request`](mod.user.signed_join_request.md) or
-  [`mod.user.signed_expel_request`](mod.user.signed_expel_request.md). It is
-  not the ID of the unsigned request body.
+  [`mod.user.signed_join_request`](mod.user.signed_join_request.md),
+  [`mod.user.signed_expel_request`](mod.user.signed_expel_request.md) or
+  [`mod.user.signed_apphost_register_identity_request`](mod.user.signed_apphost_register_identity_request.md).
+  It is not the ID of the unsigned request body.
 
 The signable text is one ASCII line:
 

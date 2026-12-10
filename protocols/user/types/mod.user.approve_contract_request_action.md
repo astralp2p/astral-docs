@@ -1,0 +1,34 @@
+# mod.user.approve_contract_request_action
+
+A [`mod.auth.action`](../../auth/types/mod.auth.action.md) requesting permission
+for the actor to approve a
+[`mod.user.signed_contract_request`](mod.user.signed_contract_request.md). When
+evaluating the request the auth module matches a permit to the action by object
+type.
+
+No handler allows this action yet, and no operation asks for it:
+[`user.answer_request`](../ops/user.answer_request.md) answers an `approve` of a
+contract request `request kind not answerable`.
+
+A permit carrying constraints is refused. This action evaluates no constraint.
+
+## Fields
+
+* Action ([`mod.auth.action`](../../auth/types/mod.auth.action.md)) – The embedded base action carrying the Nonce and ActorID.
+* RequestID (object_id) – Entry ID of the stored request to approve.
+
+In JSON the embedded action's fields appear directly in the `Object` value, not
+under an `Action` key.
+
+## Example
+
+```json
+{
+  "Type": "mod.user.approve_contract_request_action",
+  "Object": {
+    "Nonce": "a1b2c3d4e5f60718",
+    "ActorID": "0282fee8775757cdd8fda8b220195f5b8611312cd145c5a1a3aa55df210e779b2c",
+    "RequestID": "data1eotsgeey6k7os9bhn5c6aow7rqf7jqmayqyq87bwpfatmo7e8mdcp"
+  }
+}
+```

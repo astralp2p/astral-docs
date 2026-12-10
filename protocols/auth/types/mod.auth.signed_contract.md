@@ -4,16 +4,19 @@ A `mod.auth.contract` co-signed by its issuer and subject. Both signatures
 must verify against the corresponding identities before the auth module will
 index the contract or consult it when authorizing actions.
 
-A contract with only the issuer's signature, `SubjectSig` absent, is a
-half-signed offer. SwarmState stores and passes it on, but it grants nothing
-until its subject adds `SubjectSig`
-([user, App grants](../../user/README.md#app-grants)).
+A contract with only the issuer's signature, `SubjectSig` absent, is not
+complete: it grants nothing, and SwarmState admits only a contract whose both
+signatures verify. The parties of a contract in SwarmState sign it through a
+[`mod.user.signed_contract_proposal`](../../user/types/mod.user.signed_contract_proposal.md).
+Each stores its signature as a
+[`mod.user.contract_signature`](../../user/types/mod.user.contract_signature.md),
+and a node that holds both assembles this object.
 
 ## Fields
 
 * Contract (mod.auth.contract) – The embedded contract being signed.
 * IssuerSig (mod.crypto.signature) – Signature produced with the issuer's private key.
-* SubjectSig (mod.crypto.signature, optional) – Signature produced with the subject's private key. Absent in an offer.
+* SubjectSig (mod.crypto.signature, optional) – Signature produced with the subject's private key. Absent while the contract is not complete.
 
 Both signatures cover the same contract; each may use a different signature
 scheme (e.g. `asn1` over the contract's object ID, or `bip137` over its

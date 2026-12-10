@@ -1,41 +1,39 @@
 # mod.user.approval
 
-The unsigned body of an answer of yes to a stored expel request. Issuer signs
-it. Wrap it in [`mod.user.signed_approval`](mod.user.signed_approval.md) before
+The unsigned body of an answer of yes to a stored request. Issuer signs it.
+Wrap it in [`mod.user.signed_approval`](mod.user.signed_approval.md) before
 storing or propagating it.
 
-Only an expel request has an approval. The user key carries it out by signing a
-[`mod.user.signed_expulsion`](mod.user.signed_expulsion.md). An approval counts
-whenever it is given, because nodes cannot tell when it was signed; answering
-nodes do not sign an answer to a request whose Timeout has passed. An approval
-gives the expulsion no authority: only the user key's signature expels.
+An approval answers a request of any kind except a join request. The user's
+yes to a join request is the user key's signature on the membership
+([`mod.user.contract_signature`](mod.user.contract_signature.md)), and a join
+request has no approval.
 
-A contract request is answered with an offer, a half-signed
-[`mod.auth.contract`](../../auth/types/mod.auth.contract.md) that names the
-request as its `RequestID` ([App grants](../README.md#app-grants)), and a join
-request is answered by the carrier signing the membership
-([Joins](../README.md#joins)); neither is an approval.
+An approval is a trace and a trigger, and it grants nothing. The node that
+produces the request's result acts on it, and the result counts without it.
+An approval and a decline of the same request both stay, and neither changes
+the request's status ([`mod.user.request_status`](mod.user.request_status.md)).
+Nodes cannot tell when an answer was signed, so answering nodes do not sign an
+answer to a request whose Timeout has passed.
 
-Who may answer depends on the answering node's [tier](mod.user.tier.md):
+Which identity may approve a request depends on its kind. The answer action of
+the kind decides: for an app registration,
+[`mod.user.approve_app_registration_action`](mod.user.approve_app_registration_action.md).
+[`user.answer_request`](../ops/user.answer_request.md) signs an approval of an
+app registration with this node's key. No operation signs an approval of
+another kind yet.
 
-| Answerer | May answer |
-|----------|------------|
-| `privileged_member` | every contract, join and expel request |
-| `trusted` | a join request at tier `member` only |
-| `member` | none |
-| the user key | every request; it needs no tier |
-
-The table decides who may answer a request with an approval, an offer or a
-decline. A join request is answered with a decline only.
-
-No operation stores, serves or accepts this type yet. It is a [SwarmState entry](../README.md#swarmstate-entries).
+SwarmState admits an approval whose issuer is the user or a member of the
+swarm. Whether the issuer had the power to approve is checked when the approval
+is read, not when it is admitted.
 
 ## Fields
 
 * Issuer (identity) – Identity that answers and signs the approval.
-* RequestID (object_id) – Entry ID of the stored
-  [`mod.user.signed_expel_request`](mod.user.signed_expel_request.md) it
-  answers. It is not the ID of the unsigned request body.
+* RequestID (object_id) – Entry ID of the stored signed request it answers, for
+  example a
+  [`mod.user.signed_apphost_register_identity_request`](mod.user.signed_apphost_register_identity_request.md).
+  It is not the ID of the unsigned request body.
 
 The signable text is one ASCII line:
 

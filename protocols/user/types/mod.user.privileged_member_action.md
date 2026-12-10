@@ -1,9 +1,10 @@
 # mod.user.privileged_member_action
 
 The tier permit of a [`privileged_member`](mod.user.tier.md) membership. A membership is a
-[`mod.auth.contract`](../../auth/types/mod.auth.contract.md) that carries
-exactly one tier permit ([Memberships](../README.md#memberships)). In the
-contract's signable text the permit shows as the word `privileged_member`.
+[`mod.auth.contract`](../../auth/types/mod.auth.contract.md) from the user to the
+member that carries exactly one tier permit, which is not delegable and carries
+no constraints. In the contract's signable
+text the permit shows as the word `privileged_member`.
 
 A permit carrying constraints is refused. This action evaluates no constraint.
 

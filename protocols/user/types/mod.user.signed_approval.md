@@ -1,10 +1,12 @@
 # mod.user.signed_approval
 
 A [`mod.user.approval`](mod.user.approval.md) body paired with the issuer's
-signature. It is the stored and propagated form of the answer, kept in the
-`approvals` directory of SwarmState.
+signature. It is the stored and propagated form of the answer, a SwarmState
+entry.
 
-No operation stores, serves or accepts this type yet. It is a [SwarmState entry](../README.md#swarmstate-entries).
+[`user.answer_request`](../ops/user.answer_request.md) returns it for an app
+registration, and [`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md)
+streams it as an answer to the request it filed.
 
 ## Fields
 

@@ -16,16 +16,21 @@ signed it ([Authority in a swarm](../README.md#authority-in-a-swarm)).
 * RequestID (object_id, optional) – Entry ID of the stored request this
   contract answers: a
   [`mod.user.signed_contract_request`](../../user/types/mod.user.signed_contract_request.md)
-  for an offer and the contracts that carry it out, or a
+  for the contracts that carry out a contract request, a
   [`mod.user.signed_join_request`](../../user/types/mod.user.signed_join_request.md)
-  for a membership a carrier signs. It is the ID of the signed request as
-  stored, not of the unsigned body. `null` when the contract answers no
+  for the membership of a joiner, or a
+  [`mod.user.signed_apphost_register_identity_request`](../../user/types/mod.user.signed_apphost_register_identity_request.md)
+  for the relay contract of a registered app. It is the ID of the signed request
+  as stored, not of the unsigned body. `null` when the contract answers no
   request, for example a membership the user key signs directly. The field
   only links the contract to its request: it adds no authority and never
-  redirects the walk of authority, which continues at the issuer.
+  redirects the walk of authority, which continues at the issuer. A contract
+  that names a request and has the identity the request is for as its subject
+  is the request's result
+  ([`mod.user.request_status`](../../user/types/mod.user.request_status.md)).
 
-Fields encode in order, without tags. RequestID comes last, in the place of the
-approval link of earlier contracts, so the earlier fields keep their offsets.
+Fields encode in order, without tags. RequestID comes last, so the earlier
+fields keep their offsets.
 
 A contract grants an action if any of its permits matches the action's
 object type and the action's constraint evaluation (if any) accepts the
@@ -34,17 +39,14 @@ permit's `Constraints` bundle.
 A contract grants an action only when it has valid signatures of both the
 issuer and the subject, and only as far as the walk from its issuer reaches a
 handler or the external authority that allows the action ([auth, Authority in a
-swarm](../README.md#authority-in-a-swarm)). The user's own powers are decided by
-their handlers: the user key's contract carries
-[`mod.user.expel_action`](../../user/types/mod.user.expel_action.md),
-[`mod.auth.sudo_action`](mod.auth.sudo_action.md) as the user,
+swarm](../README.md#authority-in-a-swarm)). The user's own powers are decided by their handlers:
 [`mod.user.admin_swarm_action`](../../user/types/mod.user.admin_swarm_action.md)
-and [`mod.nodes.relay_for_action`](../../nodes/types/mod.nodes.relay_for_action.md)
-for the user. A Privileged member's membership answers
-`mod.user.admin_swarm_action` through a node-local handler, so a contract a
-Privileged member issues does not carry it on the strength of that membership.
-Relaying as the user comes only through a relay contract the user key
-signs. A contract's `RequestID` adds no authority.
+for adding and expelling nodes, [`mod.auth.sudo_action`](mod.auth.sudo_action.md)
+as the user, and
+[`mod.nodes.relay_for_action`](../../nodes/types/mod.nodes.relay_for_action.md)
+for the user. No membership carries them: the permit of a `privileged_member`
+membership covers none of them. Relaying as the user comes only through a relay
+contract the user key signs. A contract's `RequestID` adds no authority.
 
 The signable form of a contract is one printable ASCII line of at most 217
 bytes (`MaxContractTextLen`), used when signing with text-only schemes (e.g.

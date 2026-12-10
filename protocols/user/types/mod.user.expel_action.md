@@ -2,13 +2,11 @@
 
 A [`mod.auth.action`](../../auth/types/mod.auth.action.md) requesting permission
 for the actor to expel Subject from the swarm. A `privileged_member`
-membership does not cover it: the user holds it, and passes it on only through
-a contract the user signs.
+membership does not cover it: only the user key expels, and no handler allows
+the action.
 
-[`user.expel`](../ops/user.expel.md) asks for this action. Its handler allows
-the actor only when it is the user identity. The handler is not node-local, so
-a contract the user signs may delegate the permit through the ordinary walk
-([auth, Authority in a swarm](../../auth/README.md#authority-in-a-swarm)).
+No operation asks for this action yet: [`user.expel`](../ops/user.expel.md) asks
+for [`mod.user.admin_swarm_action`](mod.user.admin_swarm_action.md).
 
 A permit carrying constraints is refused. This action evaluates no constraint.
 

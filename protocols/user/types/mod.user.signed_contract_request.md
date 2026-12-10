@@ -2,9 +2,12 @@
 
 A [`mod.user.contract_request`](mod.user.contract_request.md) body paired with
 the filer's signature. It is the stored and propagated form of a contract
-request, kept in the `requests` directory of SwarmState.
+request, a SwarmState entry. Its entry ID is the `RequestID` that answers,
+proposals and contracts name.
 
-No operation stores, serves or accepts this type yet. It is a [SwarmState entry](../README.md#swarmstate-entries).
+[`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md)
+files it, and [`user.swarm_requests`](../ops/user.swarm_requests.md) streams it
+with its status.
 
 ## Fields
 
@@ -23,8 +26,8 @@ No operation stores, serves or accepts this type yet. It is a [SwarmState entry]
       "Permits": [
         { "Action": "mod.auth.serve_apps_action", "Constraints": null, "Delegation": 0 }
       ],
-      "FiledAt": "2026-11-25T10:00:00Z",
-      "Timeout": "2026-11-25T11:00:00Z"
+      "FiledAt": "2026-12-09T10:00:00Z",
+      "Timeout": "2026-12-09T11:00:00Z"
     },
     "FiledBySig": {
       "Data": "MEUCIQDg+5p9aT4q2QzVKbS9N5wXYrFh3vUaQ7E2lY0bX9pSAiB7H1k=",

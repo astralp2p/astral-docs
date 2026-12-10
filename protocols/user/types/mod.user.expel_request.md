@@ -2,12 +2,16 @@
 
 The unsigned body of a request to expel Subject from the swarm. FiledBy, a
 Trusted or Privileged member, signs it. Only the user key carries it out, by
-signing a [`mod.user.signed_expulsion`](mod.user.signed_expulsion.md) that
-names Subject. Wrap it in
+signing a [`mod.user.signed_expulsion`](mod.user.signed_expulsion.md) that names
+Subject and names the request as its `RequestID`. Wrap it in
 [`mod.user.signed_expel_request`](mod.user.signed_expel_request.md) before
 storing or propagating it.
 
-No operation stores, serves or accepts this type yet. It is a [SwarmState entry](../README.md#swarmstate-entries).
+SwarmState admits it once FiledBy is a member of the swarm, whatever its tier. The signed
+expulsion fulfils the request
+([`mod.user.request_status`](mod.user.request_status.md)). The answer action
+[`mod.user.approve_expel_action`](mod.user.approve_expel_action.md) allows the
+user alone to approve it. No operation files or approves an expel request yet.
 
 ## Fields
 
@@ -35,8 +39,8 @@ second is dropped.
   "Object": {
     "FiledBy": "0282fee8775757cdd8fda8b220195f5b8611312cd145c5a1a3aa55df210e779b2c",
     "Subject": "03a7c1f5b9d4e62a8f730ce15d2b4a9c11e8d77c3b5f04a6d92e1b8f72c4d3e5a6",
-    "FiledAt": "2026-11-25T10:00:00Z",
-    "Timeout": "2026-11-25T11:00:00Z"
+    "FiledAt": "2026-12-09T10:00:00Z",
+    "Timeout": "2026-12-09T11:00:00Z"
   }
 }
 ```
