@@ -2,7 +2,7 @@
 
 Take back the relay contract of an app or a mailbox on this node. The relay contract is the [`mod.nodes.relay_for_action`](../../nodes/types/mod.nodes.relay_for_action.md) contract that `identity` issues to this node when it registers ([`apphost.register`](apphost.register.md)). From the next authorization on, this node accepts no query relayed for `identity` under that contract, and attaches it to no outgoing query of `identity`. The ten-year contract that a registration issues would otherwise outlive a removed or misbehaving app.
 
-The withdrawal holds on this node alone. A copy of the contract on a sibling stays, and so do the identity's access tokens ([`apphost.delete_token`](apphost.delete_token.md)). The contract stays in the object store, and no authorization, query or index reads it again.
+The withdrawal holds on this node alone. A copy of the contract on a sibling stays, and so do the identity's access tokens ([`apphost.delete_token`](apphost.delete_token.md)). The contract stays in the object store, and no authorization reads it again. This node still counts the contract as arrived, so a relay for `identity` that the contract covered is refused at once, with no wait ([Authorizing the relay](../../../topics/app-routing.md#authorizing-the-relay)).
 
 The operation answers only a query that did not arrive over a link: a query of origin `network` is answered `origin not allowed: network`.
 
