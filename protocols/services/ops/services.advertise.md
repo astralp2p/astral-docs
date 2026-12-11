@@ -13,14 +13,19 @@ A query over a [Link](../../../core-definitions/link.md) is answered
 `origin not allowed: network`. The node identity, or a caller without that
 permit, is answered `not permitted`.
 
-The node checks the permit again after each grant written for or revoked from
-the provider, and after each contract withdrawn on the node. A provider that no
+The node checks the permit again after each contract indexed whose issuer or
+subject is the provider, after each contract withdrawn on the node, and after
+each [`mod.user.swarm_member_joined`](../../user/types/mod.user.swarm_member_joined.md)
+or [`mod.user.swarm_member_left`](../../user/types/mod.user.swarm_member_left.md)
+event. A provider that no
 longer holds it loses every binding: the node closes each advertise channel
 without an error object, and streams that showed its offerings receive
 [`services.removed`](../types/services.removed.md) with cause `binding_closed`.
 
-[`apphost.register`](../../apphost/ops/apphost.register.md) returns an app token
-and requests the advertising grant, subject to registration policy. The node's
+An app this node hosts holds the action as itself from its registration on:
+the `apphost` module's hosting handler admits the issuer of an active relay
+contract to this node, which every
+[`apphost.register`](../../apphost/ops/apphost.register.md) signs. The node's
 token authenticates as the rejected node identity. Under default apphost
 settings, a token-less session receives `error_msg{denied}` before routing.
 See [Session Identity](../../../topics/session-identity.md).
@@ -38,9 +43,10 @@ live binding refuses the entire set and leaves the existing binding untouched.
 visible to every swarm caller. A private binding (`open: false`) is visible
 only to a caller holding
 [`mod.services.service_discovery_action`](../types/mod.services.service_discovery_action.md)
-for the service on this node. A swarm caller is an app hosted on a node of the
-user's [Local Swarm](../../../core-definitions/local-swarm.md), the user, or a
-node of that swarm. A permit makes a binding visible to its holder whether the
+for the service on this node. A swarm caller is the user, or an app hosted on
+this node or on a `privileged_member` node of the user's
+[Local Swarm](../../../core-definitions/local-swarm.md); a node never is (see
+[Visibility](services.discover.md#visibility)). A permit makes a binding visible to its holder whether the
 binding is open or private.
 
 The flag covers every name of the binding and stays fixed until the binding

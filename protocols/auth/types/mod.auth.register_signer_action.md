@@ -11,11 +11,25 @@ The node verifies every signature a holder returns.
 A permit for this action carries no constraints. A permit whose `Constraints`
 bundle is non-empty is refused rather than granted in full.
 
-Nobody holds this action by default. An identity holds it through a node-local
-grant or a signed contract.
-[`apphost.register`](../../apphost/ops/apphost.register.md) asks for a node-local
-grant when `grant_permits` names the action. The node's register policy decides
-whether the grant is written, and the default policy writes it.
+Two rules allow this action, and nothing else does:
+
+* While the node is `unclaimed`, the node's
+  [manager](../../sys/README.md#manager) holds it for any key. In key mode of
+  [`user.bootstrap`](../../user/ops/user.bootstrap.md), a binding of the user's
+  key signs the claim. The rule answers for the manager alone, so no contract
+  chain extends it, and it ends with the claim. The operation checks the action
+  at admission only, so a binding opened before the claim serves until its
+  channel closes.
+* This node allows the action as the issuer of a contract it signed. The
+  subject of a contract this node signed with this permit holds the action
+  for any key: the app link that answers the app's
+  [`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md),
+  or the contract
+  [`sys.register_manager`](../../sys/ops/sys.register_manager.md) signs for
+  the manager. No permit for the action names a key.
+
+This node never claims a key: `crypto.register_signer` refuses the node
+identity before it submits the action.
 
 ## Fields
 

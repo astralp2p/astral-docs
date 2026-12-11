@@ -13,10 +13,21 @@ The permit's `Constraints` bundle must contain exactly one
 the pair. Missing constraints, an empty bundle, multiple objects, or another
 object type allow nothing.
 
-The user has default permission for all services. Local swarm members have
-default permission on other members, allowing them to carry app discoveries.
-The hosting node checks the app's own scope when it filters the members'
-results. The node has no default grant for its own identity.
+The user identity holds the action for every service on every node. Every
+`privileged_member` node of the swarm holds it for every service on every node,
+also at the head of a contract chain. No other node holds it by default: a
+Trusted or Member node does not, and this node does not hold it for itself,
+though it is a `privileged_member` on a claimed node, because a local caller
+carrying no identity is routed as the node's own identity.
+
+While this node is a `privileged_member`, it allows the action as the issuer of
+a contract it signed: the subject of such a contract holds the action here, and
+this node as the caller still does not.
+
+A node that carries an app's discovery to a member must hold the action on that
+member for every service it names; see
+[Discovery in an app's name](../ops/services.discover.md#discovery-in-an-apps-name).
+The hosting node then filters the member's offerings by the app's own permits.
 
 Other identities need a signed contract with a scoped permit. An app asks its
 host for one with

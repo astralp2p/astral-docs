@@ -77,8 +77,9 @@ p := servicescli.NewProvider(map[string]servicescli.OfferingFunc{
 })
 apps.Serve(ctx, router, apps.WithServices(p)) // advertises on every (re)registration
 
-p.Change(caller) // this caller's offering may have changed p.ChangeAll()    //
-every following caller's ```
+p.Change(caller) // this caller's offering may have changed
+p.ChangeAll()    // every following caller's
+```
 
 An astral-js provider evaluates callers on a connected host:
 
@@ -139,8 +140,9 @@ offering of provider `P` for service `S` on node `N` reaches the caller when
 [`mod.services.service_discovery_action`](../protocols/services/types/mod.services.service_discovery_action.md)
 for `S` on `N`.
 
-* **Swarm caller:** an app hosted on a node of the user's swarm, the user, or a
-  node of the swarm. A friend's app or node is not a swarm caller.
+* **Swarm caller:** the user, or an app hosted on this node or on a
+  `privileged_member` node of the user's swarm. A node is never a swarm
+  caller, and neither is a friend's app.
 * **Open:** the binding advertised `open: true`, the default, and no entry of
   `N`'s private list covers it.
 
@@ -156,8 +158,9 @@ who asked even when the answer is filtered. Asks always carry the caller
 identity. A consumer that must reach one specific provider pins its
 `ProviderID`.
 
-The user holds the action for all services; swarm members hold it on other
-members. The node has no default grant for its own identity.
+The user and every `privileged_member` node of the swarm hold the action for
+every service. No other node holds it by default, and a node never holds it
+for itself.
 
 The user can hide a provider without changing the app: an entry of the node's
 [`mod.services.private_list`](../protocols/services/types/mod.services.private_list.md)
@@ -203,11 +206,14 @@ App -- discover(reach=swarm) --> Hosting node
                                              evaluate member's providers for App
 ```
 
-The hosting node pushes the app's relay contract before querying a member as
-itself with `for=App`. The member checks the sending node's
-[`relay_for_action`](../protocols/nodes/types/mod.nodes.relay_for_action.md) and
-discovery permission, then evaluates all its providers for the app and tags each
-offering with the provider's visibility on the member. The hosting node filters
+The hosting node queries a member as itself with `for=App`. The member already
+holds the app's relay contract, which reaches every member through the
+SwarmState sync. The member checks the sending node's
+[`relay_for_action`](../protocols/nodes/types/mod.nodes.relay_for_action.md)
+for the app and its
+[`service_discovery_action`](../protocols/services/types/mod.services.service_discovery_action.md)
+for every named service, then evaluates all its providers for the app and tags
+each offering with the provider's visibility on the member. The hosting node filters
 the tagged offerings by the app's permits. Forwarding stops there. The
 [discovery reference](../protocols/services/ops/services.discover.md) defines member failure, incomplete results, and follow retries.
 

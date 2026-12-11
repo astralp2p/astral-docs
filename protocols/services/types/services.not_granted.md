@@ -14,8 +14,8 @@ on at least one contributing node. On those nodes a
 [swarm caller](../ops/services.discover.md#visibility) still receives the open
 offerings of those services and no private one; any other caller receives
 none. The list depends only on the caller's permits, never on providers. An
-app can ask for a permit with
-`apphost.request_grant` (removed).
+app asks its host for a permit with
+[`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md).
 
 ## Fields
 

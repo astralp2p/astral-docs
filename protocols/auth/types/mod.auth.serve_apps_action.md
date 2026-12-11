@@ -22,14 +22,22 @@ identity does not hold it.
 A permit for this action carries no constraints. A permit whose `Constraints`
 bundle is non-empty is refused rather than granted in full.
 
-The user identity and the node's own identity hold this action by default, and
-nobody else. Any other identity holds it through a node-local grant or a signed
-contract. A node-local grant is a permit the node records for an identity in its
-own database; no other node reads it.
+The user identity and the node's own identity hold this action by default. An
+app this node hosts holds it as itself: the `apphost` module's hosting handler
+admits the issuer of an active
+[`mod.nodes.relay_for_action`](../../nodes/types/mod.nodes.relay_for_action.md)
+contract whose subject is this node. Every
+[`apphost.register`](../../apphost/ops/apphost.register.md) signs that contract
+for its new app, and
+[`sys.register_manager`](../../sys/ops/sys.register_manager.md) signs it for the
+manager. A messaging participant holds the same contract, so it holds the
+action too. The handler answers for the hosted app alone: no contract chain
+extends it, and the app cannot sign the action on to another identity.
 
-[`apphost.register`](../../apphost/ops/apphost.register.md) asks for a
-node-local grant of this action for each new app. The node's register policy
-decides whether the grant is written, and the default policy writes it.
+Any other identity holds the action only through a signed contract that an
+identity holding it issued. No request may ask for it:
+[`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md)
+refuses the permit as an action no request may ask for.
 
 ## Fields
 

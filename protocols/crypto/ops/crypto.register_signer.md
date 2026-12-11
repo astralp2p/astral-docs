@@ -29,8 +29,11 @@ The caller is the signer. Each refusal below is answered with an
    the entire set with `key already claimed by a signer` and leaves the existing
    binding untouched.
 
-[`apphost.register`](../../apphost/ops/apphost.register.md) requests the action
-when `grant_permits` names it, subject to registration policy.
+The manager holds the action while the node is `unclaimed`. After the claim, an
+app holds it through a contract its host signed, which it asks for with
+[`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md);
+the [action's page](../../auth/types/mod.auth.register_signer_action.md) lists
+the holders.
 
 ### Supported pairs
 

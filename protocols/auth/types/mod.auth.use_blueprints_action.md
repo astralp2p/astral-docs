@@ -20,15 +20,22 @@ A permit for this action carries no constraints. A permit whose `Constraints`
 bundle is non-empty is refused rather than granted in full.
 
 The user identity, the node's own identity and every `privileged_member` node of
-the swarm, also at the head of a contract chain, hold this action by default,
-and nobody else. A Trusted or Member node of the swarm does not hold it under
-its own identity. An app, a node member, or any other identity holds it through
-a node-local grant or a signed contract. A local caller carrying no identity is
-routed as the node's own identity.
+the swarm, also at the head of a contract chain, hold this action by default.
+A Trusted or Member node of the swarm does not hold it under its own identity.
+A local caller carrying no identity is routed as the node's own identity.
 
-Every [`apphost.register`](../../apphost/ops/apphost.register.md) asks for a
-node-local grant of this action for the new app. The register policy decides
-whether it is written, and the default policy writes it.
+An app this node hosts holds the action as itself: the `apphost` module's
+hosting handler admits the issuer of an active
+[`mod.nodes.relay_for_action`](../../nodes/types/mod.nodes.relay_for_action.md)
+contract whose subject is this node, which every
+[`apphost.register`](../../apphost/ops/apphost.register.md) signs for its new
+app and [`sys.register_manager`](../../sys/ops/sys.register_manager.md) signs
+for the manager. A registered app syncs the blueprints of its types, so hosting
+it means serving them. The handler answers for the hosted app alone: no
+contract chain extends it.
+
+Any other identity, a node member included, holds the action through a signed
+contract.
 
 ## Fields
 

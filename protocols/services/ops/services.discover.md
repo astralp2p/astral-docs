@@ -8,7 +8,8 @@ caller may see. `follow` keeps the stream open for later changes.
 `reach=local` (default) uses hosted providers. `reach=swarm` also queries every
 other local swarm member for the app and merges their offerings. Swarm discovery
 starts at the app's hosting node; `reach=swarm` over a
-[Link](../../../core-definitions/link.md) is refused.
+[Link](../../../core-definitions/link.md) is answered `reach=swarm is accepted
+only from a local app`.
 
 `services` names the services to discover. Without `services` the node
 discovers every service its providers advertise, and every service of every
@@ -32,13 +33,20 @@ enters the caller's stream. A result of provider `P` for service `S` on node
   [`mod.services.service_discovery_action`](../types/mod.services.service_discovery_action.md)
   for `S` on `N`.
 
-A swarm caller is an app hosted on a node of the user's
-[Local Swarm](../../../core-definitions/local-swarm.md), the user, or a node of
-that swarm. An app is hosted on a swarm node when it issued an active
+A swarm caller is the user, or an app hosted on this node or on a
+`privileged_member` node of the user's
+[Local Swarm](../../../core-definitions/local-swarm.md). An app is hosted on a
+node when it issued an active
 [`mod.nodes.relay_for_action`](../../nodes/types/mod.nodes.relay_for_action.md)
-contract whose subject is that node. The node's own identity and the zero
-identity are never swarm callers. Other identities, a friend's app or node
-included, see only the offerings their permits allow.
+contract whose subject is that node, and the node is a member of this node's
+Local Swarm. On a node with no Local Swarm, such as an `unclaimed` node, no app
+is a swarm caller.
+
+A node is never a swarm caller, this node and its siblings included: a node
+sees what its
+[`mod.services.service_discovery_action`](../types/mod.services.service_discovery_action.md)
+permits allow. The zero identity is never a swarm caller. Other identities, a
+friend's app or node included, see only the offerings their permits allow.
 
 `P` is open on `N` when its binding advertised `open: true` and no entry of
 `N`'s [private list](../types/mod.services.private_list.md) covers it. A native
@@ -62,9 +70,8 @@ A follow applies the caller's current authority for as long as it is open. The
 node re-checks every follow of a caller after any of these changes is
 recorded:
 
-* a grant written for or revoked from the caller;
-* a contract indexed whose issuer or subject is the caller, or a contract
-  withdrawn on the node;
+* a contract indexed whose issuer or subject is the caller;
+* a contract withdrawn on the node, which re-checks every follow;
 * a [`mod.user.swarm_member_joined`](../../user/types/mod.user.swarm_member_joined.md)
   or [`mod.user.swarm_member_left`](../../user/types/mod.user.swarm_member_left.md)
   event, which re-checks every follow.
@@ -85,33 +92,49 @@ one-shot discovery keeps the authority it was admitted with.
 
 ## Discovery in an app's name
 
-A hosting node pushes the app's relay contract to a swarm member, then queries
-as itself with `for` naming the app and `tagged` set. The member requires:
+A hosting node carries a `reach=swarm` discovery to each other member: it
+queries the member as itself, with `for` naming the app and `tagged` set. For
+the user it names itself in `for`, because no node relays as the user. The
+member reads the app's relay contract from its own index: the contract reaches
+every member through the
+[SwarmState sync](../../user/README.md#synchronisation), and the hosting node
+sends it nothing. The member admits the query only when:
 
-* a query over a link with `reach=local` and a valid app identity in `for`;
-* the sending node's
+* it arrived over a link, or it is answered `for is accepted only over a link`;
+* it has `reach=local`, or it is answered `a discovery for an app is not
+  carried further`;
+* `for` holds a valid identity that is not zero, or it is answered
+  `invalid for: "<value>"`;
+* the sending node holds
   [`mod.nodes.relay_for_action`](../../nodes/types/mod.nodes.relay_for_action.md)
-  for that app;
-* the sending node is a member of this node's local swarm.
+  for that identity, through the app's relay contract to the sending node or
+  because `for` names the sending node itself, or it is answered `not permitted
+  to discover for this app`;
+* the sending node holds
+  [`mod.services.service_discovery_action`](../types/mod.services.service_discovery_action.md)
+  on the member for every service that `services` names, or it is answered
+  `not permitted to discover "<service>"`. A query that names no service
+  needs a `privileged_member` sending node other than the member, or it is
+  answered `a discovery for an app without services requires a Privileged
+  node`.
 
-Providers evaluate the named app. The member filters as the app: an open
-offering passes, and a private one passes only when the app holds a discovery
-permit for its service on the member, walked through the app's own contract
-chain. The member re-applies the app's permits after a change of its
-authority. The requesting node then applies [Visibility](#visibility) for its
-caller. With `tagged`, the member sends each offering as a
+Providers evaluate the identity in `for`. The member does not filter the
+stream: it sends every offering its providers make for that identity, and the
+requesting node applies [Visibility](#visibility) for its caller. With
+`tagged`, the member sends each offering as a
 [`services.tagged_update`](../types/services.tagged_update.md) carrying the
 provider's effective visibility on the member, and re-sends a shown offering
 when its visibility changes. Without `tagged`, the member sends plain
 `services.update` objects. A query with `for` is never forwarded and never
-receives `services.not_granted`. Invalid or unauthorized `for` requests return
-`error_message` before evaluation.
+receives `services.not_granted`. A refused query receives its
+`error_message` before evaluation. A query with `tagged` and without `for` is
+answered `tagged is accepted only with for`.
 
 The member re-checks an open stream with `for` after the same changes as a
-follow, recorded for the app or for the sending node. When the sending node no
-longer holds the relay right for the app, or is no longer a member of the
-local swarm,
-the member closes the stream without an error object.
+follow, recorded for the identity in `for` or for the sending node. When the
+sending node no longer holds the relay right for that identity or discovery of
+every named service, or is no longer a member of the local swarm, the member
+closes the stream without an error object.
 A sending node that leaves the local swarm has its streams with `for` closed
 when the `mod.user.swarm_member_left` event arrives, whether or not the link
 stays up. The sending node's carry retries and is refused at admission.
