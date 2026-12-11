@@ -53,6 +53,17 @@ The manager:
   [`mod.vfs.write_action`](../vfs/types/mod.vfs.write_action.md) by this rule,
   and the apphost [gate](../apphost/README.md#gate) admits the `vfs` operations
   only in the states whose list names them, by default `claimed` alone;
+* holds
+  [`mod.auth.admin_manage_apps_action`](../auth/types/mod.auth.admin_manage_apps_action.md)
+  in every node state, `claimed` included, for a query that originates on the
+  node, so it issues, lists and deletes the node's access tokens, the user's
+  included; a query over a link or from an MCP agent does not admit it. It
+  holds the action by appointment, not by contract: no contract chain extends
+  it, and no request may ask for it;
+* holds
+  [`mod.auth.register_signer_action`](../auth/types/mod.auth.register_signer_action.md)
+  for any key while the node is `unclaimed`, so a binding of the user's key
+  can sign the claim;
 * may claim the node with [`user.bootstrap`](../user/ops/user.bootstrap.md) or
   [`user.join`](../user/ops/user.join.md) under its App token.
 

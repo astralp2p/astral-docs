@@ -29,7 +29,11 @@ app the node hosts, the manager holds
 [`mod.auth.serve_apps_action`](../../auth/types/mod.auth.serve_apps_action.md)
 and
 [`mod.auth.use_blueprints_action`](../../auth/types/mod.auth.use_blueprints_action.md)
-through node-local handlers, not through the contract.
+through node-local handlers, not through the contract. By its appointment it
+also holds
+[`mod.auth.admin_manage_apps_action`](../../auth/types/mod.auth.admin_manage_apps_action.md)
+on this node for a query that originates here, which no permit of
+`ContractPermits` may carry.
 `ContractPermits` may hold
 [`mod.auth.sudo_action`](../../auth/types/mod.auth.sudo_action.md): the node
 signs it, although
