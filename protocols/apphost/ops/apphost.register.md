@@ -15,7 +15,9 @@ Once an approval stands, this node mints the app: it generates the keypair of th
 
 On a node that no user has claimed, the operation files no request. SwarmState admits no entry there. The node mints the app at once when auth allows this node to approve a registration that names no request, which holds on an unclaimed node while `register_self_approve` is on. Otherwise the operation answers `registration declined: this node is unclaimed and register_self_approve is off`. The claim adds the app's contract to SwarmState.
 
-The optional `nonce` argument binds the call to its request. The request holds the SHA-256 of the nonce, never the nonce. A later call that presents the same nonce, while the request's `Timeout` has not passed, re-attaches to the request: it waits for the same result, and it receives an access token of the same app, also after the app was minted. A call without a nonce, or with another one, never re-attaches: it files a request of its own.
+The optional `nonce` argument binds the call to its request. A nonce is at least 128 random bits, such as 32 hex digits. The request holds the SHA-256 of the nonce, never the nonce, and every member of the swarm reads the request, so a short nonce could be guessed from the hash offline. The node therefore refuses a nonce shorter than 26 characters with `nonce shorter than 26 characters`, before it reads the registration or files anything. A later call that presents the same nonce, while the request's `Timeout` has not passed, re-attaches to the request: it waits for the same result, and it receives an access token of the same app, also after the app was minted. A call without a nonce, or with another one, never re-attaches: it files a request of its own.
+
+The astral-go and astral-py clients draw a nonce of their own and send it on every call. Once a token arrives, they draw a new nonce, so the next call registers another app. A call that ends without a token keeps the nonce, so a retry re-attaches.
 
 The node caps the open registration requests it filed. A request is open until its `Timeout` passes or SwarmState holds its result. A call that would file a request is declined when the node holds 4 open requests of the caller's web origin and the same `Name`, or 64 open requests in all.
 
@@ -48,7 +50,7 @@ manager app without a request and without a VFS.
 
 * in (string8) – Input format.
 * out (string8) – Output format.
-* nonce (string) – Binds the call to its registration request, as described above. Without it, the call never re-attaches.
+* nonce (string) – Binds the call to its registration request, as described above. At least 128 random bits; a nonce shorter than 26 characters is refused. Without it, the call never re-attaches.
 
 The registration travels as the channel's single input object. The arguments
 `name`, `grant_permits` and `contract_permits` are removed. A query that names
@@ -63,6 +65,8 @@ no request is filed. `astral-query` keeps the channel open after stdin ends
 The operation returns one of:
 * An `error_message` object reading `origin not allowed: network` if the query
   arrived over a link.
+* An `error_message` object reading `nonce shorter than 26 characters` if
+  `nonce` is not empty and shorter than 26 characters. No request is filed.
 * An `error_message` object reading `unknown argument: <name>` if the query
   names `name`, `grant_permits` or `contract_permits`.
 * An `error_message` object reading `unexpected object: <type>` if the input
@@ -84,7 +88,7 @@ $ echo '{"Type":"mod.apphost.register_request","Object":{"Name":"notes","Vfs":tr
 Registering with a nonce, so that a repeated call after a dropped connection receives a token of the same app:
 
 ```shellsession
-$ echo '{"Type":"mod.apphost.register_request","Object":{"Name":"notes","Vfs":true,"Evaluator":true}}' | astral-query apphost.register -nonce 7d3f9c1e5a2b4086 -in json -out json
+$ echo '{"Type":"mod.apphost.register_request","Object":{"Name":"notes","Vfs":true,"Evaluator":true}}' | astral-query apphost.register -nonce 7d3f9c1e5a2b40868e1f0c3b9a6d2e47 -in json -out json
 {"Type":"apphost.access_token","Object":{"Identity":"03864ef025fde8fb587d989186ce6a4a186895ee44a926bfc370e2c366597a3f8f","Token":"b9c2e1a3d4f5867a","ExpiresAt":"2036-05-25T12:00:00+02:00"}}
 ```
 
