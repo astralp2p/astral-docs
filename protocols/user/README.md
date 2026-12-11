@@ -153,8 +153,8 @@ with their status, and [`user.answer_request`](ops/user.answer_request.md)
 answers one with an approval, the user's signature on a joiner's membership, the
 user's expulsion, or a decline.
 
-An entry is a signed object, stored as `swarmstate/<object id>`. These are the
-entries:
+An entry is a signed object, stored as `swarmstate/<object type>/<object id>`:
+one folder per kind, named by the entry's object type. These are the entries:
 
 | Entry | Signed by |
 |-------|-----------|
@@ -471,10 +471,11 @@ SwarmState: the node signs the proposal and the user signs the approval.
 ### Synchronisation
 
 Each node's copy of SwarmState lives in the node's own [VFS](../vfs/README.md),
-owned by the node identity, under `swarmstate/<object id>`. A merge is a union:
-nothing is overwritten or deleted. The node checks every entry from every route
-before it stores it, and every stored entry again when it starts: an entry that
-fails is left out of the copy and never served.
+owned by the node identity, under `swarmstate/<object type>/<object id>`. A merge
+is a union: nothing is overwritten or deleted. The node checks every entry from
+every route before it stores it, and every stored entry again when it starts: an
+entry that fails, or a file outside the folder of its entry's object type, is
+left out of the copy and never served.
 
 A node pulls, and nothing is pushed. Two operations serve the copy:
 
