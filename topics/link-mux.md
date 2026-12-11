@@ -334,7 +334,9 @@ its `response` when the Link closes, or whose `query` frame the Link failed to
 write, ends as unavailable (`7`) at once. A `data` or `read` frame
 naming an unknown session provokes a `reset` back, so a stale sender learns the
 session is gone. A `reset` for an unknown session is silently dropped (it
-answers nothing, avoiding a reset loop).
+answers nothing, avoiding a reset loop). A `relay_query` that waits for its
+authorization has no session yet, and a `reset` for its nonce ends that wait
+([Relay](#relay)).
 
 ## Flow control
 
@@ -411,12 +413,18 @@ The relaying node **authorizes** the relay before forwarding: unless the wrapped
 A `claimed` node also requires the peer to be a current member of its
 [*Local Swarm*](../core-definitions/local-swarm.md), and checks that first
 ([App Routing](app-routing.md#authorizing-the-relay)).
-A relay that passes the membership check but that the node cannot authorize yet
-waits up to 5 s for a contract that permits it, since SwarmState can deliver
-that contract after the frame.
+A relay that passes the membership check but that a `claimed` node cannot
+authorize yet waits up to 5 s for a contract that permits it, since SwarmState
+can deliver that contract after the frame. A node that is not `claimed` never
+waits, and no node waits when the wrapped `CallerID` is its user, the node
+itself or a member of its Local Swarm: no contract that permits such a relay
+can arrive ([App Routing](app-routing.md#authorizing-the-relay)).
 If the relay is not permitted, the node answers the caller with a `response`
 bearing the refused code (`1`) for the wrapped session's nonce and forwards
 nothing.
+A `reset` for the wrapped nonce during the wait ends the wait at once, and the
+node refuses the relay; the peer, whose session is gone, drops the `response`.
+The close of the Link ends the wait as well, and the node answers nothing.
 
 ## Migration
 

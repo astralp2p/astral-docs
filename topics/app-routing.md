@@ -88,15 +88,27 @@
 * The permission resolves through the `Contract` the `Caller` issued. The relaying `Node` is its
   `Subject`, and re-evaluating as the `Issuer` reaches an `Identity` relaying for itself, which is
   permitted. Authority therefore flows from the `App` that granted it and from nowhere else.
-* A `Node` that holds no `Contract` for the `Caller` refuses the relay, after the wait below.
-  Holding one is what distinguishes a `Caller` a `Node` will carry from one it will not.
-* A `Node` that holds no such `Contract` when the relay arrives waits up to 5 s for one. SwarmState
-  can deliver it after the relayed `Query`: an `App` that registers on a member and at once calls
-  an `App` on another member reaches that member before its relay `Contract` does. The `Node`
-  re-evaluates the relay after each `Contract` it indexes during the wait, and routes the `Query` as
-  soon as one permits it. When the wait ends, it refuses the relay with the refused code (`1`).
-* A relaying `Node` that the membership check refuses is refused at once and does not wait. The
-  `Caller`'s own deadline still ends the `Query` during the wait.
+* A `Node` that holds no `Contract` for the `Caller` refuses the relay, after the wait below where
+  the wait applies. Holding one is what distinguishes a `Caller` a `Node` will carry from one it
+  will not.
+* A `claimed` `Node` that holds no such `Contract` when a member's relay arrives waits up to 5 s for
+  one. SwarmState can deliver it after the relayed `Query`: an `App` that registers on a member and
+  at once calls an `App` on another member reaches that member before its relay `Contract` does. The
+  `Node` re-evaluates the relay after each `Contract` it indexes during the wait, and routes the
+  `Query` as soon as one permits it. When the wait ends, it refuses the relay with the refused code
+  (`1`).
+* A `Node` refuses the relay at once, with no wait, in three cases: the membership check refuses
+  the relaying `Node`; the `Node` is not `claimed`; or the `Caller` is the `User`, the `Node` itself
+  or a member of its `Local Swarm`. A `Node` that is not `claimed` follows no SwarmState, so no
+  `Contract` reaches it during a wait. A `Node` never indexes a relay `Contract` that its `User`, the
+  `Node` itself or a member issued, so no such `Contract` can arrive.
+* The `Caller`'s deadline still applies during the wait. When it ends, the relaying `Node` ends the
+  `Query` as a timeout for the `Caller` and sends a `reset` for its session
+  ([Sessions](link-mux.md#sessions)). The waiting `Node` ends the wait at that `reset`, routes
+  nothing, and answers the refused code (`1`). The relaying `Node` drops that answer, since it holds
+  no session for the `Query` any more.
+* When the `Link` that carried the relayed `Query` closes during the wait, the wait ends at once.
+  The `Node` routes nothing and answers nothing.
 
 ## Failures
 
