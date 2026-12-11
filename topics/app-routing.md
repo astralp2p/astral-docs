@@ -111,8 +111,7 @@
   ([`apphost.withdraw_relay`](../protocols/apphost/ops/apphost.withdraw_relay.md)) or expired.
   That `Contract` already arrived, so SwarmState has nothing left to deliver and a wait would end
   in the same refusal. A relay `Contract` the `Caller` issued to another `Node` does not end the
-  wait: an `App` that moved to a new host still waits for its `Contract` to the new relaying
-  `Node`.
+  wait: it is not the `Contract` the relay needs, and that `Contract` can still be in flight.
 * The `Caller`'s deadline still applies during the wait. When it ends, the relaying `Node` ends the
   `Query` as a timeout for the `Caller` and sends a `reset` for its session
   ([Sessions](link-mux.md#sessions)). The waiting `Node` ends the wait at that `reset`, routes
