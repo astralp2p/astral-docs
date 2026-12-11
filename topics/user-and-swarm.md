@@ -48,7 +48,8 @@ the swarm of its own user is its [`Local Swarm`](../core-definitions/local-swarm
   Memberships, the user's expulsions, join requests and their answers, app
   registrations and the contracts of the apps the members host are entries.
   Every member keeps the same set in its own [VFS](../protocols/vfs/README.md)
-  under `/swarmstate`. A node admits an entry only when it rests on the user or
+  under `/swarmstate`, each entry as the file `/swarmstate/<object type>/<entry
+  ID>`. A node admits an entry only when it rests on the user or
   on a member, and an entry that rests on neither is never stored or passed on.
   [User State](user-state.md#swarmstate-entries) draws the entries and how they
   name the requests.
