@@ -26,7 +26,7 @@ or the event that moves the node.
                        ▼                                          │
                claimed, in force ─────────────────────────────────┤
                member, trusted or         the user's expulsion    │
-               privileged_member          reaches it              │
+               privileged          reaches it              │
                        │                                          │
                        │ the membership's expiry passes           │
                        ▼                                          │
@@ -37,7 +37,7 @@ or the event that moves the node.
 
 * The tier is fixed when the node gets its membership.
   [`user.bootstrap`](../protocols/user/ops/user.bootstrap.md) claims the node as
-  `privileged_member`, and [`user.join`](../protocols/user/ops/user.join.md) or
+  `privileged`, and [`user.join`](../protocols/user/ops/user.join.md) or
   [`user.adopt`](../protocols/user/ops/user.adopt.md) at the tier asked for,
   `member` when none is named. A node that is a member already gets no new
   request from [`user.carry_join`](../protocols/user/ops/user.carry_join.md), so

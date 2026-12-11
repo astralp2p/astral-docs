@@ -1,7 +1,7 @@
 # mod.user.expel_action
 
 A [`mod.auth.action`](../../auth/types/mod.auth.action.md) requesting permission
-for the actor to expel Subject from the swarm. A `privileged_member`
+for the actor to expel Subject from the swarm. A `privileged`
 membership does not cover it: only the user key expels, and no handler allows
 the action.
 

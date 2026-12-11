@@ -13,7 +13,7 @@ The wire form is a `string8` holding the word itself. The text form is the word 
 |-------|-------------|---------|
 | `member` | [`mod.user.member_action`](mod.user.member_action.md) | Links to the swarm, reads and syncs SwarmState, and has connectivity with the swarm's nodes as itself ([`mod.nodes.connect_action`](../../nodes/types/mod.nodes.connect_action.md)). It reads no objects. |
 | `trusted` | [`mod.user.trusted_action`](mod.user.trusted_action.md) | Everything a `member` has, and reads objects as itself ([`mod.auth.see_objects_action`](../../auth/types/mod.auth.see_objects_action.md)). |
-| `privileged_member` | [`mod.user.privileged_member_action`](mod.user.privileged_member_action.md) | Everything a `trusted` has, and the power of a Privileged node ([below](#privileged_member)). |
+| `privileged` | [`mod.user.privileged_action`](mod.user.privileged_action.md) | Everything a `trusted` has, and the power of a Privileged node ([below](#privileged)). |
 
 A node that holds several active memberships has the highest tier among them.
 
@@ -23,9 +23,9 @@ a joiner when it approves the join request
 asks for, and only the user key signs an expulsion. A membership names its tier and
 never changes it.
 
-### privileged_member
+### privileged
 
-A `privileged_member` node holds these actions as itself, and heads a contract
+A `privileged` node holds these actions as itself, and heads a contract
 chain that passes them on:
 
 * administering the node's network

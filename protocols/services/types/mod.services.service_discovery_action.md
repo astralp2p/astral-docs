@@ -14,13 +14,13 @@ the pair. Missing constraints, an empty bundle, multiple objects, or another
 object type allow nothing.
 
 The user identity holds the action for every service on every node. Every
-`privileged_member` node of the swarm holds it for every service on every node,
+`privileged` node of the swarm holds it for every service on every node,
 also at the head of a contract chain. No other node holds it by default: a
 Trusted or Member node does not, and this node does not hold it for itself,
-though it is a `privileged_member` on a claimed node, because a local caller
+though it is a `privileged` on a claimed node, because a local caller
 carrying no identity is routed as the node's own identity.
 
-While this node is a `privileged_member`, it allows the action as the issuer of
+While this node is a `privileged`, it allows the action as the issuer of
 a contract it signed: the subject of such a contract holds the action here, and
 this node as the caller still does not.
 

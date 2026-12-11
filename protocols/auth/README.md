@@ -127,7 +127,7 @@ Twenty-one more are declared by the protocols that own them:
 [`mod.user.expel_action`](../user/types/mod.user.expel_action.md),
 [`mod.user.member_action`](../user/types/mod.user.member_action.md),
 [`mod.user.trusted_action`](../user/types/mod.user.trusted_action.md) and
-[`mod.user.privileged_member_action`](../user/types/mod.user.privileged_member_action.md)
+[`mod.user.privileged_action`](../user/types/mod.user.privileged_action.md)
 in the [`user`](../user/README.md) protocol,
 [`mod.nodes.relay_for_action`](../nodes/types/mod.nodes.relay_for_action.md) and
 [`mod.nodes.connect_action`](../nodes/types/mod.nodes.connect_action.md) in

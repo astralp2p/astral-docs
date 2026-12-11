@@ -23,7 +23,7 @@ The wait ends when the caller disconnects, or when the request's `Timeout` passe
 
 ## Arguments
 
-* tier (string8, required) – The tier the caller asks for: `member`, `trusted` or `privileged_member`.
+* tier (string8, required) – The tier the caller asks for: `member`, `trusted` or `privileged`.
 * in (string) – Optional input stream format (e.g. `json`).
 * out (string) – Optional output stream format (e.g. `json`).
 
@@ -31,7 +31,7 @@ The wait ends when the caller disconnects, or when the request's `Timeout` passe
 
 The operation returns one of:
 * An `error_message` reading `not permitted` if the caller holds no link to this node.
-* An `error_message` reading `invalid tier: want member, trusted or privileged_member` if `tier` names no tier.
+* An `error_message` reading `invalid tier: want member, trusted or privileged` if `tier` names no tier.
 * An `error_message` reading `no active contract` if this node has no active contract.
 * An `error_message` reading `identity expelled from swarm` if the user has expelled the caller.
 * An `error_message` reading `caller is already a swarm member` if the caller is a member of the swarm and SwarmState holds no membership of it in force.

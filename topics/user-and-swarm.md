@@ -40,9 +40,9 @@ the swarm of its own user is its [`Local Swarm`](../core-definitions/local-swarm
   |------|----------|
   | `member` | links to the swarm's nodes, reads and syncs SwarmState |
   | `trusted` | does what a `member` does, and reads objects as itself |
-  | `privileged_member` | does what a `trusted` does, administers the node's network and approves app registrations |
+  | `privileged` | does what a `trusted` does, administers the node's network and approves app registrations |
 
-  The claim issues `privileged_member`. A join asks for a tier, `member` when
+  The claim issues `privileged`. A join asks for a tier, `member` when
   it names none, and the user approves that tier or declines.
 * The swarm shares one record, SwarmState: a grow-only set of signed entries.
   Memberships, the user's expulsions, join requests and their answers, app
@@ -133,7 +133,7 @@ tokens:
 ### One call
 
 [`user.bootstrap`](../protocols/user/ops/user.bootstrap.md) signs the claim
-contract, a `privileged_member` membership from the user to the node, activates
+contract, a `privileged` membership from the user to the node, activates
 it and issues an access token for the user. It answers a
 [`mod.user.bootstrap_result`](../protocols/user/types/mod.user.bootstrap_result.md).
 The token authenticates the claiming app as the user, and its holder can ask

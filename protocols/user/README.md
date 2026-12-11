@@ -5,7 +5,7 @@ swarm of nodes operating under that user.
 
 A node joins a user's swarm by holding a membership: a
 [`mod.auth.signed_contract`](../auth/types/mod.auth.signed_contract.md) with one
-tier permit (`member`, `trusted` or `privileged_member`), signed by the user key
+tier permit (`member`, `trusted` or `privileged`), signed by the user key
 and by its subject ([SwarmState entries](#swarmstate-entries)). The swarm's
 members are the identities whose membership holds there. Once a node has an active contract
 it can serve information about the user (`user.info`) and enumerate the swarm
@@ -282,7 +282,7 @@ is no separate membership wire type: SwarmState stores a membership as a
 A contract is a membership when it carries exactly one tier permit, one of
 [`mod.user.member_action`](types/mod.user.member_action.md),
 [`mod.user.trusted_action`](types/mod.user.trusted_action.md) and
-[`mod.user.privileged_member_action`](types/mod.user.privileged_member_action.md);
+[`mod.user.privileged_action`](types/mod.user.privileged_action.md);
 that permit names its tier. A contract with no tier permit, or with more than
 one, is not a membership. Reading a contract as a membership checks neither its
 signatures, its expiry nor the user's expels.
@@ -296,7 +296,7 @@ puts the tier in the contract's signable text, so a Coldcard shows it, for
 example:
 
 ```
-<issuer> grants <subject> privileged_member depth 0 until 2027-11-25 10:00:00
+<issuer> grants <subject> privileged depth 0 until 2027-11-25 10:00:00
 ```
 
 **Who issues.** Only the user adds nodes: the user key issues every membership,
@@ -325,7 +325,7 @@ auth walks: app -> host -> approver -> handler or external authority
 * **Who approves.** A node approves a contract request with
   [`user.answer_request`](ops/user.answer_request.md), under
   [`mod.user.approve_contract_request_action`](types/mod.user.approve_contract_request_action.md).
-  Auth allows it to the user, to every `privileged_member` node, and to an
+  Auth allows it to the user, to every `privileged` node, and to an
   identity that holds it through a contract chain from either, for a request of a
   member that the caller did not file and whose permits a request may ask for
   ([`apphost.request_contract`](../apphost/ops/apphost.request_contract.md)). The

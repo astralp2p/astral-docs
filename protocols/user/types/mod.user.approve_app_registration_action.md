@@ -14,7 +14,7 @@ the app only when that issuer may approve now.
 node, with no request, on a node that no user has claimed. Two handlers decide
 it:
 
-* The user module allows the user, and every node that holds a `privileged_member`
+* The user module allows the user, and every node that holds a `privileged`
   membership ([tier](mod.user.tier.md)). The handler is not node-local, so the
   user or a Privileged node may pass the permit on with a contract that names
   the action, and an identity that holds it through such a chain may approve.

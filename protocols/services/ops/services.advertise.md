@@ -44,7 +44,7 @@ visible to every swarm caller. A private binding (`open: false`) is visible
 only to a caller holding
 [`mod.services.service_discovery_action`](../types/mod.services.service_discovery_action.md)
 for the service on this node. A swarm caller is the user, or an app hosted on
-this node or on a `privileged_member` node of the user's
+this node or on a `privileged` node of the user's
 [Local Swarm](../../../core-definitions/local-swarm.md); a node never is (see
 [Visibility](services.discover.md#visibility)). A permit makes a binding visible to its holder whether the
 binding is open or private.

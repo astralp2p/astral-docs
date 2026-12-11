@@ -39,7 +39,7 @@ The node refuses the query in these cases, in this order:
   `unknown identity`.
 * `node` resolves to the anonymous identity: answered with `zero identity`.
 * `node` names this node: answered with `cannot join self`.
-* `tier` names no tier: answered with `invalid tier: want member, trusted or privileged_member`.
+* `tier` names no tier: answered with `invalid tier: want member, trusted or privileged`.
 
 The node adds the `Network` zone to its own query. A session without a token
 reaches no other node, and still joins through this operation where the gate
@@ -123,7 +123,7 @@ refuses the join as step 1 says.
 
 * node (string8, required) – The carrier: a member of the swarm to join, as a hex public key or a name, resolved as
   [`dir.resolve`](../../dir/ops/dir.resolve.md) does.
-* tier (string8) – The tier asked for: `member` (the default), `trusted` or `privileged_member`. The user approves a membership of this tier, or declines.
+* tier (string8) – The tier asked for: `member` (the default), `trusted` or `privileged`. The user approves a membership of this tier, or declines.
 * in (string) – Optional input stream format (e.g. `json`).
 * out (string) – Optional output stream format (e.g. `json`).
 

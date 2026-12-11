@@ -39,7 +39,7 @@ this action.
 The node's own identity holds this action, including before the claim, when
 no swarm exists yet.
 
-A `privileged_member` membership grants it, also at the head of a contract
+A `privileged` membership grants it, also at the head of a contract
 chain; a Trusted or Member node holds it only through a contract chain from the
 user or a Privileged node. Such a node reads the
 endpoints of other members through

@@ -1,6 +1,6 @@
 # user.adopt
 
-Bring `node`, a node without an active contract, into the swarm of this node's user, through this node as its carrier. The caller must hold [`mod.user.admin_swarm_action`](../types/mod.user.admin_swarm_action.md) over `node`. The user holds it, and an identity holds it only through a contract chain from the user (a `privileged_member` membership does not grant it). This node asks `node`, as itself, to run [`user.join`](user.join.md) through this node, and carries the join with [`user.carry_join`](user.carry_join.md). The reply is the membership, which `node` holds as its active contract.
+Bring `node`, a node without an active contract, into the swarm of this node's user, through this node as its carrier. The caller must hold [`mod.user.admin_swarm_action`](../types/mod.user.admin_swarm_action.md) over `node`. The user holds it, and an identity holds it only through a contract chain from the user (a `privileged` membership does not grant it). This node asks `node`, as itself, to run [`user.join`](user.join.md) through this node, and carries the join with [`user.carry_join`](user.carry_join.md). The reply is the membership, which `node` holds as its active contract.
 
 The adoption is a join that the carrier starts. It adds no entry and no signature of its own: `node` signs the proposal of its membership, and the user signs the approval ([Joins](../README.md#joins)).
 
@@ -33,7 +33,7 @@ Right after a start the operation waits until this node has loaded SwarmState be
 * The caller is not authorized: answered `not permitted`. `node` is resolved before the caller is authorized.
 * This node holds a ban of `node`, because the user has expelled it: answered `identity expelled from swarm`.
 * SwarmState holds a membership of `node` that is in force: answered `node is already a swarm member`.
-* `tier` names no tier: answered `invalid tier: want member, trusted or privileged_member`.
+* `tier` names no tier: answered `invalid tier: want member, trusted or privileged`.
 
 `node` can still refuse the invitation: it answers `node already claimed` when it holds an active contract, whoever the user is, and `not permitted` when its nearby mode is Silent. A node that holds an expulsion of itself by the user whose swarm it is asked to join admits the invitation and refuses the join in step 3 with `identity expelled from swarm`, after this node has filed the request and the proposal. A refusal reaches the caller as the error `node` answers to `user.join`.
 
@@ -85,7 +85,7 @@ The call takes branch [A] when the caller is the user and this node holds the us
 ## Arguments
 
 * node (string8, required) – The node to bring into the swarm, as a hex public key or a name, resolved as [`dir.resolve`](../../dir/ops/dir.resolve.md) does.
-* tier (string8) – The tier of the membership: `member` (the default), `trusted` or `privileged_member`. The user approves a membership of this tier, or declines.
+* tier (string8) – The tier of the membership: `member` (the default), `trusted` or `privileged`. The user approves a membership of this tier, or declines.
 * in (string) – Optional input stream format (e.g. `json`).
 * out (string) – Optional output stream format (e.g. `json`).
 
@@ -100,7 +100,7 @@ The operation returns one of:
 * An `error_message` reading `not permitted` if the caller is not authorized.
 * An `error_message` reading `identity expelled from swarm` if this node holds a ban of `node`.
 * An `error_message` reading `node is already a swarm member` if SwarmState holds a membership of `node` that is in force.
-* An `error_message` reading `invalid tier: want member, trusted or privileged_member` if `tier` names no tier.
+* An `error_message` reading `invalid tier: want member, trusted or privileged` if `tier` names no tier.
 * An `error_message` reading `route not found` if this node knows no route to `node` after the wait.
 * An error that `user.join` answers on `node`: `node already claimed`, `not permitted`, `identity expelled from swarm`, `carrier shows no membership of its own`, `membership does not match the join`, `carrier ended the join without a membership`, `too many open join requests` or `request expired`, with the text it has there.
 * An `error_message` if `node` cannot be reached, or if answering the request fails.

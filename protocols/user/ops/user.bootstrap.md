@@ -13,7 +13,7 @@ an access token for the user. The reply is a
 [`mod.user.bootstrap_result`](../types/mod.user.bootstrap_result.md).
 
 `user.bootstrap` is the one-call form of [node setup](../../../topics/user-and-swarm.md#one-call). The claim
-contract is a `privileged_member` membership from the user to this node, with
+contract is a `privileged` membership from the user to this node, with
 one permit, no constraints and no `RequestID`. It expires 365 days after the
 call. The node signs it inside the operation and never through
 [`auth.sign_contract`](../../auth/ops/auth.sign_contract.md).

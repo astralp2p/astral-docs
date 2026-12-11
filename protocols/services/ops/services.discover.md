@@ -34,7 +34,7 @@ enters the caller's stream. A result of provider `P` for service `S` on node
   for `S` on `N`.
 
 A swarm caller is the user, or an app hosted on this node or on a
-`privileged_member` node of the user's
+`privileged` node of the user's
 [Local Swarm](../../../core-definitions/local-swarm.md). An app is hosted on a
 node when it issued an active
 [`mod.nodes.relay_for_action`](../../nodes/types/mod.nodes.relay_for_action.md)
@@ -114,7 +114,7 @@ sends it nothing. The member admits the query only when:
   [`mod.services.service_discovery_action`](../types/mod.services.service_discovery_action.md)
   on the member for every service that `services` names, or it is answered
   `not permitted to discover "<service>"`. A query that names no service
-  needs a `privileged_member` sending node other than the member, or it is
+  needs a `privileged` sending node other than the member, or it is
   answered `a discovery for an app without services requires a Privileged
   node`.
 

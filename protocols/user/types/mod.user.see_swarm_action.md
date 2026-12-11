@@ -19,7 +19,7 @@ for no action: it answers the active contract to every caller that holds a
 direct link to the node.
 
 Two handlers decide it, and only on a node with an active contract. One allows
-the user identity, this node and every `privileged_member` node of the swarm,
+the user identity, this node and every `privileged` node of the swarm,
 and is not node-local, so a contract the user or a Privileged node signs may
 pass the permit on. The other allows every current member of the
 swarm, of any tier, acting as itself. It is node-local, so a member passes the

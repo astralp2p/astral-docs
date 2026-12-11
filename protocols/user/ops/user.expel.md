@@ -1,6 +1,6 @@
 # user.expel
 
-Permanently ban the named node from the swarm and return the signed expulsion. The caller must hold [`mod.user.admin_swarm_action`](../types/mod.user.admin_swarm_action.md) over the named node. The user holds it, and an identity holds it only through a contract chain from the user (a `privileged_member` membership does not grant it). The user key signs the expulsion, and the node adds it to SwarmState.
+Permanently ban the named node from the swarm and return the signed expulsion. The caller must hold [`mod.user.admin_swarm_action`](../types/mod.user.admin_swarm_action.md) over the named node. The user holds it, and an identity holds it only through a contract chain from the user (a `privileged` membership does not grant it). The user key signs the expulsion, and the node adds it to SwarmState.
 
 The operation answers only a query that did not arrive over a link: a query of origin `network` is answered `origin not allowed: network`. A swarm member that relays the query as the user could otherwise expel any node.
 
