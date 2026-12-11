@@ -13,6 +13,8 @@ The operation refuses the query in these cases, in this order:
 * `identity` resolves to the anonymous identity: answered `zero identity`.
 * `identity` names the swarm's user: answered `cannot expel the swarm user`.
 
+`identity` may name this node: a node may file a request to expel itself, and the user's approval bans it as any other.
+
 The operation sends these objects, in order:
 
 1. The request's entry ID, an `object_id.sha256`.

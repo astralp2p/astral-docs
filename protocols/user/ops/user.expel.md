@@ -12,6 +12,7 @@ The operation refuses the query in these cases, in this order:
 * `identity` resolves to the anonymous identity: answered `zero identity`.
 * The caller is not authorized: answered `not permitted`. `identity` is resolved before the caller is authorized.
 * `identity` names the swarm's user: answered `cannot expel the swarm user`.
+* This node cannot sign with the user key: answered `no signing scheme available for key <user key>: ...`, and nothing enters SwarmState. A member without the key files the expulsion with [`user.file_expel_request`](user.file_expel_request.md) instead.
 
 After the expulsion enters SwarmState, every node that holds it bans the node: the node closes its links with it, and auth refuses the node whatever its contracts permit. The node that adds the expulsion, and every node that was linked with the expelled node when it stored the expulsion, pushes the expulsion to the expelled node once, with [`objects.push`](../../objects/ops/objects.push.md). The expelled node cannot read SwarmState any more, so the push is how it learns of its ban. It accepts only an expulsion that names it and that its user issued. When it accepts, it leaves the swarm: it closes its links with the members and clears its active contract. A push that the expelled node does not answer is repeated each time this node gains a new link with it.
 
@@ -61,7 +62,8 @@ The operation returns one of:
 * An `error_message` reading `zero identity` if `identity` resolves to the anonymous identity.
 * An `error_message` reading `not permitted` if the caller is not authorized.
 * An `error_message` reading `cannot expel the swarm user` if `identity` names the user.
-* An `error_message` if signing fails or SwarmState refuses the expulsion.
+* An `error_message` reading `no signing scheme available for key <user key>: ...` if this node cannot sign with the user key.
+* An `error_message` if signing fails otherwise or SwarmState refuses the expulsion.
 * A `mod.user.signed_expulsion` object containing the issued ban.
 
 ## Examples

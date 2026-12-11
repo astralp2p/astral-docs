@@ -14,7 +14,7 @@ An `exonet.Endpoint` paired with an optional time-to-live in seconds. A nil `TTL
   "Type": "mod.nodes.endpoint_with_ttl",
   "Object": {
     "Endpoint": {
-      "Type": "tcp.endpoint",
+      "Type": "mod.tcp.endpoint",
       "Object": "1.2.3.4:1791"
     },
     "TTL": 7776000

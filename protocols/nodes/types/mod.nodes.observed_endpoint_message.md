@@ -13,7 +13,7 @@ A message pushed to a peer to tell them which endpoint we observed for their inb
   "Type": "mod.nodes.observed_endpoint_message",
   "Object": {
     "Endpoint": {
-      "Type": "tcp.endpoint",
+      "Type": "mod.tcp.endpoint",
       "Object": "1.2.3.4:1791"
     }
   }

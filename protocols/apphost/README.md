@@ -44,11 +44,11 @@ refuses the whole call with an `error_message` reading `invalid permit:
   discovery scope`, or whose scope names no service, as `invalid permit:
   mod.services.service_discovery_action: discovery scope names no service`.
 
-Constraints on an action that does not evaluate them have no effect.
-[`mod.shell.shell_action`](../shell/types/mod.shell.shell_action.md) ignores
-constraints, so a constrained permit of it allows the action in full. Every
-other action that does not evaluate constraints refuses a constrained permit
-when it authorizes ([auth](../auth/README.md)).
+The check also refuses a permit that carries constraints for an action that
+evaluates none, as `invalid permit: <action>: constraints the action ignores`.
+Such an action would ignore the constraints when it authorizes, so the permit
+would allow the action in full, wider than the request shows
+([auth](../auth/README.md)).
 
 ## Contract requests
 
@@ -103,7 +103,7 @@ with a token as the session's identity.
 |------|--------------------|
 | `tokenless` | `.spec`, `apphost.register`, `sys.register_manager`, `user.info` |
 | `states.fresh` | `.spec`, `sys.register_manager`, `user.info` |
-| `states.unclaimed` | `.spec`, `user.info`, `user.derive_identity`, `user.bootstrap`, `user.join`, `apphost.register`, `apphost.bind`, `apphost.register_handler`, `apphost.cancel`, `nodes.resolve_endpoints` |
+| `states.unclaimed` | `.spec`, `user.info`, `user.derive_identity`, `user.bootstrap`, `user.join`, `apphost.register`, `apphost.bind`, `apphost.register_handler`, `apphost.cancel`, `nodes.resolve_endpoints`, `crypto.register_signer` |
 | `states.claimed` | `*` |
 
 Under the default lists, a session without a token reaches `.spec`,
@@ -126,6 +126,12 @@ the node by address. The operation requires
 [`mod.nodes.connect_action`](../nodes/types/mod.nodes.connect_action.md)
 itself. The `tokenless` list does not hold it.
 
+The `unclaimed` list holds
+[`crypto.register_signer`](../crypto/ops/crypto.register_signer.md), so the
+manager binds a signer for the user key, such as a Coldcard's, before the
+claim. The operation admits the manager alone while the node is unclaimed. The
+`tokenless` list does not hold it.
+
 * A WebSocket session is gated as an IPC session is, whatever its `Origin`
   header. Any page open in a local browser reaches what the gate admits a
   session without a token.
@@ -140,6 +146,7 @@ gate:
   states:
     fresh: [.spec, sys.register_manager, user.info]
     unclaimed: [.spec, user.info, user.derive_identity, user.bootstrap, user.join, apphost.register,
-                apphost.bind, apphost.register_handler, apphost.cancel, nodes.resolve_endpoints]
+                apphost.bind, apphost.register_handler, apphost.cancel, nodes.resolve_endpoints,
+                crypto.register_signer]
     claimed: ["*"]
 ```

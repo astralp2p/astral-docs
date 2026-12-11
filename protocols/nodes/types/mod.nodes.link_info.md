@@ -29,11 +29,11 @@ Describes a single active link between two identities.
     "LocalIdentity": "02bef8840eb35ef2ae3c83c07cb5779278904f99cb4103f71e37cc69931ae5e15f",
     "RemoteIdentity": "037f990e61acee8a7697966afd29dd88f3b1f8a7b14d625c4f8742bd952003a590",
     "LocalEndpoint": {
-      "Type": "tcp.endpoint",
+      "Type": "mod.tcp.endpoint",
       "Object": "10.0.0.5:1791"
     },
     "RemoteEndpoint": {
-      "Type": "tcp.endpoint",
+      "Type": "mod.tcp.endpoint",
       "Object": "1.2.3.4:1791"
     },
     "Outbound": true,
