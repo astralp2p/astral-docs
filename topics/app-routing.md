@@ -105,6 +105,14 @@
   `Subject` is the relaying `Node` reaches it during a wait. A `Node` never indexes a relay
   `Contract` that its `User`, the `Node` itself or a member issued, so no such `Contract` can
   arrive.
+* A `Node` that already holds a relay `Contract` the `Caller` issued to the relaying `Node` refuses
+  at once, with no wait, a relay that no `Contract` it holds permits. The held `Contract` counts
+  whether it is active, withdrawn
+  ([`apphost.withdraw_relay`](../protocols/apphost/ops/apphost.withdraw_relay.md)) or expired.
+  That `Contract` already arrived, so SwarmState has nothing left to deliver and a wait would end
+  in the same refusal. A relay `Contract` the `Caller` issued to another `Node` does not end the
+  wait: an `App` that moved to a new host still waits for its `Contract` to the new relaying
+  `Node`.
 * The `Caller`'s deadline still applies during the wait. When it ends, the relaying `Node` ends the
   `Query` as a timeout for the `Caller` and sends a `reset` for its session
   ([Sessions](link-mux.md#sessions)). The waiting `Node` ends the wait at that `reset`, routes

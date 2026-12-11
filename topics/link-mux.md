@@ -418,8 +418,13 @@ authorize yet waits up to 5 s for a contract that permits it, since SwarmState
 can deliver that contract after the frame. A node that is not `claimed` never
 waits, and no node waits when the wrapped `CallerID` is its user, the node
 itself or a member of its Local Swarm: no contract that permits such a relay
-can arrive. Such a node still delivers a relay that a contract it already holds
-permits ([App Routing](app-routing.md#authorizing-the-relay)).
+can arrive. No node waits either when it already holds a relay contract that
+the wrapped `CallerID` issued to the peer, active or not, such as a withdrawn
+or an expired one: that contract already arrived, so a wait would end in the
+same refusal. A relay contract that the `CallerID` issued to another node does
+not end the wait. A node that does not wait still delivers a relay that a
+contract it already holds permits
+([App Routing](app-routing.md#authorizing-the-relay)).
 If the relay is not permitted, the node answers the caller with a `response`
 bearing the refused code (`1`) for the wrapped session's nonce and forwards
 nothing.
