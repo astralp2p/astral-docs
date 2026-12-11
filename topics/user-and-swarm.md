@@ -254,6 +254,9 @@ $ astral-query user.answer_request -id data1rqceqtcaboxix35pcbnc56b14xkr7q4y8khz
   power`. It refuses a query of origin `network`.
 * The user's `approve` needs the new node's signature on the proposal. Before
   it, the answer is `joiner has not signed its membership`.
+* The user's `approve` refuses a new node that holds a membership in force,
+  also when that node carries its own request, with `node is already a swarm
+  member`.
 * A request is `open` until the user's membership answers it, then
   `fulfilled`, or `expired` once its hour passes
   ([`mod.user.request_status`](../protocols/user/types/mod.user.request_status.md)).
@@ -428,4 +431,5 @@ A node updated across several of these changes at once is claimed again once.
 | `user.join`: `caller is already a swarm member`, `identity expelled from swarm` or `too many open join requests` | The carrier refuses the join. | Join through another member, or ask the user. |
 | `user.answer_request`: `no power` | The caller may not approve the request. | Answer a join with the user's token. |
 | `user.answer_request`: `joiner has not signed its membership` | The new node has not signed the proposal yet. | Wait for the new node, or have it call `user.join` again. |
+| `user.answer_request`: `node is already a swarm member` | The new node holds a membership in force, and a tier never changes while it does. | Decline the request. A higher tier means a new join, after the user expels the node. |
 | `user.answer_request`: `request expired` | The request's hour has passed. | The new node calls `user.join` again. |
