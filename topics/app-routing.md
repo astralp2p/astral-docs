@@ -68,8 +68,9 @@
   for a `Contract` it lacks, and sends no `Contract` of the calling `App` along with the `Query`.
   SwarmState delivers the relay `Contracts` of the `Apps` every member hosts ([Reach](#reach)). A
   `Query` routed before SwarmState delivered a `Contract` finds no candidate and fails as route not
-  found, and a relay that lacks the calling `App`'s `Contract` refuses the `Query`. The next `Query`
-  finds the `Contract` once the synchronisation has delivered it.
+  found, and a relay that still lacks the calling `App`'s `Contract` after a wait of up to 5 s
+  refuses the `Query` ([Authorizing the relay](#authorizing-the-relay)). The next `Query` finds the
+  `Contract` once the synchronisation has delivered it.
 * A `Node` that holds no candidate tries to link to the `Target` itself, for up to 120 s. When it
   cannot, the `Query` fails as unavailable (`7`) if the `Node` holds an endpoint of the `Target`,
   since a later attempt may link to it, and as route not found otherwise.
@@ -87,8 +88,15 @@
 * The permission resolves through the `Contract` the `Caller` issued. The relaying `Node` is its
   `Subject`, and re-evaluating as the `Issuer` reaches an `Identity` relaying for itself, which is
   permitted. Authority therefore flows from the `App` that granted it and from nowhere else.
-* A `Node` that holds no `Contract` for the `Caller` refuses the relay. Holding one is what
-  distinguishes a `Caller` a `Node` will carry from one it will not.
+* A `Node` that holds no `Contract` for the `Caller` refuses the relay, after the wait below.
+  Holding one is what distinguishes a `Caller` a `Node` will carry from one it will not.
+* A `Node` that holds no such `Contract` when the relay arrives waits up to 5 s for one. SwarmState
+  can deliver it after the relayed `Query`: an `App` that registers on a member and at once calls
+  an `App` on another member reaches that member before its relay `Contract` does. The `Node`
+  re-evaluates the relay after each `Contract` it indexes during the wait, and routes the `Query` as
+  soon as one permits it. When the wait ends, it refuses the relay with the refused code (`1`).
+* A relaying `Node` that the membership check refuses is refused at once and does not wait. The
+  `Caller`'s own deadline still ends the `Query` during the wait.
 
 ## Failures
 
