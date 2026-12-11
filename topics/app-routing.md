@@ -97,11 +97,14 @@
   `Node` re-evaluates the relay after each `Contract` it indexes during the wait, and routes the
   `Query` as soon as one permits it. When the wait ends, it refuses the relay with the refused code
   (`1`).
-* A `Node` refuses the relay at once, with no wait, in three cases: the membership check refuses
-  the relaying `Node`; the `Node` is not `claimed`; or the `Caller` is the `User`, the `Node` itself
-  or a member of its `Local Swarm`. A `Node` that is not `claimed` follows no SwarmState, so no
-  `Contract` reaches it during a wait. A `Node` never indexes a relay `Contract` that its `User`, the
-  `Node` itself or a member issued, so no such `Contract` can arrive.
+* The membership check refuses a relaying `Node` before any `Contract` is read, and that refusal
+  never waits.
+* A `Node` that holds no such `Contract` when the relay arrives refuses it at once, with no wait,
+  when the `Node` is not `claimed` or the `Caller` is the `User`, the `Node` itself or a member of its
+  `Local Swarm`. A `Node` that is not `claimed` follows no SwarmState, so no relay `Contract` whose
+  `Subject` is the relaying `Node` reaches it during a wait. A `Node` never indexes a relay
+  `Contract` that its `User`, the `Node` itself or a member issued, so no such `Contract` can
+  arrive.
 * The `Caller`'s deadline still applies during the wait. When it ends, the relaying `Node` ends the
   `Query` as a timeout for the `Caller` and sends a `reset` for its session
   ([Sessions](link-mux.md#sessions)). The waiting `Node` ends the wait at that `reset`, routes
