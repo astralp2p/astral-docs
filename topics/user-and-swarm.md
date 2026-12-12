@@ -255,12 +255,18 @@ $ astral-query user.answer_request -id data1rqceqtcaboxix35pcbnc56b14xkr7q4y8khz
   power`. It refuses a query of origin `network`.
 * The user's `approve` needs the new node's signature on the proposal. Before
   it, the answer is `joiner has not signed its membership`.
+* The user's `approve` refuses a new node that holds a membership in force,
+  with `node is already a swarm member`, unless SwarmState already holds the
+  user's signature on that proposal. SwarmState never admits a join request a
+  node carries for itself
+  ([`mod.user.join_request`](../protocols/user/types/mod.user.join_request.md)).
 * A request is `open` until the user's membership answers it, then
   `fulfilled`, or `expired` once its hour passes
   ([`mod.user.request_status`](../protocols/user/types/mod.user.request_status.md)).
 * The new node asks for a tier, and the user approves that tier or declines. A
-  tier never changes: a higher tier means a new join, after the user expels the
-  node.
+  tier never changes while the membership is in force: a node joins again at
+  another tier only after its membership expires, 365 days after its join
+  request was filed. An expelled node never joins again.
 * A carrier refuses a caller that is a swarm member without a membership in
   force with `caller is already a swarm member`, an expelled node with
   `identity expelled from swarm`, and a joiner that already has 4 open
@@ -429,4 +435,5 @@ A node updated across several of these changes at once is claimed again once.
 | `user.join`: `caller is already a swarm member`, `identity expelled from swarm` or `too many open join requests` | The carrier refuses the join. | Join through another member, or ask the user. |
 | `user.answer_request`: `no power` | The caller may not approve the request. | Answer a join with the user's token. |
 | `user.answer_request`: `joiner has not signed its membership` | The new node has not signed the proposal yet. | Wait for the new node, or have it call `user.join` again. |
+| `user.answer_request`: `node is already a swarm member` | The new node holds a membership in force, and a tier never changes while it does. | Decline the request. The node can join again at another tier once its membership expires, 365 days after its join request was filed. An expelled node never joins again. |
 | `user.answer_request`: `request expired` | The request's hour has passed. | The new node calls `user.join` again. |
