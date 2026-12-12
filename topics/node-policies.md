@@ -56,7 +56,7 @@ treats:
 
 | Request | Filed by | Answered by | Action |
 |---------|----------|-------------|--------|
-| [App](../core-definitions/app.md) registration | the node that hosts the app, when an app calls `apphost.register` | the user, every Privileged node, and the host itself while [the switch](#the-switch) is on | [`mod.user.approve_app_registration_action`](../protocols/user/types/mod.user.approve_app_registration_action.md) |
+| [App](../core-definitions/app.md) registration | the node that hosts the app, when an app calls `apphost.register` | the user, every Privileged node, and the host itself while [the switch](#the-switch) is on | [`mod.apphost.approve_app_registration_action`](../protocols/apphost/types/mod.apphost.approve_app_registration_action.md) |
 | Join | the carrier, when a node calls `user.join` | the user alone | [`mod.user.approve_join_action`](../protocols/user/types/mod.user.approve_join_action.md) |
 
 * [`user.answer_request`](../protocols/user/ops/user.answer_request.md) answers

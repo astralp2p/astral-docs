@@ -106,7 +106,7 @@ and its `Subject`, which is the request's subject.
   by the carrier, for the joiner; a
   [`mod.user.signed_expel_request`](../protocols/user/types/mod.user.signed_expel_request.md)
   by a member, for the node to expel; and a
-  [`mod.user.signed_apphost_register_identity_request`](../protocols/user/types/mod.user.signed_apphost_register_identity_request.md)
+  [`mod.apphost.signed_register_identity_request`](../protocols/apphost/types/mod.apphost.signed_register_identity_request.md)
   by an app's host, for itself. Each carries one signature, its filer's, and a
   `Timeout` at most 1 hour after its `FiledAt`. SwarmState admits it once its
   filer is a member.

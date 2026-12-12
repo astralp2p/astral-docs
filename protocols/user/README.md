@@ -161,7 +161,7 @@ one folder per kind, named by the entry's object type. These are the entries:
 | [`mod.user.signed_contract_request`](types/mod.user.signed_contract_request.md) | the filing node |
 | [`mod.user.signed_join_request`](types/mod.user.signed_join_request.md) | the carrier |
 | [`mod.user.signed_expel_request`](types/mod.user.signed_expel_request.md) | the filing member |
-| [`mod.user.signed_apphost_register_identity_request`](types/mod.user.signed_apphost_register_identity_request.md) | the app's host |
+| [`mod.apphost.signed_register_identity_request`](../apphost/types/mod.apphost.signed_register_identity_request.md) | the app's host |
 | [`mod.user.signed_approval`](types/mod.user.signed_approval.md) | the answering member or the user key |
 | [`mod.user.signed_decline`](types/mod.user.signed_decline.md) | the answering member or the user key |
 | [`mod.user.signed_contract_proposal`](types/mod.user.signed_contract_proposal.md) | the proposing member |

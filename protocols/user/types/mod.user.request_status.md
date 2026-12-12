@@ -29,7 +29,7 @@ and has the identity the request is for as its `Subject`:
 |---------|--------|---------|
 | [`mod.user.signed_contract_request`](mod.user.signed_contract_request.md) | a [`mod.auth.signed_contract`](../../auth/types/mod.auth.signed_contract.md) | `Identity` |
 | [`mod.user.signed_join_request`](mod.user.signed_join_request.md) | a `mod.auth.signed_contract`, the joiner's membership | `Joiner` |
-| [`mod.user.signed_apphost_register_identity_request`](mod.user.signed_apphost_register_identity_request.md) | a `mod.auth.signed_contract`, the app's relay contract to its host | `FiledBy` |
+| [`mod.apphost.signed_register_identity_request`](../../apphost/types/mod.apphost.signed_register_identity_request.md) | a `mod.auth.signed_contract`, the app's relay contract to its host | `FiledBy` |
 | [`mod.user.signed_expel_request`](mod.user.signed_expel_request.md) | a [`mod.user.signed_expulsion`](mod.user.signed_expulsion.md) | `Subject` |
 
 ## Example

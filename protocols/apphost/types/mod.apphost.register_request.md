@@ -3,7 +3,7 @@
 The registration an app sends to
 [`apphost.register`](../ops/apphost.register.md) as the channel's input object.
 The host files it as a
-[`mod.user.signed_apphost_register_identity_request`](../../user/types/mod.user.signed_apphost_register_identity_request.md),
+[`mod.apphost.signed_register_identity_request`](mod.apphost.signed_register_identity_request.md),
 which adds the caller's web origin and the SHA-256 of the call's `nonce`
 argument.
 
