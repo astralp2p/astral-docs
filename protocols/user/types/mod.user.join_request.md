@@ -24,7 +24,7 @@ the user to Joiner. It carries the permit of Tier alone, names the entry ID of
 the signed request as its `RequestID`, and expires 365 days after FiledAt. A
 [`mod.user.decline`](mod.user.decline.md) of the request does not end it.
 
-SwarmState admits a join request once Carrier is a member of the swarm.
+SwarmState admits a join request once Carrier is a member of the swarm. It rejects a join request whose Carrier is its Joiner, for good: a node never carries its own join.
 
 ## Fields
 
