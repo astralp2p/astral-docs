@@ -53,14 +53,9 @@ holds it, and a contract chain only carries their answer down to the actor.
   The expiry of a chain is the earliest expiry in it, and so expelling or
   expiring a party ends everything that passes through it.
 
-**User powers.** Four things belong to the user. Each is decided by its
+**User powers.** Two things belong to the user. Each is decided by its
 handlers alone:
 
-* Approving a join or an expel request
-  ([`mod.user.approve_join_action`](../user/types/mod.user.approve_join_action.md),
-  [`mod.user.approve_expel_action`](../user/types/mod.user.approve_expel_action.md)):
-  each handler allows the actor only when it is the user. Neither handler is
-  node-local, so a contract the user signs delegates either through the walk.
 * Acting as the user ([`mod.auth.sudo_action`](types/mod.auth.sudo_action.md)
   with the user as `AsID`): the handler allows the actor only when it is the
   user. The handler is not node-local, so a contract the user signs delegates
@@ -70,21 +65,53 @@ handlers alone:
   with the user as `ForID`): the handler allows the actor when it relays for
   its own identity, so it allows the user, and is not node-local, so a contract
   the user signs delegates it through the walk. A node relays as the user only
-  through such a relay contract; no membership grants it, and no node-local
-  handler allows it.
+  through such a relay contract; no Membership and no management contract
+  grants it, and no node-local handler allows it.
+
+**Swarm administration.** The user and every node that holds
+[ManageSwarm](../user/types/mod.user.manage_swarm_action.md) administer the
+swarm:
+
+* Approving a join or an expel request
+  ([`mod.user.approve_join_action`](../user/types/mod.user.approve_join_action.md),
+  [`mod.user.approve_expel_action`](../user/types/mod.user.approve_expel_action.md)).
 * Administering the swarm
   ([`mod.user.admin_swarm_action`](../user/types/mod.user.admin_swarm_action.md)),
   which [`user.expel`](../user/ops/user.expel.md),
   [`user.adopt`](../user/ops/user.adopt.md) and
-  [`user.introduce`](../user/ops/user.introduce.md) ask for: the handler allows
-  the actor only when it is the user. The handler is not node-local, so a
-  contract the user signs delegates it through the walk.
+  [`user.introduce`](../user/ops/user.introduce.md) ask for.
 
-A Privileged member holds no swarm administration. Its membership grants no
-other user power: it covers neither approving a join or an expel request, nor
-acting as the user, nor relaying as the user.
-Every other action a Privileged member takes comes from the handlers registered
-for that action or from a permit it carries in a contract.
+Each handler allows the user, and every node that holds ManageSwarm other than
+this node: a local caller carrying no identity is routed as the node's own
+identity, so this node does not hold these actions as itself through its own
+ManageSwarm. No handler is node-local, so a contract the user or a holder signs
+delegates them through the walk. The Membership that answers a join, and an
+expulsion, carry the user key's signature
+([user, Management contracts](../user/README.md#management-contracts)).
+
+**Membership and management contracts.** A Membership makes a node a member
+and grants nothing beyond membership
+([user, Memberships](../user/README.md#memberships)). The powers beyond it are
+two management contracts from the user, or from a node that holds ManageSwarm,
+to a member node: ManageSwarm and
+[ManageUserData](../user/types/mod.user.manage_user_data_action.md)
+([user, Management contracts](../user/README.md#management-contracts)). No
+handler answers the Membership's permit or a management permit itself. The
+handler of each concrete action allows the actor when it holds the contract
+that action needs, and the handler's registration decides whether the holder
+passes the action on, as for every handler:
+
+| The actor holds | Actions its handlers allow |
+|-----------------|----------------------------|
+| A Membership, acting as itself | [`mod.nodes.connect_action`](../nodes/types/mod.nodes.connect_action.md), [`mod.user.see_swarm_action`](../user/types/mod.user.see_swarm_action.md) |
+| ManageUserData | [`mod.auth.see_objects_action`](types/mod.auth.see_objects_action.md) |
+| ManageSwarm | [`mod.auth.admin_network_action`](types/mod.auth.admin_network_action.md), [`mod.auth.see_node_state_action`](types/mod.auth.see_node_state_action.md), [`mod.auth.use_blueprints_action`](types/mod.auth.use_blueprints_action.md), [`mod.vfs.read_action`](../vfs/types/mod.vfs.read_action.md), [`mod.vfs.write_action`](../vfs/types/mod.vfs.write_action.md), [`mod.services.service_discovery_action`](../services/types/mod.services.service_discovery_action.md), [`mod.user.see_swarm_action`](../user/types/mod.user.see_swarm_action.md) through a contract it signs, [`mod.apphost.approve_app_registration_action`](../apphost/types/mod.apphost.approve_app_registration_action.md), [`mod.user.approve_contract_request_action`](../user/types/mod.user.approve_contract_request_action.md), and the swarm administration above |
+
+No request for permits may ask for the Membership's permit or a management
+permit ([`apphost.request_contract`](../apphost/ops/apphost.request_contract.md)).
+Neither a Membership nor a management contract grants a user power. Every other
+action a member takes comes from the handlers registered for that action or
+from a permit it carries in a contract.
 
 **App grants** are two contracts: the approver's to the app's host, whose
 permits are the requested permits, each with a `Delegation` of 1
@@ -93,7 +120,8 @@ every permit with `Delegation` 0), then the host's to the app. The walk from
 the app passes the host, then the approver, then the approver's own issuers
 until a handler or the external authority answers, so the host is in every
 chain ([user, App grants](../user/README.md#app-grants)). When the user approves
-the request on the filer's own Privileged node, the grant is one contract: the
+the request on the filer's own node, and that node holds ManageSwarm, the grant
+is one contract: the
 host's to the app, each permit at `Delegation` 0, which the host signs as both
 parties. No approver's contract exists, and the host heads the chain
 ([`user.answer_request`](../user/ops/user.answer_request.md)).

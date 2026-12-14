@@ -40,13 +40,13 @@ A contract grants an action only when it has valid signatures of both the
 issuer and the subject, and only as far as the walk from its issuer reaches a
 handler or the external authority that allows the action ([auth, Authority in a
 swarm](../README.md#authority-in-a-swarm)). The user's own powers are decided by their handlers:
-[`mod.user.admin_swarm_action`](../../user/types/mod.user.admin_swarm_action.md)
-for adding and expelling nodes, [`mod.auth.sudo_action`](mod.auth.sudo_action.md)
-as the user, and
+[`mod.auth.sudo_action`](mod.auth.sudo_action.md) as the user, and
 [`mod.nodes.relay_for_action`](../../nodes/types/mod.nodes.relay_for_action.md)
-for the user. No membership carries them: the permit of a `privileged`
-membership covers none of them. Relaying as the user comes only through a relay
-contract the user key signs. A contract's `RequestID` adds no authority.
+for the user. Neither a Membership nor a management contract carries them.
+Relaying as the user comes only through a relay contract the user key signs.
+[`mod.user.admin_swarm_action`](../../user/types/mod.user.admin_swarm_action.md),
+for adding and expelling nodes, belongs to the user and to the nodes that hold
+[ManageSwarm](../../user/types/mod.user.manage_swarm_action.md). A contract's `RequestID` adds no authority.
 
 The signable form of a contract is one printable ASCII line of at most 217
 bytes (`MaxContractTextLen`), used when signing with text-only schemes (e.g.
@@ -59,9 +59,9 @@ bytes (`MaxContractTextLen`), used when signing with text-only schemes (e.g.
 * `<actions>` lists the distinct actions of the permits, in permit order and
   separated by `,`, each by its word:
   * the action's permit word (`PermitWord`), when its type declares a valid
-    one, such as the tier of a membership (`member`, `trusted` or
-    `privileged`). A valid permit word is 1 to 17 bytes of `a`–`z` and
-    `_`;
+    one, such as `member` for a Membership, or `manage_swarm` and
+    `manage_user_data` for the management contracts. A valid permit word is 1
+    to 17 bytes of `a`–`z` and `_`;
   * otherwise `<module>.<name>`, for an action type `mod.<module>.<name>_action`
     whose module and name are each 1 or more bytes of `a`–`z`, `0`–`9` and `_`,
     for example `auth.sudo` for `mod.auth.sudo_action`.
@@ -87,10 +87,10 @@ a Coldcard signs ([coldcard](../../coldcard/README.md)), whatever the contract
 holds. The commitment binds everything else, RequestID included. Binary schemes
 (e.g. `asn1`) sign the contract's object ID.
 
-A privileged membership, for example, reads:
+A Membership, for example, reads:
 
 ```
-<issuer> grants <subject> privileged depth 0 until 2027-11-25 10:00:00
+<issuer> grants <subject> member depth 0 until 2027-11-25 10:00:00
 ```
 
 ## Example

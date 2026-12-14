@@ -6,8 +6,8 @@ One handler decides it ([auth, Authority in a
 swarm](../../auth/README.md#authority-in-a-swarm)): it allows the actor when it
 is `ForID` itself. It is not node-local, so a contract the user signs delegates
 relaying as the user through the ordinary walk. A node relays as the user only
-through a relay contract the user key signs: no membership grants it, a
-`privileged` membership included, and no node-local handler allows it.
+through a relay contract the user key signs: no Membership and no management
+contract grants it, and no node-local handler allows it.
 
 ## Fields
 

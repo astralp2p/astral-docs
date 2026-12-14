@@ -33,10 +33,11 @@ enters the caller's stream. A result of provider `P` for service `S` on node
   [`mod.services.service_discovery_action`](../types/mod.services.service_discovery_action.md)
   for `S` on `N`.
 
-A swarm caller is the user, or an app hosted on this node or on a
-`privileged` node of the user's
-[Local Swarm](../../../core-definitions/local-swarm.md). An app is hosted on a
-node when it issued an active
+A swarm caller is the user, or an app hosted on this node or on a node of the
+user's
+[Local Swarm](../../../core-definitions/local-swarm.md) that holds
+[ManageSwarm](../../user/types/mod.user.manage_swarm_action.md). An app is
+hosted on a node when it issued an active
 [`mod.nodes.relay_for_action`](../../nodes/types/mod.nodes.relay_for_action.md)
 contract whose subject is that node, and the node is a member of this node's
 Local Swarm. On a node with no Local Swarm, such as an `unclaimed` node, no app
@@ -114,8 +115,8 @@ sends it nothing. The member admits the query only when:
   [`mod.services.service_discovery_action`](../types/mod.services.service_discovery_action.md)
   on the member for every service that `services` names, or it is answered
   `not permitted to discover "<service>"`. A query that names no service
-  needs a `privileged` sending node other than the member, or it is
-  answered `a discovery for an app without services requires a Privileged
+  needs a sending node, other than the member, that holds ManageSwarm, or it
+  is answered `a discovery for an app without services requires a Privileged
   node`.
 
 Providers evaluate the identity in `for`. The member does not filter the

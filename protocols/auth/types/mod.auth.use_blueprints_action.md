@@ -19,9 +19,10 @@ from then on.
 A permit for this action carries no constraints. A permit whose `Constraints`
 bundle is non-empty is refused rather than granted in full.
 
-The user identity, the node's own identity and every `privileged` node of
-the swarm, also at the head of a contract chain, hold this action by default.
-A Trusted or Member node of the swarm does not hold it under its own identity.
+The user identity, the node's own identity and every node of the swarm that
+holds [ManageSwarm](../../user/types/mod.user.manage_swarm_action.md), also at
+the head of a contract chain, hold this action by default. Any other member of
+the swarm does not hold it under its own identity.
 A local caller carrying no identity is routed as the node's own identity.
 
 An app this node hosts holds the action as itself: the `apphost` module's

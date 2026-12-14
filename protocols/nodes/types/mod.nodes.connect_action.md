@@ -30,8 +30,8 @@ Three handlers decide it
 * One allows the user identity and the node's own identity, also before the
   claim, when no swarm exists yet. It is not node-local, so a contract the user
   or the node signs delegates the action through the walk.
-* One allows every current member of the node's swarm, of any tier, acting as
-  itself. It is node-local, so a member passes the action on to nobody.
+* One allows every current member of the node's swarm, by its Membership
+  alone, acting as itself. It is node-local, so a member passes the action on to nobody.
 * One allows every caller that holds `mod.auth.admin_network_action`, through
   its handler, a contract chain or an external authority. It is node-local: it
   answers for the caller and never for the issuer of a contract.
