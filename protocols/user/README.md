@@ -54,7 +54,10 @@ that auth allows, answers ([Requests and answers](#requests-and-answers)).
 A node emits a
 [`mod.user.swarm_member_joined`](types/mod.user.swarm_member_joined.md) or
 [`mod.user.swarm_member_left`](types/mod.user.swarm_member_left.md) event for
-each node that enters or leaves its local swarm member set.
+each node that enters or leaves its local swarm member set, and a
+[`mod.user.swarm_member_power_changed`](types/mod.user.swarm_member_power_changed.md)
+event for each member whose management contracts in force change
+([Events](#events)).
 
 The module reads no setting from `user.yaml`. A `user.yaml` that sets a removed
 key, `reconcile_interval`, `sibling_sync_interval`, `sibling_sync_disabled` or
@@ -756,7 +759,24 @@ as a `mod.events.event` to the node's own receivers
 ([events](../events/README.md)), are
 [`mod.user.swarm_member_joined`](types/mod.user.swarm_member_joined.md) and
 [`mod.user.swarm_member_left`](types/mod.user.swarm_member_left.md), one for
-each node that enters or leaves the local swarm member set. A receiver reads
-the stored entries with the operations of [Synchronisation](#synchronisation).
+each node that enters or leaves the local swarm member set, and
+[`mod.user.swarm_member_power_changed`](types/mod.user.swarm_member_power_changed.md),
+one for each member whose management contracts in force change. A receiver
+reads the stored entries with the operations of
+[Synchronisation](#synchronisation).
+
+One observer derives all three from SwarmState. It runs a pass after each entry
+SwarmState admits, once the entry's hooks have run, after each change of the
+active contract, and at a timed wake: the earliest future `ExpiresAt` of the
+Membership of a member other than this node, or of a management contract of a
+member. A pass reads the members, the nodes whose Membership counts at that
+moment ([Memberships](#memberships)), and the management contracts each member
+holds. It compares them with what it read at the pass that last emitted events,
+emits the events of the difference, and links to the members and drops the
+link tasks of the nodes that left from the same set. The set the node holds when
+it starts emits no event. While the node does not yet know the user's
+expulsions, a pass emits nothing and drops no link task. An event arrives one
+pass after the entry that causes it, not within the call that adds the entry.
+
 [`mod.user.swarm_node_banned`](types/mod.user.swarm_node_banned.md) is defined,
 and the module does not emit it.

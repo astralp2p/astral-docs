@@ -70,11 +70,17 @@ A follow applies the caller's current authority for as long as it is open. The
 node re-checks every follow of a caller after any of these changes is
 recorded:
 
-* a contract indexed whose issuer or subject is the caller;
+* a contract indexed whose issuer or subject is the caller, other than a
+  Membership or a management contract;
 * a contract withdrawn on the node, which re-checks every follow;
-* a [`mod.user.swarm_member_joined`](../../user/types/mod.user.swarm_member_joined.md)
-  or [`mod.user.swarm_member_left`](../../user/types/mod.user.swarm_member_left.md)
+* a [`mod.user.swarm_member_joined`](../../user/types/mod.user.swarm_member_joined.md),
+  [`mod.user.swarm_member_left`](../../user/types/mod.user.swarm_member_left.md)
+  or [`mod.user.swarm_member_power_changed`](../../user/types/mod.user.swarm_member_power_changed.md)
   event, which re-checks every follow.
+
+A Membership or a management contract re-checks nothing when it is indexed:
+its change reaches the follows through these events, which the user module
+emits once SwarmState holds the contract.
 
 The re-check runs after the change is recorded, never inside the operation that
 records it. It answers the swarm caller question and every permit question
