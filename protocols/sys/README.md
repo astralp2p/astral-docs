@@ -65,7 +65,27 @@ The manager:
   for any key while the node is `unclaimed`, so a binding of the user's key
   can sign the claim;
 * may claim the node with [`user.bootstrap`](../user/ops/user.bootstrap.md) or
-  [`user.join`](../user/ops/user.join.md) under its App token.
+  [`user.join`](../user/ops/user.join.md) under its App token;
+* holds the approve action of every kind of request in SwarmState, for a query
+  that originates on the node: a query over a link or from an MCP agent does
+  not admit it. These are
+  [`mod.user.approve_join_action`](../user/types/mod.user.approve_join_action.md),
+  [`mod.user.approve_expel_action`](../user/types/mod.user.approve_expel_action.md),
+  [`mod.user.approve_contract_request_action`](../user/types/mod.user.approve_contract_request_action.md)
+  and
+  [`mod.apphost.approve_app_registration_action`](../apphost/types/mod.apphost.approve_app_registration_action.md).
+  It holds them by appointment, not by contract: no contract chain extends
+  them, and no request may ask for them. With them it answers requests with
+  [`user.answer_request`](../user/ops/user.answer_request.md), signed with the
+  node key or the user key, never with its own key, and it may choose the user
+  key. It gets no power that the node and the user lack
+  ([`user.answer_request`, The manager](../user/ops/user.answer_request.md#the-manager));
+* holds [`mod.user.see_swarm_action`](../user/types/mod.user.see_swarm_action.md)
+  on a `claimed` node, so it reads the swarm and lists its requests with
+  [`user.swarm_requests`](../user/ops/user.swarm_requests.md);
+* may bring a node into the swarm with
+  [`user.adopt`](../user/ops/user.adopt.md) on a `claimed` node
+  ([`mod.user.adopt_node_action`](../user/types/mod.user.adopt_node_action.md)).
 
 [`user.info`](../user/ops/user.info.md) reports the manager in `Manager`.
 

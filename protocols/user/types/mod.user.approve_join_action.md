@@ -9,11 +9,13 @@ type.
 [`user.answer_request`](../ops/user.answer_request.md) asks for it when it
 approves a join request. The handler allows the user, and every node that
 holds [ManageSwarm](mod.user.manage_swarm_action.md) other than this node. A
-Membership alone does not carry the action, and no manager holds it through its
-role. This node does not hold it as itself through its own ManageSwarm, since a
+Membership alone does not carry the action. A second handler, node-local,
+allows this node's appointed [manager](../../sys/README.md#manager), for a query that originates on this node; the manager holds the
+action by appointment, and no contract passes that on. This node does not hold it as itself through its own ManageSwarm, since a
 local caller carrying no identity is routed as the node's own identity. The
 handler is not node-local, so a contract the user or a holder signs may pass
-the permit on. Approving signs the membership with the user key and writes no
+the permit on. Approving signs the membership with the user key, whoever
+calls, and writes no
 [`mod.user.approval`](mod.user.approval.md). A node that holds ManageSwarm
 brings a node in with its node key through
 [`user.adopt`](../ops/user.adopt.md), under

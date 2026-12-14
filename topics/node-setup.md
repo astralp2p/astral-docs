@@ -97,8 +97,8 @@ on a `fresh` node, from a local session. It sends one
 [`mod.sys.register_manager_request`](../protocols/sys/types/mod.sys.register_manager_request.md):
 its name, and the permits it asks for in a contract from the node, which pass
 the permit check of [apphost, Permits](../protocols/apphost/README.md#permits).
-The request leaves `Policies` empty: the manager answers no question for the
-node, and a request that names one is refused with `policies are removed: send
+The request leaves `Policies` empty: the manager carries no admission policy
+for the node, and a request that names one is refused with `policies are removed: send
 no Policies`.
 
 ```shellsession
@@ -135,12 +135,17 @@ distribution appoints its manager before it starts anything else.
   also after the claim.
 * Serve operations on the `unclaimed` node, since the default gate admits
   `apphost.bind` and `apphost.register_handler` there.
+* Answer the requests of SwarmState on the `claimed` node, and list them with
+  [`user.swarm_requests`](../protocols/user/ops/user.swarm_requests.md), for a
+  query that originates on the node.
 
-The manager answers no request by its role. A join is answered by the user, or
-by a node that holds
-[ManageSwarm](../protocols/user/types/mod.user.manage_swarm_action.md), with the
-user key, and an app registration by the user or a ManageSwarm holder, or by
-the host itself
+The manager answers requests by appointment, on its own node only. Its answer
+is signed with the node key or the user key, never with its own: a join or an
+expel request with the user key, held by the node or through a signer binding,
+and an app registration or a contract request with the node key unless it
+names `-as user`. The user, and a node that holds
+[ManageSwarm](../protocols/user/types/mod.user.manage_swarm_action.md), answer
+them too, and the host itself approves an app registration
 when `register_self_approve` is on
 ([Node Policies, Answering requests](node-policies.md#answering-requests)).
 
@@ -228,7 +233,7 @@ shows both configurations.
 
 A node with no setup app, such as a server or a node an AI agent installs, is
 set up with [`astral-query`](../tools/astral-query.md). The shell takes the
-manager's place: it appoints a manager that answers nothing, and claims with
+manager's place: it appoints a manager that serves nothing, and claims with
 that manager's token. Every command runs on the node's host.
 
 ### Before the first start

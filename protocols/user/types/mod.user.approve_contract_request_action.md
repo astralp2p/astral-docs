@@ -22,6 +22,12 @@ node that holds ManageSwarm, when all of these hold:
 The handler is not node-local, so the user or a node that holds ManageSwarm may
 pass the permit on with a contract that names the action.
 
+A second handler, node-local, allows this node's appointed [manager](../../sys/README.md#manager), for a query that originates on
+this node. The manager holds the action by appointment, and no contract passes
+that on. Its answer is signed with the node key or the user key, and
+[`user.answer_request`](../ops/user.answer_request.md#signers) checks that
+signer's own power under the handler above.
+
 A permit carrying constraints is refused. This action evaluates no constraint.
 
 ## Fields

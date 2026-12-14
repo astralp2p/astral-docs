@@ -56,22 +56,32 @@ treats:
 
 | Request | Filed by | Answered by | Action |
 |---------|----------|-------------|--------|
-| [App](../core-definitions/app.md) registration | the node that hosts the app, when an app calls `apphost.register` | the user, every node that holds [ManageSwarm](../protocols/user/types/mod.user.manage_swarm_action.md), and the host itself while [the switch](#the-switch) is on | [`mod.apphost.approve_app_registration_action`](../protocols/apphost/types/mod.apphost.approve_app_registration_action.md) |
-| Join | the carrier, when a node calls `user.join` | the user, and every node that holds ManageSwarm, with the user key; the carrier itself, with its node key, when it holds ManageSwarm and adopts the node | [`mod.user.approve_join_action`](../protocols/user/types/mod.user.approve_join_action.md); for the carrier's own Membership, [`mod.user.adopt_node_action`](../protocols/user/types/mod.user.adopt_node_action.md) |
+| [App](../core-definitions/app.md) registration | the node that hosts the app, when an app calls `apphost.register` | the user, every node that holds [ManageSwarm](../protocols/user/types/mod.user.manage_swarm_action.md), the node's manager on its node, and the host itself while [the switch](#the-switch) is on | [`mod.apphost.approve_app_registration_action`](../protocols/apphost/types/mod.apphost.approve_app_registration_action.md) |
+| Join | the carrier, when a node calls `user.join` | the user, every node that holds ManageSwarm, and the node's manager on its node, with the user key; the carrier itself, with its node key, when it holds ManageSwarm and adopts the node | [`mod.user.approve_join_action`](../protocols/user/types/mod.user.approve_join_action.md); for the carrier's own Membership, [`mod.user.adopt_node_action`](../protocols/user/types/mod.user.adopt_node_action.md) |
 
 * [`user.answer_request`](../protocols/user/ops/user.answer_request.md) answers
   a request: `approve` or `decline`. It asks auth for the action of the
   request's kind on behalf of the caller, and answers `no power` when auth
   refuses. [`user.swarm_requests`](../protocols/user/ops/user.swarm_requests.md)
-  lists the requests with their status. An approval an answering node signs is
-  checked against that node when it is read, so the node that signs it must
-  hold the power too.
+  lists the requests with their status. The answer is signed with the node key
+  or the user key, never with the caller's own key: `-as node` or `-as user`
+  chooses, and a caller that names neither gets the user key for a join or an
+  expel request and the node key otherwise. An approval is checked against its
+  signer when it is read, so the signer must hold the power too.
 * A join is answered with the user key, on a node that can sign with it. The
   user and every node that holds ManageSwarm may answer it, and a node does not
-  hold that power as itself through its own ManageSwarm. A manager, and a node
-  with a Membership alone, hold no power over a join, and the manager holds
-  none over a registration either: a role grants no answer. A contract the user
-  or a holder signs that names the action hands the right on.
+  hold that power as itself through its own ManageSwarm. A node with a
+  Membership alone holds no power over a join. A contract the user or a holder
+  signs that names the action hands the right on.
+* The manager answers every request on its own node, by appointment, for a
+  query that originates on the node: a join, an expel request, an app
+  registration and a contract request. Its answer carries the node key or the
+  user key, never its own, and it gets no power that its node and the user
+  lack. It answers a join with the user key, held by the node or through a
+  signer binding such as a Coldcard's. Only the user, the manager and a caller
+  that may sign as the user choose the user key; a node that calls as itself
+  does not
+  ([`user.answer_request`, Signers](../protocols/user/ops/user.answer_request.md#signers)).
 * A node that holds ManageSwarm brings a node in without the user key.
   [`user.adopt`](../protocols/user/ops/user.adopt.md) on the holder, called by
   the holder itself or its manager, makes the holder the issuer of the new
@@ -90,7 +100,9 @@ treats:
 * An answer is information. An approval or a decline leaves the request's
   status as it is, and a decline does not end a registration or a join that
   waits: only a result or the end of the hour does. The user may still approve
-  after a decline until the request's `Timeout`.
+  after a decline until the request's `Timeout`. A decline that the user key
+  signs ends the automatic answer of every node, so no node approves that
+  request on its own afterwards.
 * A node caps the open requests it files, because every member keeps every
   request: a host holds at most 4 open registrations of one web origin and
   name, and 64 in all, and a carrier at most 4 open joins of one joiner and 64
@@ -98,7 +110,8 @@ treats:
   many open join requests`.
 * An approval app, such as Control Plane, lists requests with
   `user.swarm_requests` and answers them with `user.answer_request`, under a
-  token that auth allows.
+  token that auth allows. As the node's manager it uses its own token and
+  answers a join or an expel request with `-as user`.
 
 ### The switch
 

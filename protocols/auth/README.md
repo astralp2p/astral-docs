@@ -82,10 +82,18 @@ swarm:
 Each handler allows the user, and every node that holds ManageSwarm other than
 this node: a local caller carrying no identity is routed as the node's own
 identity, so this node does not hold these actions as itself through its own
-ManageSwarm. No handler is node-local, so a contract the user or a holder signs
-delegates them through the walk. The Membership that answers a join request,
-and an expulsion, carry the user key's signature
+ManageSwarm. None of these handlers is node-local, so a contract the user or a
+holder signs delegates them through the walk. The Membership that answers a
+join request, and an expulsion, carry the user key's signature
 ([user, Management contracts](../user/README.md#management-contracts)).
+
+**The manager's answers.** A node-local handler allows the node's appointed
+manager every approve action of a request kind, the join and expel ones
+included, for a query that originates on the node
+([sys, Manager](../sys/README.md#manager)). The manager holds them by
+appointment: no contract passes them on. Its answers carry the node key or
+the user key, never its own
+([`user.answer_request`, Signers](../user/ops/user.answer_request.md#signers)).
 
 **Bringing a node in.** [`user.adopt`](../user/ops/user.adopt.md) asks for
 [`mod.user.adopt_node_action`](../user/types/mod.user.adopt_node_action.md),
@@ -125,9 +133,10 @@ permits are the requested permits, each with a `Delegation` of 1
 every permit with `Delegation` 0), then the host's to the app. The walk from
 the app passes the host, then the approver, then the approver's own issuers
 until a handler or the external authority answers, so the host is in every
-chain ([user, App grants](../user/README.md#app-grants)). When the user approves
-the request on the filer's own node, and that node holds ManageSwarm, the grant
-is one contract: the
+chain ([user, App grants](../user/README.md#app-grants)). The approver is the
+node that answers, or the user when the answer is signed with the user key
+(`as=user`). When the request is approved with the node key on the filer's own
+node, and that node holds ManageSwarm, the grant is one contract: the
 host's to the app, each permit at `Delegation` 0, which the host signs as both
 parties. No approver's contract exists, and the host heads the chain
 ([`user.answer_request`](../user/ops/user.answer_request.md)).
