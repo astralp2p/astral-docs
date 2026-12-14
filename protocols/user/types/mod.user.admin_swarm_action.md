@@ -4,9 +4,10 @@ A [`mod.auth.action`](../../auth/types/mod.auth.action.md) requesting permission
 for the actor to change what the swarm is: which nodes belong to it. When evaluating the request the auth module matches a permit
 to the action by object type.
 
-[`user.expel`](../ops/user.expel.md), [`user.adopt`](../ops/user.adopt.md) and
+[`user.expel`](../ops/user.expel.md) and
 [`user.introduce`](../ops/user.introduce.md) ask for it, with the node the call
-acts on as Subject. The handler allows the user identity, and every node that
+acts on as Subject. [`user.adopt`](../ops/user.adopt.md) asks for
+[`mod.user.adopt_node_action`](mod.user.adopt_node_action.md) instead. The handler allows the user identity, and every node that
 holds [ManageSwarm](mod.user.manage_swarm_action.md) other than this node. A
 Membership alone does not carry it. This node does not hold it as itself
 through its own ManageSwarm, since a local caller carrying no identity is
@@ -24,7 +25,7 @@ No request for permits may ask for this action
 ## Fields
 
 * Action ([`mod.auth.action`](../../auth/types/mod.auth.action.md)) – The embedded base action carrying the Nonce and ActorID.
-* Subject (identity) – Identity of the node the call acts on: the node to expel, to adopt or to meet. Absent when the call names no node.
+* Subject (identity) – Identity of the node the call acts on: the node to expel or to meet. Absent when the call names no node.
 
 In JSON the embedded action's fields appear directly in the `Object` value,
 beside `Subject`, not under an `Action` key.

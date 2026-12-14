@@ -16,7 +16,9 @@ controls, and it proves that control by signing a
 [`Contract`](../core-definitions/contract.md) with each node: the user is the
 issuer, the node is the subject, and the contract says "this node acts for
 me". A node holding such a contract, active and unexpired, is `claimed`, and
-the issuer is its owner.
+the user is its owner. A node that a node holding ManageSwarm brought in holds
+its contract from that node instead, and its owner is still the user, at the
+root of that node's chain ([A holder brings a node in](#a-holder-brings-a-node-in)).
 
 A node claimed from words keeps the user's private key, and the words for a
 later backup, so it can sign as the user, for example when the user answers a
@@ -29,10 +31,10 @@ A swarm is a group of nodes that check each other's membership themselves.
 The nodes one user owns form that user's swarm. From a node's point of view,
 the swarm of its own user is its [`Local Swarm`](../core-definitions/local-swarm.md).
 
-* A node is a member while it holds a Membership in force: a contract from the
-  user to the node that both the user key and the node signed, with the one
-  member permit and nothing else. The user key is the issuer of every
-  Membership. The claim makes one.
+* A node is a member while it holds a Membership in force: a contract to the
+  node, from the user or from a node that holds ManageSwarm, that both its
+  issuer and the node signed, with the one member permit and nothing else. The
+  claim makes one, and so does every join.
 * A Membership makes a node a member and gives it nothing more. A power beyond
   membership is a management contract, a contract of its own from the user, or
   from a node that holds ManageSwarm, to a member node
@@ -42,7 +44,7 @@ the swarm of its own user is its [`Local Swarm`](../core-definitions/local-swarm
   |----------------|----------|
   | a [Membership](../protocols/user/README.md#memberships) | links to the swarm's nodes, reads and syncs SwarmState |
   | [ManageUserData](../protocols/user/types/mod.user.manage_user_data_action.md) | also reads objects as itself |
-  | [ManageSwarm](../protocols/user/types/mod.user.manage_swarm_action.md) | also administers the node's network, reads node state, reads and changes every VFS, discovers every service, approves app registrations, contract requests, joins and expel requests, and gives management contracts |
+  | [ManageSwarm](../protocols/user/types/mod.user.manage_swarm_action.md) | also administers the node's network, reads node state, reads and changes every VFS, discovers every service, approves app registrations, contract requests, joins and expel requests, brings nodes in with its node key, and gives management contracts |
 
   The claim issues a Membership and both management contracts. A join gives a
   Membership alone. A node gets and loses a management contract without
@@ -79,7 +81,10 @@ the swarm of its own user is its [`Local Swarm`](../core-definitions/local-swarm
 * The user may change the swarm: approve the join of a node with
   [`user.answer_request`](../protocols/user/ops/user.answer_request.md), or
   expel one for good with
-  [`user.expel`](../protocols/user/ops/user.expel.md).
+  [`user.expel`](../protocols/user/ops/user.expel.md). A node that holds
+  ManageSwarm may also bring a node in with
+  [`user.adopt`](../protocols/user/ops/user.adopt.md), signing its Membership
+  with its own node key.
 
 [user](../protocols/user/README.md) describes the protocol.
 
@@ -103,7 +108,8 @@ holds an active contract that the user issues to the node. The claim runs as
   another `User`. The node never stores the passphrase.
 * The key lives on the node that claimed with words. A member that joined
   holds no copy: the user answers a join on the node that holds the key, or on
-  the node whose signer holds it.
+  the node whose signer holds it. A node that holds ManageSwarm brings nodes in
+  without the key ([A holder brings a node in](#a-holder-brings-a-node-in)).
 
 ### Who may claim
 
@@ -134,7 +140,8 @@ tokens:
 * `user.bootstrap`, and `user.join` run directly or through `user.adopt`, are
   the two claim paths. `user.bootstrap` signs the three claim contracts itself:
   with the user key, and with the node's own key as the subject. A join takes
-  the Membership the user signed.
+  the Membership its issuer signed: the user, or a node that holds ManageSwarm
+  and adopted the node.
 
 ### One call
 
@@ -210,8 +217,9 @@ the node grants the binding to the manager alone, while it is unclaimed.
 ## Joining a swarm
 
 A node joins the swarm of a user through a carrier, a member of that swarm.
-The user key signs every Membership. The new node, the carrier and the user
-each do one part, and the carrier proposes while the user decides:
+The user key signs the Membership of every join the user approves. The new
+node, the carrier and the user each do one part, and the carrier proposes while
+the user decides:
 
 1. The new node runs [`user.join`](../protocols/user/ops/user.join.md)
    `-node <carrier>` on itself, under the manager's token. The call asks the
@@ -220,8 +228,8 @@ each do one part, and the carrier proposes while the user decides:
 2. The carrier files two entries in SwarmState, both signed with its node key: a
    join request, which stays answerable for 1 hour, and a proposal of the
    Membership that answers it, a contract from the user to the new node with the
-   member permit alone. The new node reads the carrier's own membership first, which
-   names the user, then signs the proposal with its node key as the subject of
+   member permit alone. The new node reads the carrier's chain and own
+   membership first, whose root names the user, then signs the proposal with its node key as the subject of
    the membership, and sends the signature back. The carrier adds it to
    SwarmState.
 3. The user, or a node that holds ManageSwarm, answers on a node that can sign
@@ -280,6 +288,36 @@ $ astral-query user.answer_request -id data1rqceqtcaboxix35pcbnc56b14xkr7q4y8khz
   requests with it, or a carrier that holds 64 in all, with `too many open join
   requests`.
 * The membership expires 365 days after the request was filed.
+
+### A holder brings a node in
+
+A node that holds ManageSwarm, such as a node that `user.bootstrap` claimed,
+brings a node into the swarm without the user key. The holder itself, under the
+node's token, or its manager runs
+[`user.adopt`](../protocols/user/ops/user.adopt.md) on the holder:
+
+```shellsession
+$ astral-query user.adopt -node 02f7... -out json
+{"Type":"mod.auth.signed_contract","Object":{...}}
+```
+
+* The holder is the carrier and the issuer. It proposes the new node's
+  Membership from itself, the new node signs it as the subject, and the holder
+  signs it as the issuer with its node key. Nothing waits for an answer.
+* The Membership expires no later than the holder's own Membership and
+  ManageSwarm contract.
+* The new node reads the holder's chain up to the user, adds it to its
+  SwarmState and stores the user as its swarm's user. `user.info` reports the
+  user in `User`; the issuer of its `Contract` is the holder.
+* Every member counts the new node while the holder's Membership and
+  ManageSwarm count. A chain counts up to three node-issued links from the
+  user.
+* Expelling the holder, or a node above it in its chain, voids the new node:
+  every member stops counting it, and the new node leaves the swarm when the
+  expulsion reaches it.
+* Only the node itself, its manager and the user may call `user.adopt`. A user
+  caller gets a Membership from the user, as above. A node that asks the holder
+  to carry its own join gets a Membership from the user too.
 
 ### Restarts and a late answer
 
@@ -382,8 +420,10 @@ claimed`).
 * The lost node stays a member until its contract expires. `user.expel`, on a
   node that holds the user key, bans it for good.
 * The user key stays with the node that holds it. A swarm whose key-holding
-  node is lost adds nodes again only once a node holds the key, which
-  `user.bootstrap` with the words does.
+  node is lost approves joins again only once a node holds the key, which
+  `user.bootstrap` with the words does. Until then a node that holds
+  ManageSwarm still brings nodes in with `user.adopt`
+  ([A holder brings a node in](#a-holder-brings-a-node-in)).
 
 ## Losing the owner
 
@@ -392,6 +432,9 @@ claimed`).
   running node keeps an expired contract until it restarts.
 * A user who expels a node bans it from the swarm for good. The node's active
   contract is cleared.
+* A node that a holder brought in loses its owner when the user expels that
+  holder, or a node above it in its chain. The node is not banned: it clears its
+  active contract when the expulsion reaches it, and may join again.
 
 Either way the node is `unclaimed` again, never `fresh`: it keeps its manager,
 its identity and its tokens. It can be claimed again with `user.bootstrap` or

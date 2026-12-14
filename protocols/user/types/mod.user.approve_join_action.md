@@ -14,7 +14,11 @@ role. This node does not hold it as itself through its own ManageSwarm, since a
 local caller carrying no identity is routed as the node's own identity. The
 handler is not node-local, so a contract the user or a holder signs may pass
 the permit on. Approving signs the membership with the user key and writes no
-[`mod.user.approval`](mod.user.approval.md).
+[`mod.user.approval`](mod.user.approval.md). A node that holds ManageSwarm
+brings a node in with its node key through
+[`user.adopt`](../ops/user.adopt.md), under
+[`mod.user.adopt_node_action`](mod.user.adopt_node_action.md): that path
+answers no request and asks for no approve action.
 
 No request for permits may ask for this action
 ([`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md)).

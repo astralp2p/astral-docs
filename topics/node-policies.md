@@ -57,7 +57,7 @@ treats:
 | Request | Filed by | Answered by | Action |
 |---------|----------|-------------|--------|
 | [App](../core-definitions/app.md) registration | the node that hosts the app, when an app calls `apphost.register` | the user, every node that holds [ManageSwarm](../protocols/user/types/mod.user.manage_swarm_action.md), and the host itself while [the switch](#the-switch) is on | [`mod.apphost.approve_app_registration_action`](../protocols/apphost/types/mod.apphost.approve_app_registration_action.md) |
-| Join | the carrier, when a node calls `user.join` | the user, and every node that holds ManageSwarm, with the user key | [`mod.user.approve_join_action`](../protocols/user/types/mod.user.approve_join_action.md) |
+| Join | the carrier, when a node calls `user.join` | the user, and every node that holds ManageSwarm, with the user key; the carrier itself, with its node key, when it holds ManageSwarm and adopts the node | [`mod.user.approve_join_action`](../protocols/user/types/mod.user.approve_join_action.md); for the carrier's own Membership, [`mod.user.adopt_node_action`](../protocols/user/types/mod.user.adopt_node_action.md) |
 
 * [`user.answer_request`](../protocols/user/ops/user.answer_request.md) answers
   a request: `approve` or `decline`. It asks auth for the action of the
@@ -72,6 +72,15 @@ treats:
   with a Membership alone, hold no power over a join, and the manager holds
   none over a registration either: a role grants no answer. A contract the user
   or a holder signs that names the action hands the right on.
+* A node that holds ManageSwarm brings a node in without the user key.
+  [`user.adopt`](../protocols/user/ops/user.adopt.md) on the holder, called by
+  the holder itself or its manager, makes the holder the issuer of the new
+  node's Membership, which it signs with its node key; no answer is needed.
+  Only the node itself, its manager and the user may call `user.adopt` on a
+  node ([`mod.user.adopt_node_action`](../protocols/user/types/mod.user.adopt_node_action.md)).
+  A user caller gets a Membership from the user, and so does a node or manager
+  caller on a node without ManageSwarm, once the user's approval comes.
+  Expelling the holder voids every Membership it issued.
 * A node that holds ManageSwarm approves an app registration on its own, when
   the request reaches it, so a node that holds it itself, such as a node a
   claim made, approves its own apps at once. A host without ManageSwarm waits

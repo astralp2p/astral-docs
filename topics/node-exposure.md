@@ -75,9 +75,10 @@ link. A linked peer that holds no grant reaches these operations:
   `objects.push`, `secp256k1.new`, `shell.spec`, `.spec`,
   `gateway.node_route` naming the node itself, and
   [`user.contract`](../protocols/user/ops/user.contract.md). On a claimed node
-  `user.contract` answers the active contract. The contract names the user.
-  Its permits show whether the node is a management node
-  ([user](../protocols/user/README.md)). Its expiry, by default 365 days after
+  `user.contract` answers the active contract, the node's Membership. Its
+  issuer is the user, or the node that holds ManageSwarm and brought this node
+  in. It carries the member permit alone; the management contracts a node holds
+  are in SwarmState ([user](../protocols/user/README.md)). Its expiry, by default 365 days after
   the contract was made, shows when the user claimed or adopted the node.
   Before the claim `user.contract` answers `no active contract`.
 * On a `fresh` or `unclaimed` node only:

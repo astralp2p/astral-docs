@@ -14,14 +14,20 @@ user key's signature on the membership of the proposal that Carrier filed with
 the request ([`mod.user.signed_contract_proposal`](mod.user.signed_contract_proposal.md)).
 A join request has no [`mod.user.approval`](mod.user.approval.md). The
 [`mod.user.approve_join_action`](mod.user.approve_join_action.md) names who may
-answer it. Carrier signs no Membership: the answer decides whether the joiner
-receives one.
+answer it. Carrier signs no Membership, except as its issuer when Carrier holds
+[ManageSwarm](mod.user.manage_swarm_action.md) and a
+[`user.adopt`](../ops/user.adopt.md) on Carrier by Carrier itself or its
+manager started the join: Carrier then signs the Membership with its node key,
+and the request needs no answer. Otherwise the answer decides whether the
+joiner receives one.
 
 The membership fulfils the request
 ([`mod.user.request_status`](mod.user.request_status.md)). It is a
 [`mod.auth.signed_contract`](../../auth/types/mod.auth.signed_contract.md) from
-the user to Joiner. It carries the member permit alone, names the entry ID of
-the signed request as its `RequestID`, and expires 365 days after FiledAt. A
+the user, or from Carrier when Carrier issues it, to Joiner. It carries the
+member permit alone, names the entry ID of the signed request as its
+`RequestID`, and expires 365 days after FiledAt, and no later than Carrier's
+own Membership and ManageSwarm contract when Carrier issues it. A
 [`mod.user.decline`](mod.user.decline.md) of the request does not end it.
 
 SwarmState admits a join request once Carrier is a member of the swarm. It rejects a join request whose Carrier is its Joiner, for good: a node never carries its own join.

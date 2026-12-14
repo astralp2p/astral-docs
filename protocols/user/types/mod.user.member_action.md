@@ -2,8 +2,9 @@
 
 The permit of a Membership, the one contract that makes a node part of the
 swarm. A Membership is a
-[`mod.auth.contract`](../../auth/types/mod.auth.contract.md) from the user to
-the member that carries exactly this permit, with `Delegation` 0 and no
+[`mod.auth.contract`](../../auth/types/mod.auth.contract.md) from the user, or
+from a node that holds [ManageSwarm](mod.user.manage_swarm_action.md), to the
+member that carries exactly this permit, with `Delegation` 0 and no
 constraints ([user, Memberships](../README.md#memberships)). A contract that
 carries this permit beside any other permit, or with a `Delegation` above 0 or
 constraints, is no Membership, and SwarmState rejects it. In the contract's

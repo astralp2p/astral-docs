@@ -21,7 +21,9 @@ contract ID. The assembled contract is then a result of the request it names
 
 [`user.carry_join`](../ops/user.carry_join.md) adds the joiner's signature, and
 [`user.answer_request`](../ops/user.answer_request.md) adds the user's when it
-approves a join request, and returns it.
+approves a join request, and returns it. A carrier that holds ManageSwarm and
+adopts the joiner with [`user.adopt`](../ops/user.adopt.md) adds its own, as
+the issuer of the membership.
 
 ## Fields
 

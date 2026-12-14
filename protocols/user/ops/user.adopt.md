@@ -1,22 +1,32 @@
 # user.adopt
 
-Bring `node`, a node without an active contract, into the swarm of this node's user, through this node as its carrier. The caller must hold [`mod.user.admin_swarm_action`](../types/mod.user.admin_swarm_action.md) over `node`. The user holds it, every node that holds [ManageSwarm](../types/mod.user.manage_swarm_action.md) holds it on every node but its own, and an identity holds it only through a contract chain from either. A Membership alone does not grant it. This node asks `node`, as itself, to run [`user.join`](user.join.md) through this node, and carries the join with [`user.carry_join`](user.carry_join.md). The reply is the membership, which `node` holds as its active contract.
+Bring `node`, a node without an active contract, into the swarm of this node's user, through this node as its carrier. The caller must hold [`mod.user.adopt_node_action`](../types/mod.user.adopt_node_action.md) over `node`. Its handler is node-local and allows three callers: this node itself, its [manager](../../sys/README.md#manager) and the user. No contract passes the action on, and neither a Membership nor a management contract carries it. This node asks `node`, as itself, to run [`user.join`](user.join.md) through this node, and carries the join with [`user.carry_join`](user.carry_join.md). The reply is the membership, which `node` holds as its active contract.
 
-The adoption is a join that the carrier starts. It adds no entry and no signature of its own: `node` signs the proposal of its membership, and the user signs the approval ([Joins](../README.md#joins)).
+The adoption is a join that the carrier starts. It adds no entry type to SwarmState: `node` signs the proposal of its membership as subject, and the membership's issuer signs it too ([Joins](../README.md#joins)). The caller decides who the issuer is:
+
+* The user: the user issues the membership. The user key signs it, in this call when this node can sign with it, and otherwise when the request is approved with [`user.answer_request`](user.answer_request.md).
+* This node or its manager, on a node that holds [ManageSwarm](../types/mod.user.manage_swarm_action.md): this node issues the membership and signs it with its node key. No user key signs, and no approval is needed. The membership expires no later than this node's own Membership and its ManageSwarm contract, so it never outlives the power that issued it.
+* This node or its manager, on a node that does not hold ManageSwarm: the user issues the membership, and the request waits for its approval with `user.answer_request`, as for a user caller on a node without the user key.
+
+A membership that this node issues counts while this node holds a Membership and ManageSwarm that count, and stops counting when the user expels this node or a node in its chain ([Memberships](../README.md#memberships)).
+
+On the node-key path this node records in memory that it adopts `node`, from the start of the call until the call returns. Only that record makes [`user.carry_join`](user.carry_join.md) propose this node as the issuer of the membership: a join that `node` starts itself, or that another member carries, gets a membership from the user. A restart drops the record, and the caller calls `user.adopt` again.
 
 The operation runs in these steps:
 
 1. This node resolves `node` and looks for a route to it, as [`user.join`](user.join.md) does for its carrier: a link to `node`, or an endpoint this node resolves for it, is a route, and otherwise this node broadcasts a [`mod.nearby.scan_message`](../../nearby/types/mod.nearby.scan_message.md) and waits up to 3 seconds, or to the query's deadline when that comes first. A route that this node does not find comes from [`nodes.add_endpoint`](../../nodes/ops/nodes.add_endpoint.md) or [`nodes.new_link`](../../nodes/ops/nodes.new_link.md) on this node.
 2. This node sends `node` a `user.join` query as itself, with this node as the carrier. `node` admits it as an invitation ([user.join, Invitation](user.join.md#invitation)) when it arrives over a link from the carrier it names, while `node` holds no active contract and its nearby mode is not Silent.
-3. The join runs as `user.join` describes it. `node` calls [`user.carry_join`](user.carry_join.md) on this node, which files the join request for `node` and a proposal of its membership, and `node` signs the proposal. Before it signs, `node` reads this node's membership, and a node that holds an expulsion of itself by the user, the issuer of that membership, refuses the join with `identity expelled from swarm`. The request and the proposal are filed by then and stay in SwarmState.
-4. The user approves the request with [`user.answer_request`](user.answer_request.md). When the caller is the user and this node can sign with the user key, this node answers the request itself as soon as `node` has signed, and the call is the user's approval. A key that a signer holds, such as a Coldcard's, signs after the user presses the device. In any other case the request stays open until the user, or a node that holds ManageSwarm, approves it on a node that can sign with the user key: a caller that is not the user, and a node that does not hold the key.
-5. With both signatures in SwarmState, this node hands `node` its membership. `node` stores it, claims itself with it and answers it to this node, which returns it.
+3. The join runs as `user.join` describes it. `node` calls [`user.carry_join`](user.carry_join.md) on this node, which files the join request for `node` and a proposal of its membership, and `node` signs the proposal. Before it signs, `node` reads this node's chain and membership, takes the swarm's user from the root of that chain, and refuses the join with `identity expelled from swarm` when it holds an expulsion of itself by that user. The request and the proposal are filed by then and stay in SwarmState.
+4. The membership's issuer signs it:
+   * On the node-key path this node signs the contract of the proposal with its node key, as its issuer, as soon as `node` has signed. It signs only while it holds ManageSwarm, and only a contract that expires no later than its own Membership and ManageSwarm contract.
+   * Otherwise the user approves the request with [`user.answer_request`](user.answer_request.md). When the caller is the user and this node can sign with the user key, this node answers the request itself as soon as `node` has signed, and the call is the user's approval. A key that a signer holds, such as a Coldcard's, signs after the user presses the device. In any other case the request stays open until the user, or a node that holds ManageSwarm, approves it on a node that can sign with the user key.
+5. With both signatures in SwarmState, this node hands `node` its membership. `node` adds this node's chain to its own SwarmState, stores the swarm's user, claims itself with the membership and answers it to this node, which returns it.
 
 The operation ends in these cases:
 
-* The user's answer completes the membership: this node returns it.
+* The issuer's signature completes the membership: this node returns it.
 * The request's `Timeout`, 1 hour after its `FiledAt`, passes before then: the operation answers `request expired`.
-* The caller disconnects: the operation stops and keeps no state. The request stays in SwarmState, and the user may still answer it until its `Timeout`. The next `user.adopt` of `node` re-attaches to the same request.
+* The caller disconnects: the operation stops and keeps no state. The request stays in SwarmState, and on the user's path the user may still answer it until its `Timeout`. The next `user.adopt` of `node` re-attaches to the same request.
 * `node` refuses the invitation, or its join ends with an error.
 
 A decline of the request does not end the operation: the user may still approve the request until its `Timeout`.
@@ -30,7 +40,7 @@ Right after a start the operation waits until this node has loaded SwarmState be
 * `node` does not resolve: answered `unknown identity`.
 * `node` resolves to the anonymous identity: answered `zero identity`.
 * `node` names this node: answered `cannot join self`.
-* The caller is not authorized: answered `not permitted`. `node` is resolved before the caller is authorized.
+* The caller does not hold `mod.user.adopt_node_action`, because it is neither this node, its manager nor the user: answered `not permitted`. `node` is resolved before the caller is authorized.
 * This node holds a ban of `node`, because the user has expelled it: answered `identity expelled from swarm`.
 * SwarmState holds a membership of `node` that is in force: answered `node is already a swarm member`.
 
@@ -44,7 +54,7 @@ The default gate admits `user.adopt` on a `claimed` node from a session with a t
 
 ## Sequence
 
-The adoption is the join of [user, Joins](../README.md#joins) started from the other end. This node, the adopter, asks `node` to run [`user.join`](user.join.md) through it, and `node` then calls [`user.carry_join`](user.carry_join.md) on this node. The numbers name the steps of the join diagram there, and dotted arrows are the pull of SwarmState ([user, Synchronisation](../README.md#synchronisation)). After step (2) the call takes one of two branches, [A] or [B], and both end in step (4).
+The adoption is the join of [user, Joins](../README.md#joins) started from the other end. This node, the adopter, asks `node` to run [`user.join`](user.join.md) through it, and `node` then calls [`user.carry_join`](user.carry_join.md) on this node. The numbers name the steps of the join diagram there, and dotted arrows are the pull of SwarmState ([user, Synchronisation](../README.md#synchronisation)). After step (2) the call takes one of three branches, [A], [B] or [C], and each ends in step (4).
 
 ```text
 Caller           Adopter                Joiner               User key holder
@@ -64,6 +74,13 @@ Caller           Adopter                Joiner               User key holder
   |                | user key: it signs    |                    |
   |                | as the user (3)       |                    |
   |                |                       |                    |
+  |                | [C] this node or its  |                    |
+  |                | manager calls, this   |                    |
+  |                | node holds            |                    |
+  |                | ManageSwarm: it signs |                    |
+  |                | as the issuer, with   |                    |
+  |                | its node key (3)      |                    |
+  |                |                       |                    |
   |                | [B] any other call:   |                    |
   |                |.. sync ...................................>|
   |                |                       |                    | the user:
@@ -71,7 +88,7 @@ Caller           Adopter                Joiner               User key holder
   |                |                       |                    | approve (3)
   |                |<.. sync ...................................|
   |                |                       |                    |
-  |                | [A] or [B]:           |                    |
+  |                | [A], [B] or [C]:      |                    |
   |                | assembles (4)         |                    |
   |                |-- membership, eos --->|                    |
   |                |                       | claims it          |
@@ -79,7 +96,7 @@ Caller           Adopter                Joiner               User key holder
   |<-- membership -|                       |                    |
 ```
 
-The call takes branch [A] when the caller is the user and this node holds the user key: the call is the user's approval. In every other case it takes branch [B]: the request waits until the user answers it with [`user.answer_request`](user.answer_request.md) on a node that holds the key. [User State](../../../topics/user-state.md#a-node-and-its-user) draws the states `node` passes through.
+The call takes branch [A] when the caller is the user and this node holds the user key: the call is the user's approval. It takes branch [C] when the caller is this node or its manager and this node holds ManageSwarm: the proposal of step (1) is a contract from this node, not from the user, and this node signs it as the issuer, so no user key signs and no approval is needed. In every other case it takes branch [B]: the request waits until the user, or a node that holds ManageSwarm, answers it with [`user.answer_request`](user.answer_request.md) on a node that holds the key. [User State](../../../topics/user-state.md#a-node-and-its-user) draws the states `node` passes through.
 
 ## Arguments
 
@@ -95,7 +112,7 @@ The operation returns one of:
 * An `error_message` reading `unknown identity` if `node` does not resolve.
 * An `error_message` reading `zero identity` if `node` resolves to the anonymous identity.
 * An `error_message` reading `cannot join self` if `node` names this node.
-* An `error_message` reading `not permitted` if the caller is not authorized.
+* An `error_message` reading `not permitted` if the caller does not hold `mod.user.adopt_node_action`.
 * An `error_message` reading `identity expelled from swarm` if this node holds a ban of `node`.
 * An `error_message` reading `node is already a swarm member` if SwarmState holds a membership of `node` that is in force.
 * An `error_message` reading `route not found` if this node knows no route to `node` after the wait.
@@ -110,4 +127,11 @@ The user adopts a node on a node that holds the user key. The call approves the 
 ```shellsession
 $ astral-query user.adopt -node 02c4... -out json
 {"Type":"mod.auth.signed_contract","Object":{...}}
+```
+
+The node adopts a node under its own token, on a node that holds ManageSwarm. This node issues the membership and signs it with its node key, and no user key signs:
+
+```shellsession
+$ astral-query user.adopt -node 02c4... -out json
+{"Type":"mod.auth.signed_contract","Object":{"Contract":{"Issuer":"03b1...","Subject":"02c4...",...},...}}
 ```

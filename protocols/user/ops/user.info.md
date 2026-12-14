@@ -10,17 +10,20 @@ identity [`sys.register_manager`](../../sys/ops/sys.register_manager.md)
 appointed, or null when none is appointed.
 
 On a `fresh` or `unclaimed` node, the operation answers `State` and `Manager`
-to every caller, and leaves `NodeAlias`, `UserAlias`, `ContractID` and
-`Contract` empty. The [gate](../../apphost/README.md#gate) decides which
+to every caller, and leaves `NodeAlias`, `UserAlias`, `ContractID`,
+`Contract` and `User` empty. The [gate](../../apphost/README.md#gate) decides which
 sessions reach the operation.
 
 On a `claimed` node, the caller must hold `mod.user.see_swarm_action`; the user
 this node belongs to and every node in the same local swarm hold it by default.
 Answers `not permitted` if the caller is not authorized.
 
-The user key issues every Membership, so the issuer of
-`Contract` is the user that `UserAlias` names
-([Memberships](../README.md#memberships)).
+`User` is the swarm's user, the user that `UserAlias` names. The issuer of
+`Contract` is not always that user: a Membership is issued by the user key, or
+by a node that holds ManageSwarm and brought this node in
+([Memberships](../README.md#memberships)). The node stores the user when it is
+claimed: the issuer of the root of its Membership's chain. A client reads the
+user from `User`, not from the issuer of `Contract`.
 
 ## Arguments
 
@@ -37,12 +40,12 @@ The operation returns one of:
 
 ```shellsession
 $ astral-query user.info -out json
-{"Type":"mod.user.info","Object":{"NodeAlias":"phone","UserAlias":"alice","ContractID":"...","Contract":{...},"State":"claimed","Manager":"0282fee8775757cdd8fda8b220195f5b8611312cd145c5a1a3aa55df210e779b2c"}}
+{"Type":"mod.user.info","Object":{"NodeAlias":"phone","UserAlias":"alice","ContractID":"...","Contract":{...},"State":"claimed","Manager":"0282fee8775757cdd8fda8b220195f5b8611312cd145c5a1a3aa55df210e779b2c","User":"02e8a0f652652cc090714d8fb3b26cddb33458106dd8a1edf6a9d870a9007fee55"}}
 ```
 
 A fresh node:
 
 ```shellsession
 $ astral-query user.info -out json
-{"Type":"mod.user.info","Object":{"NodeAlias":"","UserAlias":"","ContractID":null,"Contract":null,"State":"fresh","Manager":null}}
+{"Type":"mod.user.info","Object":{"NodeAlias":"","UserAlias":"","ContractID":null,"Contract":null,"State":"fresh","Manager":null,"User":null}}
 ```

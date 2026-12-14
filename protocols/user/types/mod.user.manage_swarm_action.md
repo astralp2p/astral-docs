@@ -45,12 +45,19 @@ contract chain that passes them on:
 * approving join and expel requests
   ([`mod.user.approve_join_action`](mod.user.approve_join_action.md),
   [`mod.user.approve_expel_action`](mod.user.approve_expel_action.md)), and
-  adopting, introducing and expelling nodes
+  introducing and expelling nodes
   ([`mod.user.admin_swarm_action`](mod.user.admin_swarm_action.md)), on every
   node but its own: a node does not hold these actions as itself through its
-  own ManageSwarm. The Membership that answers a join, and an expulsion, carry
-  the user key's signature, so the holder gives them on a node that can sign
-  with the user key (a ManageSwarm holder's expel: pending operator decision);
+  own ManageSwarm. The Membership that answers a join request, and an
+  expulsion, carry the user key's signature, so the holder gives them on a node
+  that can sign with the user key (a ManageSwarm holder's expel: pending
+  operator decision);
+* bringing nodes in with its node key: when the holder itself or its manager
+  calls [`user.adopt`](../ops/user.adopt.md) on the holder
+  ([`mod.user.adopt_node_action`](mod.user.adopt_node_action.md)), the holder
+  issues the new node's Membership and signs it with its node key, expiring no
+  later than its own Membership and ManageSwarm contract
+  ([user, Joins](../README.md#joins));
 * issuing a management contract, ManageSwarm or
   [ManageUserData](mod.user.manage_user_data_action.md), to a member node.
 
@@ -65,9 +72,9 @@ the user.
 
 A ManageSwarm contract ends at its expiry, which is no later than its
 subject's Membership, or when SwarmState holds an expulsion of its subject or
-of a node in its chain. Every management contract a node issued is void once
-that node no longer holds ManageSwarm. No entry takes back a single
-management contract.
+of a node in its chain. Every management contract and every Membership a node
+issued is void once that node no longer holds ManageSwarm. No entry takes back
+a single management contract.
 
 No request for permits may ask for this action
 ([`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md)).

@@ -48,8 +48,11 @@ is a node's attestation that it hosts the app, its subject: its rule answers
 only for its issuer, so it never lets the app act as the node, and no node
 makes the user its app.
 [`mod.user.admin_swarm_action`](../../user/types/mod.user.admin_swarm_action.md),
-for adding and expelling nodes, belongs to the user and to the nodes that hold
-[ManageSwarm](../../user/types/mod.user.manage_swarm_action.md). A contract's `RequestID` adds no authority.
+for expelling and introducing nodes, belongs to the user and to the nodes that
+hold [ManageSwarm](../../user/types/mod.user.manage_swarm_action.md). Bringing a
+node in belongs to each node, its manager and the user, on that node alone
+([`mod.user.adopt_node_action`](../../user/types/mod.user.adopt_node_action.md)),
+and no contract passes it on. A contract's `RequestID` adds no authority.
 
 The signable form of a contract is one printable ASCII line of at most 217
 bytes (`MaxContractTextLen`), used when signing with text-only schemes (e.g.

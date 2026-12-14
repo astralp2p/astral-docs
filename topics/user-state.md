@@ -26,7 +26,8 @@ or the event that moves the node.
                        ▼                                          │
                claimed, in force ─────────────────────────────────┤
                Membership, and the        the user's expulsion    │
-               powers it holds            reaches it              │
+               powers it holds            of it, or of a node in  │
+                                          its chain, reaches it   │
                        │                                          │
                        │ the membership's expiry passes           │
                        ▼                                          │
@@ -40,7 +41,9 @@ or the event that moves the node.
   with a Membership and both management contracts, ManageSwarm and
   ManageUserData, and [`user.join`](../protocols/user/ops/user.join.md) or
   [`user.adopt`](../protocols/user/ops/user.adopt.md) gives it a Membership
-  alone. A node that is a member already gets no new request from
+  alone. The user issues that Membership, or the adopting node does, with its
+  node key, when it holds ManageSwarm and the node itself or its manager called
+  `user.adopt`; only the node, its manager and the user may call it. A node that is a member already gets no new request from
   [`user.carry_join`](../protocols/user/ops/user.carry_join.md): it holds one
   Membership in force at a time. A node whose Membership expired joins again,
   after a restart.
@@ -64,12 +67,21 @@ or the event that moves the node.
   its links with the members and clears its active contract
   ([`user.expel`](../protocols/user/ops/user.expel.md#sequence)). It applies the
   ban its own copy holds again at each start.
+* A Membership that a node issued counts only while every link of its chain
+  counts ([user, Memberships](../protocols/user/README.md#memberships)). When the
+  user expels a node above it in its chain, the node is voided: no member
+  counts it and it holds no power, while `user.info` on it still reads
+  `claimed`. Every member that stores the expulsion closes its links with the
+  voided node and pushes the expulsion to it when they were linked. The voided
+  node accepts it, closes its links with the members and clears its active
+  contract, as an expelled node does. It is not banned, and may join again.
 * A node that signs with the user key can sign its own ban: with `user.expel`,
   which does not refuse the node's own identity, or by approving an expel
   request that names it. It then adds the ban itself and leaves the swarm in
   the same way.
 * Every join path refuses an expelled node: the carrier, the adopter, the
-  user's approval and the joiner's own check of the carrier's membership. No
+  user's approval, the adopter's own signature as issuer and the joiner's own
+  check of the carrier's chain. No
   operation lifts a ban, and the user is never expelled.
 * A node never goes back to `fresh`: it records that it was owned.
 

@@ -76,17 +76,24 @@ swarm:
   [`mod.user.approve_expel_action`](../user/types/mod.user.approve_expel_action.md)).
 * Administering the swarm
   ([`mod.user.admin_swarm_action`](../user/types/mod.user.admin_swarm_action.md)),
-  which [`user.expel`](../user/ops/user.expel.md),
-  [`user.adopt`](../user/ops/user.adopt.md) and
+  which [`user.expel`](../user/ops/user.expel.md) and
   [`user.introduce`](../user/ops/user.introduce.md) ask for.
 
 Each handler allows the user, and every node that holds ManageSwarm other than
 this node: a local caller carrying no identity is routed as the node's own
 identity, so this node does not hold these actions as itself through its own
 ManageSwarm. No handler is node-local, so a contract the user or a holder signs
-delegates them through the walk. The Membership that answers a join, and an
-expulsion, carry the user key's signature
+delegates them through the walk. The Membership that answers a join request,
+and an expulsion, carry the user key's signature
 ([user, Management contracts](../user/README.md#management-contracts)).
+
+**Bringing a node in.** [`user.adopt`](../user/ops/user.adopt.md) asks for
+[`mod.user.adopt_node_action`](../user/types/mod.user.adopt_node_action.md),
+whose handler is node-local: it allows the node itself, its manager and the
+user, and no contract passes it on. On a node that holds ManageSwarm, an
+adoption that the node or its manager starts gets a Membership that the node
+issues and signs with its node key, with no user key
+([user, Joins](../user/README.md#joins)).
 
 **Membership and management contracts.** A Membership makes a node a member
 and grants nothing beyond membership
@@ -144,9 +151,10 @@ an operation submits its action before it acts.
 * [`mod.auth.use_gateway_action`](types/mod.auth.use_gateway_action.md) – register with the node's gateway, reserve a connection through it, and be forwarded by it
 * [`mod.auth.use_blueprints_action`](types/mod.auth.use_blueprints_action.md) – read and register the node's blueprints
 
-Twenty more are declared by the protocols that own them:
+Twenty-one more are declared by the protocols that own them:
 [`mod.user.see_swarm_action`](../user/types/mod.user.see_swarm_action.md),
 [`mod.user.admin_swarm_action`](../user/types/mod.user.admin_swarm_action.md),
+[`mod.user.adopt_node_action`](../user/types/mod.user.adopt_node_action.md),
 [`mod.user.approve_contract_request_action`](../user/types/mod.user.approve_contract_request_action.md),
 [`mod.user.approve_join_action`](../user/types/mod.user.approve_join_action.md),
 [`mod.user.approve_expel_action`](../user/types/mod.user.approve_expel_action.md),
