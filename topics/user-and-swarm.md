@@ -63,8 +63,8 @@ the swarm of its own user is its [`Local Swarm`](../core-definitions/local-swarm
   and
   [`user.read_swarm_state_entry`](../protocols/user/ops/user.read_swarm_state_entry.md).
   A peer answers the user, itself and every node whose membership it holds.
-  Memberships, expulsions and the relay contracts of apps travel in the set and
-  in no other way.
+  Memberships, expulsions and the hosted_app contracts of apps travel in the set
+  and in no other way.
 * One expulsion travels outside the set, because the expelled node can no longer
   read the set. The node that signs it with
   [`user.expel`](../protocols/user/ops/user.expel.md), and every node linked
@@ -400,7 +400,7 @@ its identity and its tokens. It can be claimed again with `user.bootstrap` or
 ## Swarms made before SwarmState
 
 New swarms only: a node reads no contract, expulsion or signature of an earlier
-format, and a swarm made before a change below is made again. Four changes
+format, and a swarm made before a change below is made again. Five changes
 break a swarm that came before them.
 
 * **Tiered memberships.** Before them a claim signed a contract that carried a
@@ -434,6 +434,14 @@ break a swarm that came before them.
   no press; a Coldcard asks three presses. `user.introduce` then takes it back
   to the members that kept their Membership, and every other node the change
   cleared joins again with `user.join`.
+* **Hosted_app contracts.** Before them an app signed its host a relay
+  contract: the app was the issuer and the node the subject. Now the host
+  issues the app a hosted_app contract, and a node reads no relay contract.
+  An app, a mailbox or an MCP agent registered before the change is reached by
+  no node. Register each app again with
+  [`apphost.register`](../protocols/apphost/ops/apphost.register.md), and
+  create each mailbox and agent again: each gets a new identity and a new token
+  ([App Routing, Upgrade](app-routing.md#upgrade)).
 
 A node updated across several of these changes at once is claimed again once.
 

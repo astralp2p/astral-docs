@@ -27,8 +27,8 @@ The query's caller supplies the sender; its target supplies the recipient.
 The body carries neither identity.
 
 The sending node routes on its own context with the sender as caller. Across a
-link this produces a relay query preserving the caller's identity. A relay
-contract locates the recipient's host; messaging publishes no separate mailbox
+link this produces a relay query preserving the caller's identity. The
+recipient's hosted_app contract locates its host; messaging publishes no separate mailbox
 location record. Receipts use the same routing with the parties reversed.
 
 A receiving node checks in this order:

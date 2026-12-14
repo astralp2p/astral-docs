@@ -32,10 +32,11 @@ identity. An app, a node member, or any other identity holds it through a
 node-local grant or a signed contract. A local caller carrying no identity is
 routed as the node's own identity.
 
-A node member of the node's swarm holds
-[`mod.nodes.relay_for_action`](../../nodes/types/mod.nodes.relay_for_action.md)
-for the user only through a relay contract the user key signs. A query it
-relays for the user through that contract reaches the node as the user.
+No node relays as the user: a node relays only for an app it hosts, under the
+[`mod.apphost.hosted_app_action`](../../apphost/types/mod.apphost.hosted_app_action.md)
+contract it issued to the app, and that contract's subject is never the user
+([auth, Authority in a swarm](../README.md#authority-in-a-swarm)). A query a
+member relays reaches the node as the app, never as the user.
 
 ## Fields
 

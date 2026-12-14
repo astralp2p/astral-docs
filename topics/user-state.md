@@ -78,7 +78,8 @@ or the event that moves the node.
 SwarmState holds four kinds of request and the entries that answer them. Each
 arrow points from an entry to the entry it names, and its label is the field
 that names it. A result names the request with two fields: its `RequestID`,
-and its `Subject`, which is the request's subject.
+and its party, which is the request's subject: the result's `Subject`, or
+for an app registration its `Issuer`, the host that filed the request.
 
 ```text
       ┌────────────────────────────────────────────────────────────┐
@@ -86,7 +87,7 @@ and its `Subject`, which is the request's subject.
       │ request, signed by its filer                               │
       └────────────────────────────────────────────────────────────┘
               ▲                     ▲                     ▲
-    RequestID │  Contract.RequestID │                     │ RequestID, Subject
+    RequestID │  Contract.RequestID │                     │ RequestID, party
               │                     │                     │
     ┌─────────┴──────────┐  ┌───────┴────────┐    ┌───────┴──────────┐
     │ approval or        │  │ proposal of a  │    │ result: a        │
@@ -124,9 +125,10 @@ and its `Subject`, which is the request's subject.
 * **Results.** A
   [`mod.auth.signed_contract`](../protocols/auth/types/mod.auth.signed_contract.md)
   that names the request in `RequestID` and has the request's subject as
-  `Subject` ends a join request, a contract request or an app registration
-  request: the joiner's membership, the contract to the identity a contract
-  request names, or the app's relay contract to its host. Every node that holds
+  `Subject` ends a join request or a contract request: the joiner's membership
+  or the contract to the identity a contract request names. One that names the
+  request and has its filer as `Issuer` ends an app registration request: the
+  host's hosted_app contract to the app. Every node that holds
   the proposal of a membership and both signatures on it assembles the
   membership
   ([user, Two signatures](../protocols/user/README.md#two-signatures)).

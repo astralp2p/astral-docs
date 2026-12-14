@@ -6,8 +6,9 @@ a token establishes identity, not permission.
 
 [`apphost.register`](../protocols/apphost/ops/apphost.register.md) creates an app
 identity once an [Approval](../protocols/user/types/mod.user.signed_approval.md)
-of its registration request stands, and returns its token. The app holds its
-relay contract to the node and no other permit.
+of its registration request stands, and returns its token. The app holds the
+node's [hosted_app contract](../protocols/apphost/types/mod.apphost.hosted_app_action.md)
+to it and no other permit.
 For a query with an empty caller, the session determines the effective identity:
 
 ```text

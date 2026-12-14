@@ -72,7 +72,8 @@ names cannot be overridden. No tool accepts an arbitrary caller-written query.
 The query's caller is the authenticated identity. The target service authorizes
 it; the MCP endpoint submits no action of its own. The node routes on its own
 context, preserving the caller through relay queries across links. The far node
-admits the relay under the caller's relay contract.
+admits the relay under the hosted_app contract that the relaying node issued to
+the caller.
 
 An unresolved target returns `unknown target: <target>`; routing failure or
 rejection returns `query failed: <error>`. The service defines the answer's

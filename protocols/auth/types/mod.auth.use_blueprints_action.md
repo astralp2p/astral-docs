@@ -26,12 +26,12 @@ the swarm does not hold it under its own identity.
 A local caller carrying no identity is routed as the node's own identity.
 
 An app this node hosts holds the action as itself: the `apphost` module's
-hosting handler admits the issuer of an active
-[`mod.nodes.relay_for_action`](../../nodes/types/mod.nodes.relay_for_action.md)
-contract whose subject is this node, which every
-[`apphost.register`](../../apphost/ops/apphost.register.md) signs for its new
-app and [`sys.register_manager`](../../sys/ops/sys.register_manager.md) signs
-for the manager. A registered app syncs the blueprints of its types, so hosting
+hosting handler admits the subject of an active
+[`mod.apphost.hosted_app_action`](../../apphost/types/mod.apphost.hosted_app_action.md)
+contract that this node issued, which every
+[`apphost.register`](../../apphost/ops/apphost.register.md) issues to its new
+app and [`sys.register_manager`](../../sys/ops/sys.register_manager.md) issues
+to the manager. A registered app syncs the blueprints of its types, so hosting
 it means serving them. The handler answers for the hosted app alone: no
 contract chain extends it.
 

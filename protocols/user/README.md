@@ -74,10 +74,10 @@ swarm](../auth/README.md#authority-in-a-swarm)): the user and every node that
 holds ManageSwarm hold `mod.user.admin_swarm_action`, each on every node but
 its own, and pass it on only through a contract they sign. Every swarm member
 holds `mod.user.see_swarm_action`. Acting as the user (`mod.auth.sudo_action`
-with the user as `AsID`) and relaying as the user
-(`mod.nodes.relay_for_action` with the user as `ForID`) need the user key or a
-contract chain from the user key; no Membership and no management contract
-grants either.
+with the user as `AsID`) needs the user key or a contract chain from the user
+key; no Membership and no management contract grants it. No node relays as the
+user: a node relays only for an app it hosts, and no node makes the user its
+app ([App Routing, Reach](../../topics/app-routing.md#reach)).
 
 A node follows the SwarmState of every node it holds a link with, while the
 node has a user and the linked node is not banned
@@ -208,8 +208,9 @@ own two signatures ([Two signatures](#two-signatures)).
 kind:
 
 * An app registration request is approved with a `mod.user.signed_approval`.
-  The host mints the app once an approval stands whose issuer may approve now
-  ([`apphost.register`](../apphost/ops/apphost.register.md)).
+  The host mints the app once an approval stands whose issuer may approve now,
+  and issues the app its hosted_app contract, which names the request and is
+  its result ([`apphost.register`](../apphost/ops/apphost.register.md)).
 * A contract request is approved with a `mod.user.signed_approval`, the
   `mod.user.signed_contract_proposal` of the contract from the approving node to
   the filer, and the approving node's signature on that contract. The filer
@@ -274,10 +275,16 @@ node keeps the same set whatever order the entries arrive in.
   any permit beside its one management permit, a `Delegation` above 0 or
   constraints, or whose subject is the user or its issuer, is rejected
   ([Management contracts](#management-contracts)).
-* A contract with a
-  `mod.nodes.relay_for_action` permit rests on its subject, the app's host, as a
-  member. Any other contract rests on its issuer or its subject, the user or a
-  member.
+* A hosted_app contract, one with a
+  [`mod.apphost.hosted_app_action`](../apphost/types/mod.apphost.hosted_app_action.md)
+  permit, rests on its issuer, the app's host, as a member. One that carries
+  any permit beside it, a `Delegation` above 0 or constraints, or whose subject
+  is the user or its issuer, is rejected
+  ([App Routing, Reach](../../topics/app-routing.md#reach)). A mailbox's hosting
+  contract, one with a
+  [`mod.messaging.host_mailbox_action`](../messaging/types/mod.messaging.host_mailbox_action.md)
+  permit, follows the same rule. Any other contract rests on its issuer or its
+  subject, the user or a member.
 * An expulsion rests on the user key as its issuer, and its subject is not the
   user.
 * A request rests on its signer, the filer or the carrier of a join request, as
@@ -387,7 +394,12 @@ and a node restored from the user's words, holds every power.
 
 ### App grants
 
-An app's permits come from the swarm through the app's host. The grant is two
+An app holds one contract from its registration: the host's hosted_app
+contract to it
+([`mod.apphost.hosted_app_action`](../apphost/types/mod.apphost.hosted_app_action.md)),
+which makes the app reachable and grants it no other action
+([App Routing](../../topics/app-routing.md#the-contract-a-host-issues)). An
+app's permits come from the swarm through the app's host. The grant is two
 contracts, each with both signatures, except on the filer's own node (below):
 
 ```

@@ -2,8 +2,9 @@
 
 Provision a fresh App identity and appoint it the node's
 [manager](../README.md#manager). The operation provisions the identity as
-[`apphost.register`](../../apphost/ops/apphost.register.md) does: a new keypair, an app contract
-between the new identity and the node, and an access token. The node then
+[`apphost.register`](../../apphost/ops/apphost.register.md) does: a new keypair, the node's
+[hosted_app contract](../../apphost/types/mod.apphost.hosted_app_action.md) to the new identity,
+and an access token. The node then
 records the appointment. Only a `fresh` node ([Node states](../README.md#node-states))
 appoints a manager. Local-only — a query from the network is answered
 `origin not allowed: network`.

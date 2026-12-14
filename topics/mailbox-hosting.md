@@ -1,23 +1,26 @@
 # Mailbox Hosting
 
 A node hosts a [`messaging`](../protocols/messaging/README.md) mailbox under a
-contract from the mailbox identity. Hosting, relaying, sending, receiving, and
-reading another mailbox are separate permissions.
+contract it issues to the mailbox identity. Hosting, relaying, sending,
+receiving, and reading another mailbox are separate permissions.
 
 ## Hosting
 
 [`messaging.create_mailbox`](../protocols/messaging/ops/messaging.create_mailbox.md)
 mints an identity, an optional alias, an apphost access token, and two signed
-contracts. Both contracts have the mailbox identity as issuer and this node as
+contracts. Both contracts have this node as issuer and the mailbox identity as
 subject. Each lasts ten 365-day years and has one unconstrained permit with
 `Delegation` 0:
 
-* [`mod.nodes.relay_for_action`](../protocols/nodes/types/mod.nodes.relay_for_action.md)
-  permits traffic on the identity's behalf.
-* [`mod.messaging.host_mailbox_action`](../protocols/messaging/types/mod.messaging.host_mailbox_action.md)
-  permits hosting its mailbox.
+* [`mod.apphost.hosted_app_action`](../protocols/apphost/types/mod.apphost.hosted_app_action.md),
+  the hosted_app contract, attests that this node hosts the identity, so the
+  swarm finds its host and relays queries for it
+  ([App Routing](app-routing.md#the-contract-a-host-issues)).
+* [`mod.messaging.host_mailbox_action`](../protocols/messaging/types/mod.messaging.host_mailbox_action.md),
+  the hosting contract, attests that this node hosts its mailbox.
 
-The node holds the new identity's key and signs for both parties. The identity
+The node holds the new identity's key and signs for both parties: as issuer
+with its own key, and as subject with the identity's key. The identity
 is a mailbox participant, not a node user; creating the mailbox signs it no
 claim contract. Neither contract grants permission to send or receive mail.
 
@@ -26,14 +29,23 @@ object ID and expiry in its mailbox index. Hosting requires all three:
 
 1. The mailbox index contains the identity.
 2. The indexed hosting contract has not expired.
-3. The node is authorized for `host_mailbox_action` with that `MailboxID`.
+3. `host_mailbox_action` with the mailbox identity as actor and this node as
+   `Host` is authorized.
 
 The zero identity and the node's own identity cannot have hosted mailboxes.
-The action's root rule grants it to `MailboxID` itself; contract authorization
-lets the hosting node reach that rule through the mailbox issuer. A contract
-from another identity grants no authority over this mailbox. Constrained
+The walk starts at the mailbox identity, takes the hosting contract whose
+subject it is, and continues at its issuer; the action's root rule allows when
+that issuer is `Host`. The rule never answers for the mailbox itself, so the
+contract never lets the mailbox act as the node. A hosting contract another
+node issued to the mailbox does not make this node its host. Constrained
 hosting permits are refused. An indexed contract alone does not provision a
 mailbox.
+
+The guards of the hosted_app contract apply to the hosting contract too. A
+node indexes no hosting contract whose subject is this node, the user or a
+member of its Local Swarm, or whose issuer the user expelled, and SwarmState
+admits one only when its issuer is a member
+([App Routing, Reach](app-routing.md#reach)).
 
 ## Expiry and deletion
 
@@ -45,8 +57,8 @@ the owner. An admitted delivery, receipt, or wait runs to its normal end.
 [`messaging.delete_mailbox`](../protocols/messaging/ops/messaging.delete_mailbox.md)
 revokes tokens, withdraws local grants, unsets the alias, then removes the
 mailbox index entry and owned mail together. Correspondents' copies remain.
-Signed relay and hosting contracts remain valid until expiry; deletion withdraws
-this node's indexed mailbox rather than revoking those contracts.
+Signed hosted_app and hosting contracts remain valid until expiry; deletion
+withdraws this node's indexed mailbox rather than revoking those contracts.
 
 A failure before the final write keeps the index entry for retry. If that write
 fails, the entry and mail remain, but the mailbox stays unserved until a retry

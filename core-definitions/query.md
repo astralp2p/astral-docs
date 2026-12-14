@@ -64,7 +64,7 @@
 * Target not allowed: a policy of the `Caller`'s `Node`, such as a directory
   filter, excludes the `Target`. A blocked `Query` never leaves the `Node`.
 * A known `Node` is an `Identity` the `Node` holds an endpoint for. An
-  `Identity` with no endpoint and no relay [`Contract`](contract.md) the `Node`
+  `Identity` with no endpoint and no `hosted_app` [`Contract`](contract.md) the `Node`
   holds is unknown, so a `Query` to it fails as route not found.
 * A `Caller` retries unavailable and timeout with backoff; the reference
   backoff starts at 1 s and doubles up to 30 s. A `Caller` answers route not

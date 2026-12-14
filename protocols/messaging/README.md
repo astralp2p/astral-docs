@@ -1,7 +1,7 @@
 # messaging
 
 The `messaging` protocol carries mail between identities. A node hosts each
-participant's inbox and outbox under a contract from that identity. Delivery
+participant's inbox and outbox under a contract it issues to that identity. Delivery
 stores mail even while the recipient's client is offline.
 
 A send requires permission from both sides: the sender may send to the

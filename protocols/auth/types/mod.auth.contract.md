@@ -20,13 +20,14 @@ signed it ([Authority in a swarm](../README.md#authority-in-a-swarm)).
   [`mod.user.signed_join_request`](../../user/types/mod.user.signed_join_request.md)
   for the membership of a joiner, or a
   [`mod.apphost.signed_register_identity_request`](../../apphost/types/mod.apphost.signed_register_identity_request.md)
-  for the relay contract of a registered app. It is the ID of the signed request
+  for the hosted_app contract a host issues to a registered app. It is the ID of the signed request
   as stored, not of the unsigned body. `null` when the contract answers no
   request, for example a membership the user key signs directly. The field
   only links the contract to its request: it adds no authority and never
   redirects the walk of authority, which continues at the issuer. A contract
-  that names a request and has the identity the request is for as its subject
-  is the request's result
+  that names a request is the request's result when the request's party is in
+  its place: as its subject, the identity a contract request or a join request
+  is for; as its issuer, the host that filed an app registration
   ([`mod.user.request_status`](../../user/types/mod.user.request_status.md)).
 
 Fields encode in order, without tags. RequestID comes last, so the earlier
@@ -39,11 +40,13 @@ permit's `Constraints` bundle.
 A contract grants an action only when it has valid signatures of both the
 issuer and the subject, and only as far as the walk from its issuer reaches a
 handler or the external authority that allows the action ([auth, Authority in a
-swarm](../README.md#authority-in-a-swarm)). The user's own powers are decided by their handlers:
-[`mod.auth.sudo_action`](mod.auth.sudo_action.md) as the user, and
-[`mod.nodes.relay_for_action`](../../nodes/types/mod.nodes.relay_for_action.md)
-for the user. Neither a Membership nor a management contract carries them.
-Relaying as the user comes only through a relay contract the user key signs.
+swarm](../README.md#authority-in-a-swarm)). Acting as the user is decided by its handler
+([`mod.auth.sudo_action`](mod.auth.sudo_action.md)), and neither a Membership
+nor a management contract carries it. A hosted_app contract
+([`mod.apphost.hosted_app_action`](../../apphost/types/mod.apphost.hosted_app_action.md))
+is a node's attestation that it hosts the app, its subject: its rule answers
+only for its issuer, so it never lets the app act as the node, and no node
+makes the user its app.
 [`mod.user.admin_swarm_action`](../../user/types/mod.user.admin_swarm_action.md),
 for adding and expelling nodes, belongs to the user and to the nodes that hold
 [ManageSwarm](../../user/types/mod.user.manage_swarm_action.md). A contract's `RequestID` adds no authority.
@@ -59,8 +62,9 @@ bytes (`MaxContractTextLen`), used when signing with text-only schemes (e.g.
 * `<actions>` lists the distinct actions of the permits, in permit order and
   separated by `,`, each by its word:
   * the action's permit word (`PermitWord`), when its type declares a valid
-    one, such as `member` for a Membership, or `manage_swarm` and
-    `manage_user_data` for the management contracts. A valid permit word is 1
+    one, such as `member` for a Membership, `manage_swarm` and
+    `manage_user_data` for the management contracts, or `hosted_app` for a
+    host's contract to its app. A valid permit word is 1
     to 17 bytes of `a`–`z` and `_`;
   * otherwise `<module>.<name>`, for an action type `mod.<module>.<name>_action`
     whose module and name are each 1 or more bytes of `a`–`z`, `0`–`9` and `_`,

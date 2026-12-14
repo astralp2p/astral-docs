@@ -23,9 +23,10 @@ without an error object, and streams that showed its offerings receive
 [`services.removed`](../types/services.removed.md) with cause `binding_closed`.
 
 An app this node hosts holds the action as itself from its registration on:
-the `apphost` module's hosting handler admits the issuer of an active relay
-contract to this node, which every
-[`apphost.register`](../../apphost/ops/apphost.register.md) signs. The node's
+the `apphost` module's hosting handler admits the subject of an active
+[hosted_app contract](../../apphost/types/mod.apphost.hosted_app_action.md)
+that this node issued, which every
+[`apphost.register`](../../apphost/ops/apphost.register.md) issues. The node's
 token authenticates as the rejected node identity. Under default apphost
 settings, a token-less session receives `error_msg{denied}` before routing.
 See [Session Identity](../../../topics/session-identity.md).
