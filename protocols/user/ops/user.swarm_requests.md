@@ -7,7 +7,7 @@ A request is one of four kinds. Each kind has a signed form in SwarmState:
 * a contract request, [`mod.user.signed_contract_request`](../types/mod.user.signed_contract_request.md);
 * an expel request, [`mod.user.signed_expel_request`](../types/mod.user.signed_expel_request.md);
 * a join request, [`mod.user.signed_join_request`](../types/mod.user.signed_join_request.md);
-* an app registration request, `mod.user.signed_apphost_register_identity_request`.
+* an app registration request, `mod.apphost.signed_register_identity_request`.
 
 The status of a request is derived from SwarmState at the time of the call and never stored. It is one of:
 

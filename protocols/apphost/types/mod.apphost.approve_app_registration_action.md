@@ -1,21 +1,21 @@
-# mod.user.approve_app_registration_action
+# mod.apphost.approve_app_registration_action
 
 A [`mod.auth.action`](../../auth/types/mod.auth.action.md) requesting permission
 for the actor to approve the registration of an app, which the app's host files
-as a [`mod.user.signed_apphost_register_identity_request`](mod.user.signed_apphost_register_identity_request.md).
+as a [`mod.apphost.signed_register_identity_request`](mod.apphost.signed_register_identity_request.md).
 When evaluating the request the auth module matches a permit to the action by
 object type.
 
-[`user.answer_request`](../ops/user.answer_request.md) asks for it for the
+[`user.answer_request`](../../user/ops/user.answer_request.md) asks for it for the
 caller when it approves a request of this kind. The host asks for it for the
-issuer of each [`mod.user.approval`](mod.user.approval.md) it reads, and mints
+issuer of each [`mod.user.approval`](../../user/types/mod.user.approval.md) it reads, and mints
 the app only when that issuer may approve now.
-[`apphost.register`](../../apphost/ops/apphost.register.md) asks for it for this
+[`apphost.register`](../ops/apphost.register.md) asks for it for this
 node, with no request, on a node that no user has claimed. Two handlers decide
 it:
 
 * The user module allows the user, and every node that holds a `privileged`
-  membership ([tier](mod.user.tier.md)). The handler is not node-local, so the
+  membership ([tier](../../user/types/mod.user.tier.md)). The handler is not node-local, so the
   user or a Privileged node may pass the permit on with a contract that names
   the action, and an identity that holds it through such a chain may approve.
 * The apphost module allows the hosting node itself, for a request it filed,
@@ -40,7 +40,7 @@ under an `Action` key.
 
 ```json
 {
-  "Type": "mod.user.approve_app_registration_action",
+  "Type": "mod.apphost.approve_app_registration_action",
   "Object": {
     "Nonce": "a1b2c3d4e5f60718",
     "ActorID": "0282fee8775757cdd8fda8b220195f5b8611312cd145c5a1a3aa55df210e779b2c",

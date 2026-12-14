@@ -18,7 +18,7 @@ answer to a request whose Timeout has passed.
 
 Which identity may approve a request depends on its kind. The answer action of
 the kind decides: for an app registration,
-[`mod.user.approve_app_registration_action`](mod.user.approve_app_registration_action.md),
+[`mod.apphost.approve_app_registration_action`](../../apphost/types/mod.apphost.approve_app_registration_action.md),
 and for a contract request,
 [`mod.user.approve_contract_request_action`](mod.user.approve_contract_request_action.md).
 [`user.answer_request`](../ops/user.answer_request.md) signs an approval of an
@@ -35,7 +35,7 @@ is read, not when it is admitted.
 * Issuer (identity) – Identity that answers and signs the approval.
 * RequestID (object_id) – Entry ID of the stored signed request it answers, for
   example a
-  [`mod.user.signed_apphost_register_identity_request`](mod.user.signed_apphost_register_identity_request.md).
+  [`mod.apphost.signed_register_identity_request`](../../apphost/types/mod.apphost.signed_register_identity_request.md).
   It is not the ID of the unsigned request body.
 
 The signable text is one ASCII line:

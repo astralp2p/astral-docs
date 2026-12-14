@@ -19,7 +19,7 @@ signed it ([Authority in a swarm](../README.md#authority-in-a-swarm)).
   for the contracts that carry out a contract request, a
   [`mod.user.signed_join_request`](../../user/types/mod.user.signed_join_request.md)
   for the membership of a joiner, or a
-  [`mod.user.signed_apphost_register_identity_request`](../../user/types/mod.user.signed_apphost_register_identity_request.md)
+  [`mod.apphost.signed_register_identity_request`](../../apphost/types/mod.apphost.signed_register_identity_request.md)
   for the relay contract of a registered app. It is the ID of the signed request
   as stored, not of the unsigned body. `null` when the contract answers no
   request, for example a membership the user key signs directly. The field

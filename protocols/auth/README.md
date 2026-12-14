@@ -120,7 +120,7 @@ an operation submits its action before it acts.
 Twenty-one more are declared by the protocols that own them:
 [`mod.user.see_swarm_action`](../user/types/mod.user.see_swarm_action.md),
 [`mod.user.admin_swarm_action`](../user/types/mod.user.admin_swarm_action.md),
-[`mod.user.approve_app_registration_action`](../user/types/mod.user.approve_app_registration_action.md),
+[`mod.apphost.approve_app_registration_action`](../apphost/types/mod.apphost.approve_app_registration_action.md),
 [`mod.user.approve_contract_request_action`](../user/types/mod.user.approve_contract_request_action.md),
 [`mod.user.approve_join_action`](../user/types/mod.user.approve_join_action.md),
 [`mod.user.approve_expel_action`](../user/types/mod.user.approve_expel_action.md),

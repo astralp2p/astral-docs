@@ -42,7 +42,7 @@ chain that passes them on:
 * using blueprints
   ([`mod.auth.use_blueprints_action`](../../auth/types/mod.auth.use_blueprints_action.md));
 * approving app registrations and contract requests
-  ([`mod.user.approve_app_registration_action`](mod.user.approve_app_registration_action.md),
+  ([`mod.apphost.approve_app_registration_action`](../../apphost/types/mod.apphost.approve_app_registration_action.md),
   [`mod.user.approve_contract_request_action`](mod.user.approve_contract_request_action.md)).
 
 It holds no

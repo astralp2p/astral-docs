@@ -12,7 +12,7 @@ A SwarmState entry is one of these objects:
 
 * a [`mod.auth.signed_contract`](../../auth/types/mod.auth.signed_contract.md);
 * a [`mod.user.signed_expulsion`](../types/mod.user.signed_expulsion.md);
-* a request: `mod.user.signed_contract_request`, `mod.user.signed_expel_request`, `mod.user.signed_join_request` or `mod.user.signed_apphost_register_identity_request`;
+* a request: `mod.user.signed_contract_request`, `mod.user.signed_expel_request`, `mod.user.signed_join_request` or `mod.apphost.signed_register_identity_request`;
 * an answer: `mod.user.signed_approval` or `mod.user.signed_decline`;
 * a proposal of a contract, `mod.user.signed_contract_proposal`, or a signature on one, `mod.user.contract_signature`.
 

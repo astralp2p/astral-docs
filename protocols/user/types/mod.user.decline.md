@@ -28,7 +28,7 @@ SwarmState admits a decline whose issuer is the user or a member of the swarm.
   [`mod.user.signed_contract_request`](mod.user.signed_contract_request.md),
   [`mod.user.signed_join_request`](mod.user.signed_join_request.md),
   [`mod.user.signed_expel_request`](mod.user.signed_expel_request.md) or
-  [`mod.user.signed_apphost_register_identity_request`](mod.user.signed_apphost_register_identity_request.md).
+  [`mod.apphost.signed_register_identity_request`](../../apphost/types/mod.apphost.signed_register_identity_request.md).
   It is not the ID of the unsigned request body.
 
 The signable text is one ASCII line:
