@@ -56,8 +56,8 @@ treats:
 
 | Request | Filed by | Answered by | Action |
 |---------|----------|-------------|--------|
-| [App](../core-definitions/app.md) registration | the node that hosts the app, when an app calls `apphost.register` | the user, every Privileged node, and the host itself while [the switch](#the-switch) is on | [`mod.apphost.approve_app_registration_action`](../protocols/apphost/types/mod.apphost.approve_app_registration_action.md) |
-| Join | the carrier, when a node calls `user.join` | the user alone | [`mod.user.approve_join_action`](../protocols/user/types/mod.user.approve_join_action.md) |
+| [App](../core-definitions/app.md) registration | the node that hosts the app, when an app calls `apphost.register` | the user, every node that holds [ManageSwarm](../protocols/user/types/mod.user.manage_swarm_action.md), and the host itself while [the switch](#the-switch) is on | [`mod.apphost.approve_app_registration_action`](../protocols/apphost/types/mod.apphost.approve_app_registration_action.md) |
+| Join | the carrier, when a node calls `user.join` | the user, and every node that holds ManageSwarm, with the user key | [`mod.user.approve_join_action`](../protocols/user/types/mod.user.approve_join_action.md) |
 
 * [`user.answer_request`](../protocols/user/ops/user.answer_request.md) answers
   a request: `approve` or `decline`. It asks auth for the action of the
@@ -66,14 +66,16 @@ treats:
   lists the requests with their status. An approval an answering node signs is
   checked against that node when it is read, so the node that signs it must
   hold the power too.
-* The user answers a join with the user key, on a node that can sign with it. A
-  manager, a Privileged node and any other identity hold no power over a join,
-  and the manager holds none over a registration either: a role grants no
-  answer. A contract the user signs that names the action hands the right on.
-* A Privileged node approves an app registration on its own, when the request
-  reaches it, so a node that is Privileged itself, such as a node a claim
-  made, approves its own apps at once. A host that is a `member` or a `trusted`
-  node waits for a Privileged node or the user. The user approves it with
+* A join is answered with the user key, on a node that can sign with it. The
+  user and every node that holds ManageSwarm may answer it, and a node does not
+  hold that power as itself through its own ManageSwarm. A manager, and a node
+  with a Membership alone, hold no power over a join, and the manager holds
+  none over a registration either: a role grants no answer. A contract the user
+  or a holder signs that names the action hands the right on.
+* A node that holds ManageSwarm approves an app registration on its own, when
+  the request reaches it, so a node that holds it itself, such as a node a
+  claim made, approves its own apps at once. A host without ManageSwarm waits
+  for a holder or the user. The user approves it with
   `user.answer_request` on a node that may approve, for example the node that
   holds the user key.
 * An answer is information. An approval or a decline leaves the request's
@@ -92,7 +94,7 @@ treats:
 ### The switch
 
 `register_self_approve` in `apphost.yaml` lets the host approve the
-registration of an app it hosts, whatever its own tier is. It is off by
+registration of an app it hosts, whether or not it holds ManageSwarm. It is off by
 default.
 
 ```yaml
@@ -161,8 +163,8 @@ gate:
   `tokenless` list, so a test that appoints a manager calls it with the node's
   token.
 * The `unclaimed` and `claimed` lists keep their defaults, and the switch stays
-  off. A test whose node registers an app while unclaimed, or as a Member that
-  no Privileged node answers, turns `register_self_approve` on for that node
+  off. A test whose node registers an app while unclaimed, or as a node without
+  ManageSwarm that no holder answers, turns `register_self_approve` on for that node
   alone, in its own configuration.
 * A `tokenless` list that names `user.bootstrap` and `user.join` lets any local
   program, or any page open in a local browser, claim a `fresh` node. This

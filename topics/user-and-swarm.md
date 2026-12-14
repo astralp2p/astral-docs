@@ -29,21 +29,26 @@ A swarm is a group of nodes that check each other's membership themselves.
 The nodes one user owns form that user's swarm. From a node's point of view,
 the swarm of its own user is its [`Local Swarm`](../core-definitions/local-swarm.md).
 
-* A node is a member while it holds an active membership: a contract from the
-  user to the node that both the user key and the node signed, with one tier
-  permit. Only the user adds nodes, so the user key is the issuer of every
-  membership. The claim contract is one.
-* A membership names the node's [tier](../protocols/user/README.md#memberships),
-  fixed when the node joins:
+* A node is a member while it holds a Membership in force: a contract from the
+  user to the node that both the user key and the node signed, with the one
+  member permit and nothing else. The user key is the issuer of every
+  Membership. The claim makes one.
+* A Membership makes a node a member and gives it nothing more. A power beyond
+  membership is a management contract, a contract of its own from the user, or
+  from a node that holds ManageSwarm, to a member node
+  ([user, Management contracts](../protocols/user/README.md#management-contracts)):
 
-  | Tier | The node |
-  |------|----------|
-  | `member` | links to the swarm's nodes, reads and syncs SwarmState |
-  | `trusted` | does what a `member` does, and reads objects as itself |
-  | `privileged` | does what a `trusted` does, administers the node's network and approves app registrations |
+  | The node holds | The node |
+  |----------------|----------|
+  | a [Membership](../protocols/user/README.md#memberships) | links to the swarm's nodes, reads and syncs SwarmState |
+  | [ManageUserData](../protocols/user/types/mod.user.manage_user_data_action.md) | also reads objects as itself |
+  | [ManageSwarm](../protocols/user/types/mod.user.manage_swarm_action.md) | also administers the node's network, reads node state, reads and changes every VFS, discovers every service, approves app registrations, contract requests, joins and expel requests, and gives management contracts |
 
-  The claim issues `privileged`. A join asks for a tier, `member` when
-  it names none, and the user approves that tier or declines.
+  The claim issues a Membership and both management contracts. A join gives a
+  Membership alone. A node gets and loses a management contract without
+  touching its Membership. A management contract ends at its expiry, which is
+  no later than the Membership's, or when its holder is expelled: the swarm
+  takes back no single management contract.
 * The swarm shares one record, SwarmState: a grow-only set of signed entries.
   Memberships, the user's expulsions, join requests and their answers, app
   registrations and the contracts of the apps the members host are entries.
@@ -127,15 +132,17 @@ tokens:
 ```
 
 * `user.bootstrap`, and `user.join` run directly or through `user.adopt`, are
-  the two claim paths. `user.bootstrap` signs the claim contract itself: with
-  the user key, and with the node's own key as the subject. A join takes the
-  membership the user signed.
+  the two claim paths. `user.bootstrap` signs the three claim contracts itself:
+  with the user key, and with the node's own key as the subject. A join takes
+  the Membership the user signed.
 
 ### One call
 
-[`user.bootstrap`](../protocols/user/ops/user.bootstrap.md) signs the claim
-contract, a `privileged` membership from the user to the node, activates
-it and issues an access token for the user. It answers a
+[`user.bootstrap`](../protocols/user/ops/user.bootstrap.md) signs the claim,
+three contracts from the user to the node: a Membership, a ManageSwarm contract
+and a ManageUserData contract. It activates the Membership and issues an access
+token for the user. With a Coldcard the claim takes three presses, one for each
+contract, and stores nothing until all three are signed. It answers a
 [`mod.user.bootstrap_result`](../protocols/user/types/mod.user.bootstrap_result.md).
 The token authenticates the claiming app as the user, and its holder can ask
 the node to sign with the user key.
@@ -203,9 +210,8 @@ the node grants the binding to the manager alone, while it is unclaimed.
 ## Joining a swarm
 
 A node joins the swarm of a user through a carrier, a member of that swarm.
-Only the user adds nodes: the user key signs every membership. The new node,
-the carrier and the user each do one part, and the carrier proposes while the
-user decides:
+The user key signs every Membership. The new node, the carrier and the user
+each do one part, and the carrier proposes while the user decides:
 
 1. The new node runs [`user.join`](../protocols/user/ops/user.join.md)
    `-node <carrier>` on itself, under the manager's token. The call asks the
@@ -213,12 +219,13 @@ user decides:
    [`user.carry_join`](../protocols/user/ops/user.carry_join.md).
 2. The carrier files two entries in SwarmState, both signed with its node key: a
    join request, which stays answerable for 1 hour, and a proposal of the
-   membership that answers it, a contract from the user to the new node at the
-   tier asked for. The new node reads the carrier's own membership first, which
+   Membership that answers it, a contract from the user to the new node with the
+   member permit alone. The new node reads the carrier's own membership first, which
    names the user, then signs the proposal with its node key as the subject of
    the membership, and sends the signature back. The carrier adds it to
    SwarmState.
-3. The user answers on a node that can sign with the user key. The request
+3. The user, or a node that holds ManageSwarm, answers on a node that can sign
+   with the user key. The request
    reaches that node through SwarmState.
    [`user.swarm_requests`](../protocols/user/ops/user.swarm_requests.md) lists
    every request with its status, and `user.answer_request` answers one.
@@ -234,7 +241,7 @@ The new node's `user.join` waits through all four steps, as long as the caller
 stays connected and the request lasts. The reply is the membership.
 
 ```shellsession
-$ astral-query user.join -node 03b1... -tier member -out json
+$ astral-query user.join -node 03b1... -out json
 {"Type":"mod.auth.signed_contract","Object":{...}}
 ```
 
@@ -250,9 +257,9 @@ $ astral-query user.answer_request -id data1rqceqtcaboxix35pcbnc56b14xkr7q4y8khz
 {"Type":"mod.user.contract_signature","Object":{...}}
 ```
 
-* Only the user answers a join. A manager, a node's own token and a Privileged
-  node hold no power to approve one, and `user.answer_request` answers `no
-  power`. It refuses a query of origin `network`.
+* The user and every node that holds ManageSwarm answer a join. A manager, a
+  node's own token and a node with a Membership alone hold no power to approve
+  one, and `user.answer_request` answers `no power`. It refuses a query of origin `network`.
 * The user's `approve` needs the new node's signature on the proposal. Before
   it, the answer is `joiner has not signed its membership`.
 * The user's `approve` refuses a new node that holds a membership in force,
@@ -263,10 +270,10 @@ $ astral-query user.answer_request -id data1rqceqtcaboxix35pcbnc56b14xkr7q4y8khz
 * A request is `open` until the user's membership answers it, then
   `fulfilled`, or `expired` once its hour passes
   ([`mod.user.request_status`](../protocols/user/types/mod.user.request_status.md)).
-* The new node asks for a tier, and the user approves that tier or declines. A
-  tier never changes while the membership is in force: a node joins again at
-  another tier only after its membership expires, 365 days after its join
-  request was filed. An expelled node never joins again.
+* A node holds one Membership in force at a time: it joins again only after its
+  Membership expires, 365 days after its join request was filed. Its powers
+  come from management contracts, not from the join. An expelled node never
+  joins again.
 * A carrier refuses a caller that is a swarm member without a membership in
   force with `caller is already a swarm member`, an expelled node with
   `identity expelled from swarm`, and a joiner that already has 4 open
@@ -277,7 +284,7 @@ $ astral-query user.answer_request -id data1rqceqtcaboxix35pcbnc56b14xkr7q4y8khz
 ### Restarts and a late answer
 
 A join keeps no state on the new node. Each recovery is to call `user.join`
-again, through the same carrier at the same tier:
+again, through the same carrier:
 
 * The new node, the carrier or the node that holds the key restarts, or the
   caller disconnects: the call re-attaches to the open request, and the request
@@ -380,8 +387,8 @@ claimed`).
 
 ## Losing the owner
 
-* The claim contract of `user.bootstrap` expires 365 days after the claim, and a
-  membership a join gave expires 365 days after the join request was filed. A
+* The claim contracts of `user.bootstrap` expire 365 days after the claim, and a
+  Membership a join gave expires 365 days after the join request was filed. A
   running node keeps an expired contract until it restarts.
 * A user who expels a node bans it from the swarm for good. The node's active
   contract is cleared.
@@ -393,7 +400,7 @@ its identity and its tokens. It can be claimed again with `user.bootstrap` or
 ## Swarms made before SwarmState
 
 New swarms only: a node reads no contract, expulsion or signature of an earlier
-format, and a swarm made before a change below is made again. Three changes
+format, and a swarm made before a change below is made again. Four changes
 break a swarm that came before them.
 
 * **Tiered memberships.** Before them a claim signed a contract that carried a
@@ -415,6 +422,18 @@ break a swarm that came before them.
   contract text of astral-go's main line. A Coldcard that claimed a node before
   then claims it again with `user.bootstrap -key`. A key that signs the hash,
   such as a software key the node holds, is not affected.
+* **Management contracts.** Before them a membership carried one tier permit,
+  `member`, `trusted` or `privileged`, and a claim signed a `privileged` one.
+  Now only the member permit alone makes a Membership, and the powers are
+  management contracts. A node whose active contract carries a `trusted` or
+  `privileged` permit, every claimed node among them, finds that it is not a
+  Membership, logs `invalid active contract in store, clearing` and clears it.
+  The node is `unclaimed`. A node that joined as `member` keeps its Membership.
+  The node that holds the user's words claims again with `user.bootstrap` and
+  the same words, or with `user.bootstrap -key` when it kept the user key, with
+  no press; a Coldcard asks three presses. `user.introduce` then takes it back
+  to the members that kept their Membership, and every other node the change
+  cleared joins again with `user.join`.
 
 A node updated across several of these changes at once is claimed again once.
 
@@ -433,7 +452,7 @@ A node updated across several of these changes at once is claimed again once.
 | `user.join`: `route not found` | The new node knows no route to the carrier, and found none through `nearby` within 3 seconds. | Open a link from the carrier with `nodes.new_link` ([The route between the nodes](#the-route-between-the-nodes)). |
 | `user.join`: `request expired` | The user did not answer within the hour. | Call `user.join` again. |
 | `user.join`: `caller is already a swarm member`, `identity expelled from swarm` or `too many open join requests` | The carrier refuses the join. | Join through another member, or ask the user. |
-| `user.answer_request`: `no power` | The caller may not approve the request. | Answer a join with the user's token. |
+| `user.answer_request`: `no power` | The caller may not approve the request. | Answer a join with the user's token, or as a node that holds ManageSwarm. |
 | `user.answer_request`: `joiner has not signed its membership` | The new node has not signed the proposal yet. | Wait for the new node, or have it call `user.join` again. |
-| `user.answer_request`: `node is already a swarm member` | The new node holds a membership in force, and a tier never changes while it does. | Decline the request. The node can join again at another tier once its membership expires, 365 days after its join request was filed. An expelled node never joins again. |
+| `user.answer_request`: `node is already a swarm member` | The new node holds a Membership in force, and a second adds nothing. | Decline the request. The node can join again once its Membership expires, 365 days after its join request was filed. An expelled node never joins again. |
 | `user.answer_request`: `request expired` | The request's hour has passed. | The new node calls `user.join` again. |
