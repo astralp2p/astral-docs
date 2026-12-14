@@ -117,7 +117,7 @@ passes the action on, as for every handler:
 
 | The actor holds | Actions its handlers allow |
 |-----------------|----------------------------|
-| A Membership, acting as itself | [`mod.nodes.connect_action`](../nodes/types/mod.nodes.connect_action.md), [`mod.user.see_swarm_action`](../user/types/mod.user.see_swarm_action.md) |
+| A Membership, acting as itself | [`mod.nodes.connect_action`](../nodes/types/mod.nodes.connect_action.md), [`mod.user.see_swarm_action`](../user/types/mod.user.see_swarm_action.md), [`mod.vfs.read_action`](../vfs/types/mod.vfs.read_action.md) of `/swarmstate` and every path under it on the node's own VFS |
 | ManageUserData | [`mod.auth.see_objects_action`](types/mod.auth.see_objects_action.md) |
 | ManageSwarm | [`mod.auth.admin_network_action`](types/mod.auth.admin_network_action.md), [`mod.auth.see_node_state_action`](types/mod.auth.see_node_state_action.md), [`mod.auth.use_blueprints_action`](types/mod.auth.use_blueprints_action.md), [`mod.vfs.read_action`](../vfs/types/mod.vfs.read_action.md), [`mod.vfs.write_action`](../vfs/types/mod.vfs.write_action.md), [`mod.services.service_discovery_action`](../services/types/mod.services.service_discovery_action.md), [`mod.user.see_swarm_action`](../user/types/mod.user.see_swarm_action.md) through a contract it signs, [`mod.apphost.approve_app_registration_action`](../apphost/types/mod.apphost.approve_app_registration_action.md), [`mod.user.approve_contract_request_action`](../user/types/mod.user.approve_contract_request_action.md), and the swarm administration above |
 

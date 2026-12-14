@@ -3,20 +3,24 @@
 A [`mod.auth.action`](../../auth/types/mod.auth.action.md) requesting permission
 for the actor to read what the swarm is: the active contract's metadata, the
 sibling nodes and their link state, the bans the user has issued, and the
-entries of SwarmState. When evaluating the request the auth module matches a
-permit to the action by object type.
+names of the entries of SwarmState. When evaluating the request the auth module
+matches a permit to the action by object type.
 
 One action gates every read op in the `user` protocol except `user.contract`,
 [`user.mnemonic`](../ops/user.mnemonic.md) and
 [`user.derive_identity`](../ops/user.derive_identity.md) — `user.info`,
 `user.list_siblings`, `user.swarm_status`, `user.list_expelled`,
-[`user.swarm_requests`](../ops/user.swarm_requests.md),
-[`user.follow_swarm_state`](../ops/user.follow_swarm_state.md) and
-[`user.read_swarm_state_entry`](../ops/user.read_swarm_state_entry.md) — and
+[`user.swarm_requests`](../ops/user.swarm_requests.md) and
+[`user.follow_swarm_state`](../ops/user.follow_swarm_state.md) — and
 `apphost.hosts`. Between them they answer one question: who belongs to this
-swarm and what its state holds. [`user.contract`](../ops/user.contract.md) asks
-for no action: it answers the active contract to every caller that holds a
-direct link to the node.
+swarm and what its state holds.
+[`user.exchange_membership`](../ops/user.exchange_membership.md) asks for it
+after it adds the caller's Membership, before it answers this node's. A member
+reads the entries of SwarmState themselves as files of this node's VFS, through
+[`mod.vfs.read_action`](../../vfs/types/mod.vfs.read_action.md)
+([user, Synchronisation](../README.md#synchronisation)).
+[`user.contract`](../ops/user.contract.md) asks for no action: it answers the
+active contract to every caller that holds a direct link to the node.
 
 Three handlers decide it, and only on a node with an active contract. One allows
 the user identity, this node and every node of the swarm that holds

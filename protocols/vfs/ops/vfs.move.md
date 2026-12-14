@@ -2,7 +2,7 @@
 
 Move or rename an entry of a VFS.
 
-The caller must hold [`mod.vfs.write_action`](../types/mod.vfs.write_action.md) for the VFS, unless the caller is the VFS identity, the node's user or the node. The operation answers an `error_message` reading `not permitted` before it looks up the VFS when the caller is not authorized.
+The caller must hold [`mod.vfs.write_action`](../types/mod.vfs.write_action.md) for the VFS, unless the caller is the VFS identity, the node's user or the node. The operation asks the action twice, with `from` and with `to` as sent, and a refusal of either refuses the move. The operation answers an `error_message` reading `not permitted` before it looks up the VFS when the caller is not authorized.
 
 ## Arguments
 

@@ -1,6 +1,6 @@
 # user.introduce
 
-Make this node and the node `identity` names meet through SwarmState. This node reads the named node's SwarmState and presents its own membership first in that read. The named node admits that membership and then follows this node's SwarmState, as it follows every member. Each node then holds the other's membership, admitted by its signatures and its anchor, and their rosters list each other. The operation pushes no contract and the named node accepts none: every entry a node admits arrives through a read, which the node itself makes or which it answers ([user, Synchronisation](../README.md#synchronisation)). The reply is an `ack`.
+Make this node and the node `identity` names meet through SwarmState. The two nodes exchange their memberships with [`user.exchange_membership`](user.exchange_membership.md): this node sends its own, and the named node admits it and answers its own, which this node admits. Each node admits the other's membership by its signatures and its anchor, then follows the other's SwarmState, as it follows every member, and their rosters list each other. The operation pushes no contract and the named node accepts none: every entry a node admits arrives through a query, which the node itself makes or which it answers ([user, Synchronisation](../README.md#synchronisation)). The reply is an `ack`.
 
 `user.introduce` is for two members of one swarm that no member links yet, such as two nodes that share no peer. A node without an active contract enters through [`user.join`](user.join.md) or [`user.adopt`](user.adopt.md) ([Joins](../README.md#joins)). A node claimed again with the user's words holds an active contract: the user key, which that node holds, signed its new membership. `user.introduce` on that node for a member, or on a member for that node, takes the node into the swarm, because a membership the user key issued rests on the user ([user, Admission](../README.md#admission)).
 
@@ -22,12 +22,12 @@ The operation refuses the query in these cases, in this order:
 The operation then runs in these steps:
 
 1. This node looks for a route to the named node, as [`user.join`](user.join.md) does for its carrier: a link to the node, or an endpoint this node resolves for it, is a route, and otherwise this node broadcasts a [`mod.nearby.scan_message`](../../nearby/types/mod.nearby.scan_message.md) and waits up to 3 seconds, or to the query's deadline when that comes first. A route that this node does not find comes from [`nodes.add_endpoint`](../../nodes/ops/nodes.add_endpoint.md) or [`nodes.new_link`](../../nodes/ops/nodes.new_link.md) on this node.
-2. This node reads the named node's SwarmState as itself with [`user.follow_swarm_state`](user.follow_swarm_state.md), `membership` set to `true`. The read goes over a link to the named node, which it opens unless the two are linked already. This node sends its own membership as the first object of the read, in the shape [`user.carry_join`](user.carry_join.md) uses when it sends the carrier's membership first. A node serves the read only to a member ([user, Synchronisation](../README.md#synchronisation)), and the named node need not hold this node's membership before it. The named node checks the presented membership as it checks every entry and stores it when it rests on the user key ([user, Admission](../README.md#admission)). Then the named node authorizes the read. A refusal ends the operation with that refusal. The presented membership is part of a read the named node answers, and it is no push.
-3. This node follows the named node's SwarmState, as it follows every linked node, and reads the entries it lacks with [`user.read_swarm_state_entry`](user.read_swarm_state_entry.md). Among them is the named node's membership.
-4. The named node now counts this node as a member, and follows this node's SwarmState in the same way. While this node lacks the named node's membership, this node refuses that follow, and the named node reopens it after a delay that starts at 1 second and doubles ([user, Synchronisation](../README.md#synchronisation)). Only this node presents a membership: the named node's follow presents none.
+2. This node calls [`user.exchange_membership`](user.exchange_membership.md) on the named node as itself and sends its own membership. The query goes over a link to the named node, which it opens unless the two are linked already. The named node need not hold this node's membership before it. The named node checks the membership as it checks every entry and stores it when SwarmState admits it ([user, Admission](../README.md#admission)). Then the named node authorizes this node under [`mod.user.see_swarm_action`](../types/mod.user.see_swarm_action.md) and answers its own membership. A refusal ends the operation with that refusal. This node's membership is part of a query the named node answers, and it is no push.
+3. This node checks that the answer is a membership whose subject is the named node, and adds it to SwarmState as it adds every entry. An answer that is no membership of the named node, or one SwarmState does not admit, ends the operation with an error.
+4. This node follows the named node's SwarmState, as it follows every linked node, and reads the entries it lacks ([user, Synchronisation](../README.md#synchronisation)). The named node, which now counts this node as a member, follows this node's SwarmState in the same way. Neither follow carries a membership.
 5. When this node counts the named node as a member of its local swarm, this node answers `ack`. By then the named node holds this node's membership too.
 
-The steps after the checks share one bound of 30 seconds: the route, the read and the wait for the named node's membership. When the bound passes before step 5, the operation answers an `error_message`.
+The steps after the checks share one bound of 30 seconds: the route, the exchange and the wait for the named node's membership. When the bound passes before step 5, the operation answers an `error_message`.
 
 After the `ack` each node lists the other among the members of its local swarm. The named node may still be reading this node's other entries. The follow that every node keeps with each linked node carries them, and the entries either node adds later. The named node passes this node's membership on to its own peers through SwarmState, so the other members learn it from there.
 
@@ -39,11 +39,11 @@ The default gate admits `user.introduce` on a `claimed` node from a session with
 
 ## Disclosure
 
-The named node reads this node's user from the membership this node presents in the read, also when the named node is outside the swarm. A node outside the swarm does not store the membership, refuses the read, and the operation ends with an error.
+The named node reads this node's user from the membership this node sends in the exchange, also when the named node is outside the swarm. A node outside the swarm does not store the membership, refuses the exchange, and the operation ends with an error. The named node answers its own membership only to a node it authorizes, so this node learns nothing of a node that refuses it.
 
 ## Sequence
 
-The diagram draws an introduction that the named node, B, admits. The solid arrows between A and B are the read of [`user.follow_swarm_state`](user.follow_swarm_state.md) that presents this node's membership; dotted arrows are the follows each node then keeps with the other ([user, Synchronisation](../README.md#synchronisation)).
+The diagram draws an introduction that the named node, B, admits. The solid arrows between A and B are the exchange of [`user.exchange_membership`](user.exchange_membership.md); dotted arrows are the follows each node then keeps with the other ([user, Synchronisation](../README.md#synchronisation)).
 
 ```text
 Caller               A, this node                         B, the named node
@@ -51,22 +51,21 @@ Caller               A, this node                         B, the named node
   |-- user.introduce -->|                                     |
   |                     | checks the query; a bound           |
   |                     | of 30 s starts                      |
-  |                     |-- user.follow_swarm_state --------->|
-  |                     |   with membership=true              |
-  |                     |-- A's membership, first ----------->|
+  |                     |-- user.exchange_membership -------->|
+  |                     |-- A's membership ------------------>|
   |                     |                                     | adds it if it is
   |                     |                                     | A's; then checks
   |                     |                                     | see_swarm for A
-  |                     |<-- first entry ID, or eos ----------|
-  |                     | stops reading                       |
-  |                     |.. A follows B for B's membership ..>|
+  |                     |<-- B's membership ------------------|
+  |                     | adds it if it is B's                |
+  |                     |.. A follows B .....................>|
   |                     |<.. B follows A, a member now .......|
   |                     | waits until B is a member,          |
   |                     | checking every 250 ms               |
   |<-- ack -------------|                                     |
 ```
 
-When B refuses the read, B answers `not permitted` in place of the first entry ID, and the operation ends with that refusal. When the bound of 30 seconds passes before this node counts B as a member, the operation answers the `error_message` that starts with `wait for the membership of`. [User State](../../../topics/user-state.md#swarmstate-entries) draws the entries the two nodes then pull from each other.
+When B refuses the exchange, B answers `not permitted` in place of its membership, and the operation ends with that refusal. When the bound of 30 seconds passes before this node counts B as a member, the operation answers the `error_message` that starts with `wait for the membership of`. [User State](../../../topics/user-state.md#swarmstate-entries) draws the entries the two nodes then pull from each other.
 
 ## Arguments
 
@@ -79,7 +78,8 @@ When B refuses the read, B answers `not permitted` in place of the first entry I
 The query is answered with the `error_message` named in the cases above. Otherwise the operation returns one of:
 * An `ack` once this node counts the named node as a member. The named node holds this node's membership by then.
 * An `error_message` reading `route not found` if this node knows no route to the named node after the wait.
-* An `error_message` if this node cannot link to the named node, or if the named node refuses the read or does not answer it.
+* An `error_message` if this node cannot link to the named node, or if the named node refuses the exchange or does not answer it.
+* An `error_message` if the named node answers no membership of its own, or one this node's SwarmState does not admit.
 * An `error_message` that starts with `wait for the membership of` if this node does not count the named node as a member within the bound of 30 seconds.
 
 ## Examples

@@ -2,7 +2,7 @@
 
 Create or replace a file of a VFS. The operation answers `ack` when its writer is open, receives the content as `blob` chunks until a `mod.objects.commit_msg`, commits the content to the default write repository, and answers the entry.
 
-The caller must hold [`mod.vfs.write_action`](../types/mod.vfs.write_action.md) for the VFS, unless the caller is the VFS identity, the node's user or the node. The operation answers an `error_message` reading `not permitted` before it looks up the VFS and before it opens the writer when the caller is not authorized.
+The caller must hold [`mod.vfs.write_action`](../types/mod.vfs.write_action.md) for the VFS, unless the caller is the VFS identity, the node's user or the node. The action carries `path` as sent. The operation answers an `error_message` reading `not permitted` before it looks up the VFS and before it opens the writer when the caller is not authorized.
 
 ## Arguments
 

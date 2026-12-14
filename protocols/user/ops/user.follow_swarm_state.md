@@ -1,17 +1,18 @@
 # user.follow_swarm_state
 
-Stream the IDs of the entries in this node's SwarmState, in the order this node indexed them, terminated by `eos`. With `follow` set to `true`, the stream stays open after the `eos` and carries the ID of each entry this node indexes later.
+Stream the names of the entries in this node's SwarmState, in the order this node indexed them, terminated by `eos`. With `follow` set to `true`, the stream stays open after the `eos` and carries the name of each entry this node indexes later.
 
-The caller must hold [`mod.user.see_swarm_action`](../types/mod.user.see_swarm_action.md). The operation answers an `error_message` reading `not permitted` if the caller is not authorized.
+An entry's name is `<kind>/<id>`: the entry's object type, then its entry ID. It names the file `/swarmstate/<kind>/<id>` of this node's VFS, which holds the entry ([user, SwarmState entries](../README.md#swarmstate-entries)). A node follows the SwarmState of a linked peer by calling this operation on the peer with `follow` set to `true`, then reads each entry it lacks from the peer's VFS with [`vfs.read`](../../vfs/ops/vfs.read.md), one file per query. [user, Synchronisation](../README.md#synchronisation) draws that follow as a diagram.
 
-With `membership` set to `true`, the caller sends its own membership, a [`mod.auth.signed_contract`](../../auth/types/mod.auth.signed_contract.md), as the first object of the query, and this node reads it before it authorizes the caller. The caller sends its membership within 5 seconds of the query; otherwise the operation answers an `error_message`. When that contract is a membership whose subject is the caller, this node adds it to SwarmState as it adds every entry, by its signatures and its anchor ([user, Admission](../README.md#admission)). This node ignores any other contract, so a read carries no other contract into the set. A membership the set does not admit, such as one of another user, is not stored, and the authorization that follows refuses the caller. [`user.introduce`](user.introduce.md) presents this node's membership this way. Without `membership`, the caller sends nothing.
+The operation lists only the entries the SwarmState holds: entries this node has verified and admitted. A file under `/swarmstate` that this node left out of its copy is not listed.
 
-Right after a start, the operation answers once this node has loaded its SwarmState and its active contract: it waits for both before it authorizes the caller. A node follows the SwarmState of a linked peer by calling this operation on the peer with `follow` set to `true`, then reads the entries it lacks with [`user.read_swarm_state_entry`](user.read_swarm_state_entry.md). [user, Synchronisation](../README.md#synchronisation) draws that follow as a diagram.
+The caller must hold [`mod.user.see_swarm_action`](../types/mod.user.see_swarm_action.md). The operation answers an `error_message` reading `not permitted` if the caller is not authorized. A member whose Membership this node lacks is refused until this node holds it: [`user.introduce`](user.introduce.md) sends it with [`user.exchange_membership`](user.exchange_membership.md).
+
+Right after a start, the operation answers once this node has loaded its SwarmState and its active contract: it waits for both before it authorizes the caller.
 
 ## Arguments
 
-* follow (bool) – When `true`, the stream stays open after the `eos` and carries the ID of each later entry until the caller closes the stream. Defaults to `false`, which ends the stream after the `eos`.
-* membership (bool) – When `true`, the caller sends its own membership as the first object, within 5 seconds of the query, before this node authorizes it. Defaults to `false`.
+* follow (bool) – When `true`, the stream stays open after the `eos` and carries the name of each later entry until the caller closes the stream. Defaults to `false`, which ends the stream after the `eos`.
 * in (string) – Optional input stream format (e.g. `json`).
 * out (string) – Optional output stream format (e.g. `json`).
 
@@ -19,11 +20,9 @@ Right after a start, the operation answers once this node has loaded its SwarmSt
 
 The operation returns one of:
 * An `error_message` reading `not permitted` if the caller is not authorized.
-* With `membership` set to `true`, an `error_message` if the first object is not a `mod.auth.signed_contract`.
-* With `membership` set to `true`, an `error_message` if the caller sends no membership within 5 seconds of the query.
-* An `object_id.sha256` object for each entry the SwarmState holds when the call starts, in the order this node indexed them.
+* A `string16` object, the name `<kind>/<id>`, for each entry the SwarmState holds when the call starts, in the order this node indexed them.
 * An `eos` object ending that list.
-* With `follow` set to `true`, an `object_id.sha256` object for each entry this node indexes after the `eos`. This node never sends a second `eos`.
+* With `follow` set to `true`, a `string16` object for each entry this node indexes after the `eos`. This node never sends a second `eos`.
 
 A query that ends before the list does, because the caller closed the stream or the node stopped, ends without an `eos`.
 
@@ -31,8 +30,8 @@ A query that ends before the list does, because the caller closed the stream or 
 
 ```shellsession
 $ astral-query user.follow_swarm_state -out json
-{"Type":"object_id.sha256","Object":"data1..."}
-{"Type":"object_id.sha256","Object":"data1..."}
+{"Type":"string16","Object":"mod.auth.signed_contract/data1..."}
+{"Type":"string16","Object":"mod.user.signed_join_request/data1..."}
 {"Type":"eos","Object":""}
 ```
 
@@ -40,7 +39,7 @@ Following the entries added later:
 
 ```shellsession
 $ astral-query user.follow_swarm_state -follow true -out json
-{"Type":"object_id.sha256","Object":"data1..."}
+{"Type":"string16","Object":"mod.auth.signed_contract/data1..."}
 {"Type":"eos","Object":""}
-{"Type":"object_id.sha256","Object":"data1..."}
+{"Type":"string16","Object":"mod.user.signed_approval/data1..."}
 ```

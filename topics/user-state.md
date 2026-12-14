@@ -202,7 +202,7 @@ stored ([`mod.user.request_status`](../protocols/user/types/mod.user.request_sta
 * [`user.adopt`](../protocols/user/ops/user.adopt.md#sequence) – the same join,
   started by the carrier.
 * [`user.introduce`](../protocols/user/ops/user.introduce.md#sequence) – two
-  members that meet through a read of SwarmState.
+  members that meet through an exchange of their Memberships.
 * [`user.answer_request`](../protocols/user/ops/user.answer_request.md#sequence)
   – one answer, and the entries it adds by the kind of the request.
 * [`user.expel`](../protocols/user/ops/user.expel.md#sequence) – the ban, the

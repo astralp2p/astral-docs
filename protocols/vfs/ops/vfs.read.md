@@ -2,7 +2,7 @@
 
 Stream the raw bytes of a file of a VFS. Unlike most ops, the response body is the content itself rather than a stream of typed objects.
 
-The caller must hold [`mod.vfs.read_action`](../types/mod.vfs.read_action.md) for the VFS, unless the caller is the VFS identity, the node's user, the node or the node's [manager](../../sys/README.md#manager). The query is rejected before the VFS is looked up when the caller is not authorized, and a refused caller receives no bytes.
+The caller must hold [`mod.vfs.read_action`](../types/mod.vfs.read_action.md) for the VFS, unless the caller is the VFS identity, the node's user, the node or the node's [manager](../../sys/README.md#manager). The action carries `path` as sent. A member of the node's swarm holds it for `/swarmstate` and every path under it on the node's own VFS ([user, Synchronisation](../../user/README.md#synchronisation)). Such a member reads every file there as stored, also a file the node never admitted to its SwarmState, and checks each entry it reads itself. The query is rejected before the VFS is looked up when the caller is not authorized, and a refused caller receives no bytes.
 
 ## Arguments
 
