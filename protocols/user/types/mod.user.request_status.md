@@ -13,7 +13,7 @@ each request.
 
 | Value | Meaning |
 |-------|---------|
-| `fulfilled` | SwarmState holds a result of the request. A result counts after the request's Timeout too. |
+| `fulfilled` | SwarmState holds a result of the request. A result counts after the request's Timeout too. An app request whose host acted on a decline is `fulfilled` too. |
 | `expired` | The request's Timeout has passed, and SwarmState holds no result. |
 | `open` | The request has no result, and its Timeout has not passed. |
 
@@ -24,8 +24,9 @@ draws the three values as states.
 
 The result of a request is one entry that names the request as its `RequestID`
 and has the identity the request is for as its party: as its `Subject` for
-every kind but an app registration, and as its `Issuer` for an app
-registration, whose app has no identity until it is minted:
+a contract, join or expel request, as its `Issuer` for an app registration,
+whose app has no identity until it is minted, and as its `Host` for an app
+request, which its host closes:
 
 | Request | Result | Party |
 |---------|--------|-------|
@@ -33,6 +34,7 @@ registration, whose app has no identity until it is minted:
 | [`mod.user.signed_join_request`](mod.user.signed_join_request.md) | a `mod.auth.signed_contract`, the joiner's membership | `Subject` is `Joiner` |
 | [`mod.apphost.signed_register_identity_request`](../../apphost/types/mod.apphost.signed_register_identity_request.md) | a `mod.auth.signed_contract`, the host's [hosted_app contract](../../apphost/types/mod.apphost.hosted_app_action.md) to the app | `Issuer` is `FiledBy` |
 | [`mod.user.signed_expel_request`](mod.user.signed_expel_request.md) | a [`mod.user.signed_expulsion`](mod.user.signed_expulsion.md) | `Subject` is `Subject` |
+| [`mod.apphost.signed_custom_request`](../../apphost/types/mod.apphost.signed_custom_request.md) | a [`mod.apphost.signed_custom_request_result`](../../apphost/types/mod.apphost.signed_custom_request_result.md), approved or declined | `Host` is `FiledBy` |
 
 ## Example
 

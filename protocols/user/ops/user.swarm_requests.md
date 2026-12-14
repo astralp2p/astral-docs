@@ -2,16 +2,17 @@
 
 Stream every request in SwarmState with its status, in the order this node indexed the requests, terminated by `eos`. The caller must hold [`mod.user.see_swarm_action`](../types/mod.user.see_swarm_action.md); the operation answers an `error_message` reading `not permitted` otherwise.
 
-A request is one of four kinds. Each kind has a signed form in SwarmState:
+A request is one of five kinds. Each kind has a signed form in SwarmState:
 
 * a contract request, [`mod.user.signed_contract_request`](../types/mod.user.signed_contract_request.md);
 * an expel request, [`mod.user.signed_expel_request`](../types/mod.user.signed_expel_request.md);
 * a join request, [`mod.user.signed_join_request`](../types/mod.user.signed_join_request.md);
-* an app registration request, `mod.apphost.signed_register_identity_request`.
+* an app registration request, `mod.apphost.signed_register_identity_request`;
+* an app request, [`mod.apphost.signed_custom_request`](../../apphost/types/mod.apphost.signed_custom_request.md).
 
 The status of a request is derived from SwarmState at the time of the call and never stored. It is one of:
 
-* `fulfilled` – SwarmState holds a result of the request. The result of a contract request, a join request or an app registration request is a `mod.auth.signed_contract` that names the request as `RequestID` and has the identity the request is for as `Subject`: the identity of a contract request, the joiner of a join request, the filer of an app registration request. The result of an expel request is a `mod.user.signed_expulsion` that names the request as `RequestID` and has the request's subject as `Subject`.
+* `fulfilled` – SwarmState holds a result of the request. The result of a contract request or a join request is a `mod.auth.signed_contract` that names the request as `RequestID` and has the identity the request is for as `Subject`: the identity of a contract request, the joiner of a join request. The result of an app registration request is the `mod.auth.signed_contract` that names the request and has the filer, the app's host, as `Issuer`. The result of an expel request is a `mod.user.signed_expulsion` that names the request as `RequestID` and has the request's subject as `Subject`. The result of an app request is a `mod.apphost.signed_custom_request_result` that names the request and has the filer as `Host`, whether it approves or declines ([`mod.user.request_status`](../types/mod.user.request_status.md)).
 * `expired` – The request's `Timeout` has passed and SwarmState holds no result.
 * `open` – The request has no result and its `Timeout` has not passed.
 
@@ -28,7 +29,7 @@ The operation returns one of:
 * For each request, three objects in this order:
   * an `object_id.sha256`, the request's entry ID, which [`user.answer_request`](user.answer_request.md) takes as `id`;
   * a [`mod.user.request_status`](../types/mod.user.request_status.md), the request's status;
-  * the stored request, in one of the four signed forms above.
+  * the stored request, in one of the five signed forms above.
 * An `eos` object terminating the stream.
 
 Right after a start, the operation authorizes the caller, then waits until this node has loaded SwarmState. Until the node has built its ban set, every caller but the user and this node is answered `not permitted`.

@@ -87,15 +87,16 @@ or the event that moves the node.
 
 ## SwarmState entries
 
-SwarmState holds four kinds of request and the entries that answer them. Each
+SwarmState holds five kinds of request and the entries that answer them. Each
 arrow points from an entry to the entry it names, and its label is the field
 that names it. A result names the request with two fields: its `RequestID`,
 and its party, which is the request's subject: the result's `Subject`, or
-for an app registration its `Issuer`, the host that filed the request.
+for an app registration its `Issuer` and for an app request its `Host`, the
+host that filed the request.
 
 ```text
       ┌────────────────────────────────────────────────────────────┐
-      │ request: a contract, join, expel or app registration       │
+      │ request: a contract, join, expel, app registration or app  │
       │ request, signed by its filer                               │
       └────────────────────────────────────────────────────────────┘
               ▲                     ▲                     ▲
@@ -103,10 +104,10 @@ for an app registration its `Issuer`, the host that filed the request.
               │                     │                     │
     ┌─────────┴──────────┐  ┌───────┴────────┐    ┌───────┴──────────┐
     │ approval or        │  │ proposal of a  │    │ result: a        │
-    │ decline            │  │ contract       │    │ contract or an   │
-    └────────────────────┘  └───────┬────────┘    │ expulsion        │
-                                    ▲             └──────────────────┘
-                         ProposalID │
+    │ decline            │  │ contract       │    │ contract, an     │
+    └────────────────────┘  └───────┬────────┘    │ expulsion or an  │
+                                    ▲             │ app result       │
+                         ProposalID │             └──────────────────┘
                             ┌───────┴────────┐
                             │ signature of a │
                             │ party          │
@@ -119,21 +120,24 @@ for an app registration its `Issuer`, the host that filed the request.
   [`mod.user.signed_join_request`](../protocols/user/types/mod.user.signed_join_request.md)
   by the carrier, for the joiner; a
   [`mod.user.signed_expel_request`](../protocols/user/types/mod.user.signed_expel_request.md)
-  by a member, for the node to expel; and a
+  by a member, for the node to expel; a
   [`mod.apphost.signed_register_identity_request`](../protocols/apphost/types/mod.apphost.signed_register_identity_request.md)
-  by an app's host, for itself. Each carries one signature, its filer's, and a
+  by an app's host, for itself; and a
+  [`mod.apphost.signed_custom_request`](../protocols/apphost/types/mod.apphost.signed_custom_request.md)
+  by an app's host, for the app. Each carries one signature, its filer's, and a
   `Timeout` at most 1 hour after its `FiledAt`. SwarmState admits it once its
   filer is a member.
 * **Answers.**
   [`mod.user.signed_approval`](../protocols/user/types/mod.user.signed_approval.md)
   and [`mod.user.signed_decline`](../protocols/user/types/mod.user.signed_decline.md)
-  name the request in `RequestID`. An approval answers an app registration or a
-  contract request only; a decline answers any kind. A
+  name the request in `RequestID`. An approval answers an app registration, a
+  contract request or an app request only; a decline answers any kind. A
   [`mod.user.signed_contract_proposal`](../protocols/user/types/mod.user.signed_contract_proposal.md)
   puts up a contract whose `RequestID` names the request, and a
   [`mod.user.contract_signature`](../protocols/user/types/mod.user.contract_signature.md)
   carries one party's signature on that contract and names the proposal in
-  `ProposalID`. No answer ends the request or changes its status.
+  `ProposalID`. No answer ends the request or changes its status; the host of
+  an app request ends it with a result once it acts on an answer.
 * **Results.** A
   [`mod.auth.signed_contract`](../protocols/auth/types/mod.auth.signed_contract.md)
   that names the request in `RequestID` and has the request's subject as
@@ -147,7 +151,10 @@ for an app registration its `Issuer`, the host that filed the request.
   A
   [`mod.user.signed_expulsion`](../protocols/user/types/mod.user.signed_expulsion.md)
   that names the request ends an expel request. `user.expel` signs an
-  expulsion with no `RequestID`, which ends no request.
+  expulsion with no `RequestID`, which ends no request. A
+  [`mod.apphost.signed_custom_request_result`](../protocols/apphost/types/mod.apphost.signed_custom_request_result.md)
+  that names the request and has its filer as `Host` ends an app request,
+  approved or declined.
 * **IDs.** Every reference holds the entry ID of the signed form as stored,
   signatures included, not the ID of the unsigned body
   ([user, SwarmState entries](../protocols/user/README.md#swarmstate-entries)).
@@ -194,6 +201,10 @@ stored ([`mod.user.request_status`](../protocols/user/types/mod.user.request_sta
   wait for the result while their caller stays connected, and answer
   `request expired` at the `Timeout`. No answer ends the wait, a decline
   included.
+  [`apphost.request_approval`](../protocols/apphost/ops/apphost.request_approval.md)
+  waits the same way, and ends with its host's result, which a decline that the
+  host acts on writes too
+  ([apphost, App requests](../protocols/apphost/README.md#app-requests)).
 
 ## Where each flow is drawn
 

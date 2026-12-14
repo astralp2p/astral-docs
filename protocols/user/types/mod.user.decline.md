@@ -11,7 +11,10 @@ request still counts after it, and a contract that both parties signed keeps its
 authority. A decline does not end a
 [`user.join`](../ops/user.join.md) or an
 [`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md) that
-waits for the request's result. A contract is taken back only by expelling a
+waits for the request's result. An app request is the exception: its host acts
+on a decline whose issuer may answer the request, and writes a
+[result](../../apphost/types/mod.apphost.custom_request_result.md) that ends the
+request as declined. A contract is taken back only by expelling a
 party in its chain, or when it expires.
 
 [`user.answer_request`](../ops/user.answer_request.md) signs a decline with this
@@ -28,8 +31,9 @@ SwarmState admits a decline whose issuer is the user or a member of the swarm.
 * RequestID (object_id) – Entry ID of the stored signed request it answers: a
   [`mod.user.signed_contract_request`](mod.user.signed_contract_request.md),
   [`mod.user.signed_join_request`](mod.user.signed_join_request.md),
-  [`mod.user.signed_expel_request`](mod.user.signed_expel_request.md) or
-  [`mod.apphost.signed_register_identity_request`](../../apphost/types/mod.apphost.signed_register_identity_request.md).
+  [`mod.user.signed_expel_request`](mod.user.signed_expel_request.md),
+  [`mod.apphost.signed_register_identity_request`](../../apphost/types/mod.apphost.signed_register_identity_request.md) or
+  [`mod.apphost.signed_custom_request`](../../apphost/types/mod.apphost.signed_custom_request.md).
   It is not the ID of the unsigned request body.
 
 The signable text is one ASCII line:

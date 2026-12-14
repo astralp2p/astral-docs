@@ -193,6 +193,8 @@ one folder per kind, named by the entry's object type. These are the entries:
 | [`mod.user.signed_join_request`](types/mod.user.signed_join_request.md) | the carrier |
 | [`mod.user.signed_expel_request`](types/mod.user.signed_expel_request.md) | the filing member |
 | [`mod.apphost.signed_register_identity_request`](../apphost/types/mod.apphost.signed_register_identity_request.md) | the app's host |
+| [`mod.apphost.signed_custom_request`](../apphost/types/mod.apphost.signed_custom_request.md) | the app's host |
+| [`mod.apphost.signed_custom_request_result`](../apphost/types/mod.apphost.signed_custom_request_result.md) | the app's host |
 | [`mod.user.signed_approval`](types/mod.user.signed_approval.md) | the answering member or the user key |
 | [`mod.user.signed_decline`](types/mod.user.signed_decline.md) | the answering member or the user key |
 | [`mod.user.signed_contract_proposal`](types/mod.user.signed_contract_proposal.md) | the proposing member |
@@ -223,8 +225,9 @@ answer is read, under the approve action of the request's kind, as
 [`mod.user.approval`](types/mod.user.approval.md) lists.
 
 An answer is a reaction to a request and gives no authority to anything. What a
-request yields is a contract or an expulsion, and a contract's authority is its
-own two signatures ([Two signatures](#two-signatures)).
+request yields is a contract, an expulsion, or for an app request its host's
+result, and a contract's authority is its own two signatures
+([Two signatures](#two-signatures)).
 [`user.answer_request`](ops/user.answer_request.md) answers a request on a
 node, signed with that node's key or with the user key, never with the caller's
 own. Its `as` argument names the key, and each kind has its own default: the
@@ -263,6 +266,11 @@ for.
 * An expel request is approved by the user, by a node that holds
   ManageSwarm, or by the manager, with a `mod.user.signed_expulsion` that the
   user key signs and that names the request.
+* An app request is approved with a `mod.user.signed_approval`, by the user key
+  for a request of level `user`, and by the user key or the node key of a node
+  that holds ManageSwarm for a request of level `manage_swarm`. The host then
+  writes the request's result and tells the app
+  ([apphost, App requests](../apphost/README.md#app-requests)).
 * Any request may be closed by a decline.
 
 A decline is a trace and grants nothing: it ends the automatic answer of the node
@@ -273,7 +281,10 @@ request's result. It takes nothing back: a contract that both parties already
 signed keeps its authority, and a signed expulsion stays. A contract is taken
 back only by expelling a party in its chain, or when it expires. The swarm
 cannot revoke a single contract, and an app contract lasts up to 3650 days, so a
-grant given in error lasts until its host is expelled or it expires.
+grant given in error lasts until its host is expelled or it expires. An app
+request is the one exception: its host acts on a decline whose issuer may
+answer the request as it acts on an approval, and writes a result that ends the
+request as declined.
 
 A request is `fulfilled` once SwarmState holds its result, the entry that names
 it as its `RequestID` ([`mod.user.request_status`](types/mod.user.request_status.md)).
@@ -337,6 +348,11 @@ node keeps the same set whatever order the entries arrive in.
   user.
 * A request rests on its signer, the filer or the carrier of a join request, as
   a member. An approval or a decline rests on its signer, the user or a member.
+* The result of an app request rests on the request and on the answer it names,
+  which the set must hold. Its signer is the request's filer, and the answer is
+  an approval for `approved` or a decline for `declined` that names the request.
+  For a request of level `user`, the answer's issuer is the user
+  ([`mod.apphost.custom_request_result`](../apphost/types/mod.apphost.custom_request_result.md)).
   A proposal rests on its proposer, a member.
 * A signature rests on its proposal, which the set must hold. Its signer is the
   issuer or the subject of the proposal's contract, and it verifies against that

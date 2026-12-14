@@ -22,16 +22,18 @@ An `approve` answers by the kind of the request:
   With the node key, the filer's own node answers a request it filed in another way, when it holds ManageSwarm and may issue each permit of the request. The answer is a `mod.user.signed_approval` and a `mod.auth.signed_contract` from this node directly to the identity the request names, each permit with a `Delegation` of 0, signed by this node as both parties. A node that holds no key of that identity answers `no power`. The action refuses the filer as the caller, so the automatic answer of this node never approves its own request. The user's answer does. With `as=user` the filer's own node answers as any other node does, with a contract from the user to itself.
 * An expel request, `mod.user.signed_expel_request`: the action is `mod.user.approve_expel_action`. Auth allows it to the user, to every node other than this one that holds ManageSwarm, and to an identity that holds it through a contract chain from either. Only the user key answers it: with `as=node` the operation answers `no power`. The answer is the `mod.user.signed_expulsion` that the user key signs for the request's subject, naming the request as its `RequestID`. It writes no approval. A key that a signer holds signs after the user presses the device. The expulsion bans the subject as [`user.expel`](user.expel.md) does. Every node linked with the subject pushes it there when it stores it, and this node dials no subject it is not linked with.
 
+* An app request, [`mod.apphost.signed_custom_request`](../../apphost/types/mod.apphost.signed_custom_request.md): the action is [`mod.apphost.approve_custom_request_action`](../../apphost/types/mod.apphost.approve_custom_request_action.md), and the request's [level](../../apphost/types/mod.apphost.approver_level.md) decides who holds it. For a request of level `user`, auth allows it to the user and to an identity that holds it through a contract chain from the user, and only the user key answers it: with `as=node` the operation answers `no power`. For a request of level `manage_swarm`, auth allows it to the user and to every node that holds ManageSwarm, and the node key answers it by default. The operation checks the signer's own power too, as for a contract request. The answer is a `mod.user.signed_approval`. The operation also answers `the app is not hosted by the filer`, and signs nothing, when SwarmState holds no hosted_app contract from the request's filer to its app. The request's host closes the request with its result once the answer reaches it, and only on an answer whose issuer may answer at the request's level ([`mod.apphost.custom_request_result`](../../apphost/types/mod.apphost.custom_request_result.md)). The host acts on a decline the same way, so a decline of an app request ends it: decline a request of level `user` with `as=user`, since a node-key decline of it is a trace the host ignores.
+
 A node also answers some requests on its own, as itself, by the same rules and without this operation. It approves an open app registration when auth allows this node to approve it. A node that holds ManageSwarm approves an open contract request whose filer holds ManageSwarm. A contract request of a filer that holds no ManageSwarm waits for an `approve` of the user, or of a node that holds ManageSwarm, on a node that holds ManageSwarm and did not file it, or for an `approve` with `as=user`. A node answers no request on its own once SwarmState holds a decline of it by this node or by the user.
 
-When SwarmState holds the user's signature on the proposal of a join, the operation returns it and signs nothing. When it holds the chosen signer's answer to an app registration, a contract request or an expel request, the operation returns the entries it holds.
+When SwarmState holds the user's signature on the proposal of a join, the operation returns it and signs nothing. When it holds the chosen signer's answer to an app registration, a contract request, an expel request or an app request, the operation returns the entries it holds.
 
 ## Signers
 
 An answer is signed with this node's key or with the user key. `as` names the key:
 
-* Absent: each kind's own signer. The user key signs an `approve` of a join request or an expel request. The node key signs an `approve` of an app registration or a contract request, and every `decline`.
-* `node`: the node key. An `approve` of a join request or an expel request is answered `no power`, and nothing is written: only the user key signs the Membership that answers a join request, and an expulsion.
+* Absent: each kind's own signer. The user key signs an `approve` of a join request, an expel request or an app request of level `user`. The node key signs an `approve` of an app registration, a contract request or an app request of level `manage_swarm`, and every `decline`.
+* `node`: the node key. An `approve` of a join request, an expel request or an app request of level `user` is answered `no power`, and nothing is written: only the user key signs the Membership that answers a join request, an expulsion, and an answer that closes an app request of level `user`.
 * `user`: the user key, which this node holds or reaches through a signer binding ([crypto, Signers](../../crypto/README.md#signers)). A Coldcard signs after the user presses the device. When this node cannot sign with the user key, the operation answers the key error, `no signing scheme available for key <user key>: ...`, and writes nothing.
 
 Any other value is answered `invalid signer: want node or user`.
@@ -48,7 +50,7 @@ The signer must hold the power too, at the time of the call and when the answer 
 
 ### The manager
 
-This node's appointed [manager](../../sys/README.md#manager) holds the approve action of every request kind on this node, by appointment, for a query that originates on this node: not over a link, and not from an MCP agent. It holds no approve action through a contract, and passes none on. The manager signs no answer with its own key: its answer carries the node key or the user key, and it gets no power that its node and the user lack. It answers a join request or an expel request with the user key, the default of those kinds, and an app registration or a contract request with the node key unless it names `as=user`. On a node that holds neither ManageSwarm nor the user key, its node-key approval of a contract request is answered `no power`, and its `as=user` answer the key error.
+This node's appointed [manager](../../sys/README.md#manager) holds the approve action of every request kind on this node, by appointment, for a query that originates on this node: not over a link, and not from an MCP agent. It holds no approve action through a contract, and passes none on. The manager signs no answer with its own key: its answer carries the node key or the user key, and it gets no power that its node and the user lack. It answers a join request, an expel request or an app request of level `user` with the user key, the default of those kinds, and an app registration, a contract request or an app request of level `manage_swarm` with the node key unless it names `as=user`. On a node that holds neither ManageSwarm nor the user key, its node-key approval of a contract request is answered `no power`, and its `as=user` answer the key error.
 
 The manager also holds [`mod.user.see_swarm_action`](../types/mod.user.see_swarm_action.md) on this node, so it lists the requests with [`user.swarm_requests`](user.swarm_requests.md).
 
@@ -96,7 +98,11 @@ answer
        |    +-- filed by this node --> signed_approval, and
        |          signed_contract from this node to the app
        +-- app registration --> signed_approval, by the node key, or the
-                                user key with as=user
+       |                        user key with as=user
+       +-- app request, level user --> signed_approval by the user key;
+       |                               as=node: no power
+       +-- app request, level manage_swarm --> signed_approval, by the node
+                                               key, or the user key with as=user
 ```
 
 This node proposes every `signed_contract_proposal` with its node key, whoever signs its contract.
@@ -107,7 +113,7 @@ The entries reach the node that waits on the request, such as the carrier of a j
 
 * id (object_id.sha256, required) – The request's entry ID, as [`user.swarm_requests`](user.swarm_requests.md) streams it.
 * answer (string8, required) – `approve` or `decline`.
-* as (string8, optional) – `node` or `user`: the key that signs the answer. Absent, each kind's own signer: the user key for an `approve` of a join or an expel request, the node key otherwise ([Signers](#signers)).
+* as (string8, optional) – `node` or `user`: the key that signs the answer. Absent, each kind's own signer: the user key for an `approve` of a join request, an expel request or an app request of level `user`, the node key otherwise ([Signers](#signers)).
 
 ## Returned objects
 
@@ -118,16 +124,17 @@ The operation returns one of:
 * An `error_message` reading `swarm state holds no request with this id` if `id` names no stored request.
 * An `error_message` reading `request expired` if the request's `Timeout` has passed.
 * An `error_message` reading `request filed in the future` if the request's `FiledAt` is later than the time of the call.
-* An `error_message` reading `request kind not answerable` if the request is of a kind that has no answer action. The four kinds SwarmState stores have one each, so no stored request is answered this way.
-* An `error_message` reading `no power` if auth does not allow the caller the answer action of the request's kind, for `approve` and for `decline`. The message also answers an `approve` that auth does not allow this node, for an app registration or a contract request, and a request this node filed that this node may not link. It carries the reason after a colon when this node holds no key of the identity the request names, and when an external authority, not a handler, allows the action and the request asks for a permit that no request may ask for. The handler itself refuses such a request with the bare `no power`. It also answers an `approve` of a join or an expel request with `as=node`, a caller that may not choose the user key, and a signer that auth does not allow the approve action.
+* An `error_message` reading `request kind not answerable` if the request is of a kind that has no answer action. The five kinds SwarmState stores have one each, so no stored request is answered this way.
+* An `error_message` reading `no power` if auth does not allow the caller the answer action of the request's kind, for `approve` and for `decline`. The message also answers an `approve` that auth does not allow this node, for an app registration or a contract request, and a request this node filed that this node may not link. It carries the reason after a colon when this node holds no key of the identity the request names, and when an external authority, not a handler, allows the action and the request asks for a permit that no request may ask for. The handler itself refuses such a request with the bare `no power`. It also answers an `approve` of a join request, an expel request or an app request of level `user` with `as=node`, a caller that may not choose the user key, and a signer that auth does not allow the approve action.
 * An `error_message` reading `no signing scheme available for key <user key>: ...` if the answer is signed with the user key and this node can sign with it neither itself nor through a signer binding.
+* An `error_message` reading `the app is not hosted by the filer` if the request is an app request, the answer is `approve`, and SwarmState holds no hosted_app contract from the request's filer to its app.
 * An `error_message` reading `identity expelled from swarm` if the request is a join request and the user has expelled its joiner or its carrier.
 * An `error_message` reading `no proposal of the membership that answers the join request` if the request is a join request and SwarmState holds no proposal of its membership.
 * An `error_message` reading `joiner has not signed its membership` if the request is a join request and the joiner has not signed the proposal.
 * An `error_message` reading `node is already a swarm member` if the request is a join request, SwarmState holds no signature of the user on its proposal, and SwarmState holds a membership of the joiner that is in force.
 * An `error_message` reading `no active contract` or `cannot expel the swarm user` if the request is an expel request and the node has no active contract, or the request's subject is the user.
 * An `error_message` if signing fails or SwarmState refuses the answer.
-* The answer, which SwarmState holds too: for `decline` a `mod.user.signed_decline`; for `approve` of an app registration or a contract request a `mod.user.signed_approval`; for `approve` of a join a `mod.user.contract_signature`; for `approve` of an expel request a `mod.user.signed_expulsion`.
+* The answer, which SwarmState holds too: for `decline` a `mod.user.signed_decline`; for `approve` of an app registration, a contract request or an app request a `mod.user.signed_approval`; for `approve` of a join a `mod.user.contract_signature`; for `approve` of an expel request a `mod.user.signed_expulsion`.
 
 A `mod.user.signed_approval` and a `mod.user.signed_decline` name the request's entry ID as `RequestID`. A `mod.user.contract_signature` names the proposal's entry ID as `ProposalID`. A `mod.user.signed_expulsion` names the expel request's entry ID as `RequestID`.
 

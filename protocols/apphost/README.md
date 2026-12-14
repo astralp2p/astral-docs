@@ -70,6 +70,59 @@ approved, and the app asks for other permits with `apphost.request_contract`.
 `register_self_approve` in `apphost.yaml` lets the host approve its own apps'
 registrations; it is off by default ([Node Policies](../../topics/node-policies.md#the-switch)).
 
+## App requests
+
+An app asks the swarm for a yes or no about something only it understands with
+[`apphost.request_approval`](ops/apphost.request_approval.md). The app is no
+swarm member and signs no entry, so its host files the request in SwarmState as
+a [`mod.apphost.signed_custom_request`](types/mod.apphost.signed_custom_request.md)
+([SwarmState entries](../user/README.md#swarmstate-entries)). The request
+carries an opaque payload of at most 1 KiB, which only the app reads, an
+optional line of at most 120 characters for the approver, and the app's
+[level](types/mod.apphost.approver_level.md): `user` for the user alone, or
+`manage_swarm` for the user or a node that holds
+[ManageSwarm](../user/types/mod.user.manage_swarm_action.md). A host keeps at
+most 4 open app requests for one app and 16 for the node.
+
+An approver answers on any member node with
+[`user.answer_request`](../user/ops/user.answer_request.md), as
+[`mod.apphost.approve_custom_request_action`](types/mod.apphost.approve_custom_request_action.md)
+allows: with the user key for a request of level `user`, and with the user key
+or a holder's node key for a request of level `manage_swarm`. The answer reaches
+the host by the pull of SwarmState. The host, and only the host, then closes the
+request with a
+[`mod.apphost.signed_custom_request_result`](types/mod.apphost.signed_custom_request_result.md)
+that names the first answer it may act on, an approval or a decline, and tells
+the app the outcome: `approved`, `declined` or, when the request's `Timeout`
+passes first, `expired`. A decline the host acts on ends the request, unlike a
+decline of any other request.
+
+```text
+App                             Host          SwarmState              Approver's node
+ |-- apphost.request_approval -->|                |                         |
+ |   level, line, payload        |-- the request->|-- pulled -------------->|
+ |<-- the request's entry ID ----|                |                         |
+ |                               |                |<- user.answer_request --|
+ |                               |<-- pulled -----|   approval or decline   |
+ |<-- the answer ----------------|                |                         |
+ |                               | checks the     |                         |
+ |                               | issuer's power |                         |
+ |                               |-- the result ->|                         |
+ |<-- the result ----------------|                |                         |
+ |-- ack ----------------------->| delivered      |                         |
+```
+
+The host sends the outcome on the open stream of `apphost.request_approval`.
+When that stream is gone, it calls the app back with
+[`apphost.request_answered`](ops/apphost.request_answered.md) until the app acks,
+for up to 24 hours after the request's `Timeout`. An app re-attaches to its
+request at any time with
+[`apphost.request_outcome`](ops/apphost.request_outcome.md). The host counts an
+outcome delivered only on the app's `ack`, keeps that record in its own
+database, never in SwarmState, and picks up every outcome it has not delivered
+after a restart. Delivery is at least once, so the app counts each outcome once
+by the request's entry ID.
+
 ## Node states and the manager
 
 The node's state (`fresh`, `unclaimed` or `claimed`) and its manager belong to

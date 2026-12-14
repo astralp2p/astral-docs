@@ -4,7 +4,8 @@ The unsigned body of an answer of yes to a stored request. Issuer signs it.
 Wrap it in [`mod.user.signed_approval`](mod.user.signed_approval.md) before
 storing or propagating it.
 
-An approval answers an app registration request or a contract request. A join
+An approval answers an app registration request, a contract request or an app
+request. A join
 request and an expel request have none: the user key's signature on the
 membership ([`mod.user.contract_signature`](mod.user.contract_signature.md))
 answers a join, and the signed expulsion answers an expel request.
@@ -19,8 +20,11 @@ answer to a request whose Timeout has passed.
 Which identity may approve a request depends on its kind. The answer action of
 the kind decides: for an app registration,
 [`mod.apphost.approve_app_registration_action`](../../apphost/types/mod.apphost.approve_app_registration_action.md),
-and for a contract request,
-[`mod.user.approve_contract_request_action`](mod.user.approve_contract_request_action.md).
+for a contract request,
+[`mod.user.approve_contract_request_action`](mod.user.approve_contract_request_action.md),
+and for an app request,
+[`mod.apphost.approve_custom_request_action`](../../apphost/types/mod.apphost.approve_custom_request_action.md),
+whose host closes the request with a result that names the approval.
 [`user.answer_request`](../ops/user.answer_request.md) signs an approval of an
 app registration or of a contract request with this node's key, or with the
 user key when the caller names `as=user`. It signs none
