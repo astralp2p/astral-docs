@@ -44,10 +44,11 @@ the swarm of its own user is its [`Local Swarm`](../core-definitions/local-swarm
   |----------------|----------|
   | a [Membership](../protocols/user/README.md#memberships) | links to the swarm's nodes, reads and syncs SwarmState |
   | [ManageUserData](../protocols/user/types/mod.user.manage_user_data_action.md) | also reads objects as itself |
-  | [ManageSwarm](../protocols/user/types/mod.user.manage_swarm_action.md) | also administers the node's network, reads node state, reads and changes every VFS, discovers every service, approves app registrations, contract requests, joins and expel requests, brings nodes in with its node key, and gives management contracts |
+  | [ManageSwarm](../protocols/user/types/mod.user.manage_swarm_action.md) | also administers the node's network, reads node state, reads and changes every VFS, discovers every service, approves app registrations, contract requests and app requests of level `manage_swarm`, holds the approve actions of joins and expel requests on other nodes, brings nodes in with its node key, and gives management contracts |
 
   The claim issues a Membership and both management contracts. A join gives a
-  Membership alone. A node gets and loses a management contract without
+  Membership alone, and no operation yet gives a management contract to a node
+  after it joins (pending operator decision). A node gets and loses a management contract without
   touching its Membership. A management contract ends at its expiry, which is
   no later than the Membership's, or when its holder is expelled: the swarm
   takes back no single management contract.
@@ -234,8 +235,8 @@ the user decides:
    membership first, whose root names the user, then signs the proposal with its node key as the subject of
    the membership, and sends the signature back. The carrier adds it to
    SwarmState.
-3. The user, or a node that holds ManageSwarm, answers on a node that can sign
-   with the user key. The request
+3. The user, the manager, or a caller that may sign as the user answers on a
+   node that can sign with the user key. The request
    reaches that node through SwarmState.
    [`user.swarm_requests`](../protocols/user/ops/user.swarm_requests.md) lists
    every request with its status, and `user.answer_request` answers one.
@@ -288,8 +289,7 @@ $ astral-query user.answer_request -id data1rqceqtcaboxix35pcbnc56b14xkr7q4y8khz
   Membership expires, 365 days after its join request was filed. Its powers
   come from management contracts, not from the join. An expelled node never
   joins again.
-* A carrier refuses a caller that is a swarm member without a membership in
-  force with `caller is already a swarm member`, an expelled node with
+* A carrier refuses an expelled node with
   `identity expelled from swarm`, and a joiner that already has 4 open
   requests with it, or a carrier that holds 64 in all, with `too many open join
   requests`.
@@ -508,8 +508,8 @@ A node updated across several of these changes at once is claimed again once.
 | `user.join`: `unknown identity`, `zero identity` or `cannot join self` | `node` does not resolve, resolves to the anonymous identity, or names this node. | Name a node of the swarm. |
 | `user.join`: `route not found` | The new node knows no route to the carrier, and found none through `nearby` within 3 seconds. | Open a link from the carrier with `nodes.new_link` ([The route between the nodes](#the-route-between-the-nodes)). |
 | `user.join`: `request expired` | The user did not answer within the hour. | Call `user.join` again. |
-| `user.join`: `caller is already a swarm member`, `identity expelled from swarm` or `too many open join requests` | The carrier refuses the join. | Join through another member, or ask the user. |
-| `user.answer_request`: `no power` | The caller may not approve the request, may not choose the user key, or named `-as node` for a join or an expel request. | Answer a join with the user's token, with the manager's token on its node, or as a node that holds ManageSwarm, and with the user key. |
+| `user.join`: `identity expelled from swarm` or `too many open join requests` | The carrier refuses the join. | Join through another member, or ask the user. |
+| `user.answer_request`: `no power` | The caller may not approve the request, may not choose the user key, or named `-as node` for a join, an expel request or an app request of level `user`. | Answer a join with the user's token, or with the manager's token on its node, and with the user key. |
 | `user.answer_request`: `invalid signer: want node or user` | `-as` names neither key. | Name `-as node`, `-as user`, or leave it out. |
 | `user.answer_request`: `joiner has not signed its membership` | The new node has not signed the proposal yet. | Wait for the new node, or have it call `user.join` again. |
 | `user.answer_request`: `node is already a swarm member` | The new node holds a Membership in force, and a second adds nothing. | Decline the request. The node can join again once its Membership expires, 365 days after its join request was filed. An expelled node never joins again. |

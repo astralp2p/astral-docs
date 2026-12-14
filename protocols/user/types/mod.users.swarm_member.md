@@ -1,8 +1,8 @@
 # mod.users.swarm_member
 
 One entry in the swarm membership listing returned by `user.swarm_status`. It
-describes a single node that holds a Membership in force
-([user, Memberships](../README.md#memberships)) from the user.
+describes a single node whose Membership counts in SwarmState
+([user, Memberships](../README.md#memberships)).
 
 ## Fields
 

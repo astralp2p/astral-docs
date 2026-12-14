@@ -20,8 +20,10 @@ request SwarmState does not hold. Who they allow follows the request's
 * `user`: the user alone. The handler is not node-local, so the user may pass
   the permit on with a contract that names the action, and an identity that
   holds it through such a chain may call `user.answer_request`. The answer is
-  still signed with the user key, and the host acts only on an answer whose
-  issuer is the user.
+  still signed with the user key, so such a caller is answered `no power`
+  unless it may also sign as the user
+  ([`user.answer_request`, Signers](../../user/ops/user.answer_request.md#signers)),
+  and the host acts only on an answer whose issuer is the user.
 * `manage_swarm`: the user, by the same handler, and every node that holds
   [ManageSwarm](../../user/types/mod.user.manage_swarm_action.md). The handler
   for a holder is node-local: a holder answers as itself, with its node key,

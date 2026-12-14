@@ -57,7 +57,7 @@ treats:
 | Request | Filed by | Answered by | Action |
 |---------|----------|-------------|--------|
 | [App](../core-definitions/app.md) registration | the node that hosts the app, when an app calls `apphost.register` | the user, every node that holds [ManageSwarm](../protocols/user/types/mod.user.manage_swarm_action.md), the node's manager on its node, and the host itself while [the switch](#the-switch) is on | [`mod.apphost.approve_app_registration_action`](../protocols/apphost/types/mod.apphost.approve_app_registration_action.md) |
-| Join | the carrier, when a node calls `user.join` | the user, every node that holds ManageSwarm, and the node's manager on its node, with the user key; the carrier itself, with its node key, when it holds ManageSwarm and adopts the node | [`mod.user.approve_join_action`](../protocols/user/types/mod.user.approve_join_action.md); for the carrier's own Membership, [`mod.user.adopt_node_action`](../protocols/user/types/mod.user.adopt_node_action.md) |
+| Join | the carrier, when a node calls `user.join` | the user, the node's manager on its node, and a caller that may sign as the user, with the user key; the carrier itself, with its node key, when it holds ManageSwarm and adopts the node | [`mod.user.approve_join_action`](../protocols/user/types/mod.user.approve_join_action.md); for the carrier's own Membership, [`mod.user.adopt_node_action`](../protocols/user/types/mod.user.adopt_node_action.md) |
 
 * [`user.answer_request`](../protocols/user/ops/user.answer_request.md) answers
   a request: `approve` or `decline`. It asks auth for the action of the
@@ -65,17 +65,19 @@ treats:
   refuses. [`user.swarm_requests`](../protocols/user/ops/user.swarm_requests.md)
   lists the requests with their status. The answer is signed with the node key
   or the user key, never with the caller's own key: `-as node` or `-as user`
-  chooses, and a caller that names neither gets the user key for a join or an
-  expel request and the node key otherwise. An approval is checked against its
+  chooses, and a caller that names neither gets the user key for a join, an
+  expel request or an app request of level `user`, and the node key otherwise. An approval is checked against its
   signer when it is read, so the signer must hold the power too.
 * A join is answered with the user key, on a node that can sign with it. The
-  user and every node that holds ManageSwarm may answer it, and a node does not
-  hold that power as itself through its own ManageSwarm. A node with a
+  user and every node that holds ManageSwarm hold the approve action, a node
+  not as itself through its own ManageSwarm, but only the user, the manager and
+  a caller that may sign as the user choose the user key: a holder brings nodes
+  in with `user.adopt` instead (below). A node with a
   Membership alone holds no power over a join. A contract the user or a holder
   signs that names the action hands the right on.
 * The manager answers every request on its own node, by appointment, for a
   query that originates on the node: a join, an expel request, an app
-  registration and a contract request. Its answer carries the node key or the
+  registration, a contract request and an app request. Its answer carries the node key or the
   user key, never its own, and it gets no power that its node and the user
   lack. It answers a join with the user key, held by the node or through a
   signer binding such as a Coldcard's. Only the user, the manager and a caller

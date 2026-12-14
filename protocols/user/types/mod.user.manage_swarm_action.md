@@ -19,8 +19,8 @@ ManageSwarm contract to it that is in force, the node is a member and not
 expelled, and the contract's issuer is the user or a node that holds
 ManageSwarm in turn, at most three node-issued links from the user.
 
-A node that holds ManageSwarm holds these actions as itself, and heads a
-contract chain that passes them on:
+A node that holds ManageSwarm holds these actions as itself, unless an item
+says otherwise, and heads a contract chain that passes them on:
 
 * administering the node's network
   ([`mod.auth.admin_network_action`](../../auth/types/mod.auth.admin_network_action.md));
@@ -42,16 +42,25 @@ contract chain that passes them on:
   ([`mod.apphost.approve_app_registration_action`](../../apphost/types/mod.apphost.approve_app_registration_action.md),
   [`mod.user.approve_contract_request_action`](mod.user.approve_contract_request_action.md)),
   and heading the chain of the contract it issues to answer one;
-* approving join and expel requests
+* the approve actions of join and expel requests
   ([`mod.user.approve_join_action`](mod.user.approve_join_action.md),
   [`mod.user.approve_expel_action`](mod.user.approve_expel_action.md)), and
   introducing and expelling nodes
   ([`mod.user.admin_swarm_action`](mod.user.admin_swarm_action.md)), on every
   node but its own: a node does not hold these actions as itself through its
-  own ManageSwarm. The Membership that answers a join request, and an
-  expulsion, carry the user key's signature, so the holder gives them on a node
-  that can sign with the user key (a ManageSwarm holder's expel: pending
-  operator decision);
+  own ManageSwarm. The Membership that answers a join request carries the user
+  key's signature, and only the user, a node's manager and a caller that may
+  sign as the user choose that key
+  ([`user.answer_request`, Signers](../ops/user.answer_request.md#signers)), so
+  a holder does not answer a join request as itself. An expulsion carries the
+  user key's signature too (a ManageSwarm holder's expel: pending operator
+  decision).
+
+It also does these, which no contract passes on:
+
+* answering app requests of level `manage_swarm` as itself, with its node key
+  ([`mod.apphost.approve_custom_request_action`](../../apphost/types/mod.apphost.approve_custom_request_action.md)),
+  under a node-local handler;
 * bringing nodes in with its node key: when the holder itself or its manager
   calls [`user.adopt`](../ops/user.adopt.md) on the holder
   ([`mod.user.adopt_node_action`](mod.user.adopt_node_action.md)), the holder
@@ -59,7 +68,11 @@ contract chain that passes them on:
   later than its own Membership and ManageSwarm contract
   ([user, Joins](../README.md#joins));
 * issuing a management contract, ManageSwarm or
-  [ManageUserData](mod.user.manage_user_data_action.md), to a member node.
+  [ManageUserData](mod.user.manage_user_data_action.md), to a member node,
+  which SwarmState admits
+  ([user, Management contracts](../README.md#management-contracts)). No
+  operation issues one yet: today only the claim issues management contracts,
+  with the user key (granting one after a join: pending operator decision).
 
 It holds no
 [`mod.auth.see_objects_action`](../../auth/types/mod.auth.see_objects_action.md),

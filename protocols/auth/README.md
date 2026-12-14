@@ -84,7 +84,9 @@ this node: a local caller carrying no identity is routed as the node's own
 identity, so this node does not hold these actions as itself through its own
 ManageSwarm. None of these handlers is node-local, so a contract the user or a
 holder signs delegates them through the walk. The Membership that answers a
-join request, and an expulsion, carry the user key's signature
+join request, and an expulsion, carry the user key's signature (a ManageSwarm
+holder's expel: pending operator decision), so a holder does not answer a join
+request as itself
 ([user, Management contracts](../user/README.md#management-contracts)).
 
 **The manager's answers.** A node-local handler allows the node's appointed
@@ -119,7 +121,7 @@ passes the action on, as for every handler:
 |-----------------|----------------------------|
 | A Membership, acting as itself | [`mod.nodes.connect_action`](../nodes/types/mod.nodes.connect_action.md), [`mod.user.see_swarm_action`](../user/types/mod.user.see_swarm_action.md), [`mod.vfs.read_action`](../vfs/types/mod.vfs.read_action.md) of `/swarmstate` and every path under it on the node's own VFS |
 | ManageUserData | [`mod.auth.see_objects_action`](types/mod.auth.see_objects_action.md) |
-| ManageSwarm | [`mod.auth.admin_network_action`](types/mod.auth.admin_network_action.md), [`mod.auth.see_node_state_action`](types/mod.auth.see_node_state_action.md), [`mod.auth.use_blueprints_action`](types/mod.auth.use_blueprints_action.md), [`mod.vfs.read_action`](../vfs/types/mod.vfs.read_action.md), [`mod.vfs.write_action`](../vfs/types/mod.vfs.write_action.md), [`mod.services.service_discovery_action`](../services/types/mod.services.service_discovery_action.md), [`mod.user.see_swarm_action`](../user/types/mod.user.see_swarm_action.md) through a contract it signs, [`mod.apphost.approve_app_registration_action`](../apphost/types/mod.apphost.approve_app_registration_action.md), [`mod.user.approve_contract_request_action`](../user/types/mod.user.approve_contract_request_action.md), and the swarm administration above |
+| ManageSwarm | [`mod.auth.admin_network_action`](types/mod.auth.admin_network_action.md), [`mod.auth.see_node_state_action`](types/mod.auth.see_node_state_action.md), [`mod.auth.use_blueprints_action`](types/mod.auth.use_blueprints_action.md), [`mod.vfs.read_action`](../vfs/types/mod.vfs.read_action.md), [`mod.vfs.write_action`](../vfs/types/mod.vfs.write_action.md), [`mod.services.service_discovery_action`](../services/types/mod.services.service_discovery_action.md), [`mod.user.see_swarm_action`](../user/types/mod.user.see_swarm_action.md) through a contract it signs, [`mod.apphost.approve_app_registration_action`](../apphost/types/mod.apphost.approve_app_registration_action.md), [`mod.user.approve_contract_request_action`](../user/types/mod.user.approve_contract_request_action.md), [`mod.apphost.approve_custom_request_action`](../apphost/types/mod.apphost.approve_custom_request_action.md) of an app request of level `manage_swarm`, as itself, and the swarm administration above |
 
 No request for permits may ask for the Membership's permit or a management
 permit ([`apphost.request_contract`](../apphost/ops/apphost.request_contract.md)).
@@ -160,7 +162,7 @@ an operation submits its action before it acts.
 * [`mod.auth.use_gateway_action`](types/mod.auth.use_gateway_action.md) – register with the node's gateway, reserve a connection through it, and be forwarded by it
 * [`mod.auth.use_blueprints_action`](types/mod.auth.use_blueprints_action.md) – read and register the node's blueprints
 
-Twenty-one more are declared by the protocols that own them:
+Twenty-two more are declared by the protocols that own them:
 [`mod.user.see_swarm_action`](../user/types/mod.user.see_swarm_action.md),
 [`mod.user.admin_swarm_action`](../user/types/mod.user.admin_swarm_action.md),
 [`mod.user.adopt_node_action`](../user/types/mod.user.adopt_node_action.md),
@@ -171,7 +173,8 @@ Twenty-one more are declared by the protocols that own them:
 [`mod.user.manage_swarm_action`](../user/types/mod.user.manage_swarm_action.md) and
 [`mod.user.manage_user_data_action`](../user/types/mod.user.manage_user_data_action.md)
 in the [`user`](../user/README.md) protocol,
-[`mod.apphost.approve_app_registration_action`](../apphost/types/mod.apphost.approve_app_registration_action.md)
+[`mod.apphost.approve_app_registration_action`](../apphost/types/mod.apphost.approve_app_registration_action.md),
+[`mod.apphost.approve_custom_request_action`](../apphost/types/mod.apphost.approve_custom_request_action.md)
 and
 [`mod.apphost.hosted_app_action`](../apphost/types/mod.apphost.hosted_app_action.md)
 in [`apphost`](../apphost/README.md),

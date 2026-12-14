@@ -71,9 +71,10 @@ The manager:
   not admit it. These are
   [`mod.user.approve_join_action`](../user/types/mod.user.approve_join_action.md),
   [`mod.user.approve_expel_action`](../user/types/mod.user.approve_expel_action.md),
-  [`mod.user.approve_contract_request_action`](../user/types/mod.user.approve_contract_request_action.md)
+  [`mod.user.approve_contract_request_action`](../user/types/mod.user.approve_contract_request_action.md),
+  [`mod.apphost.approve_app_registration_action`](../apphost/types/mod.apphost.approve_app_registration_action.md)
   and
-  [`mod.apphost.approve_app_registration_action`](../apphost/types/mod.apphost.approve_app_registration_action.md).
+  [`mod.apphost.approve_custom_request_action`](../apphost/types/mod.apphost.approve_custom_request_action.md).
   It holds them by appointment, not by contract: no contract chain extends
   them, and no request may ask for them. With them it answers requests with
   [`user.answer_request`](../user/ops/user.answer_request.md), signed with the

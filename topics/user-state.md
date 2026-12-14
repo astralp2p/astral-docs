@@ -53,7 +53,7 @@ or the event that moves the node.
   `unclaimed` node only. The invitation of `user.adopt` arrives over a link,
   which the gate does not judge, so it claims a `fresh` node too.
 * An expired membership stays the node's active contract until the node
-  restarts, so `user.info` still reads `claimed`. The auth index no longer
+  restarts, so `user.info` still reads `claimed`. SwarmState no longer
   counts it, so the node is no member and holds no management power, on itself
   and on every peer. At the next start the node clears the expired contract.
 * An expulsion that another node signs reaches the expelled node only in a

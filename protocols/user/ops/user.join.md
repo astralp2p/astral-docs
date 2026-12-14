@@ -137,7 +137,7 @@ Otherwise the operation returns one of:
 * An `error_message` reading `route not found` if this node knows no route to
   the swarm node after the wait.
 * An `error_message` reading `identity expelled from swarm` if this node holds an expulsion of itself by the user, the issuer of the root of the carrier's chain.
-* An error the carrier's `user.carry_join` answers: `not permitted`, `no active contract`, `identity expelled from swarm`, `caller is already a swarm member`, `too many open join requests` or `request expired`.
+* An error the carrier's `user.carry_join` answers: `not permitted`, `no active contract`, `identity expelled from swarm`, `too many open join requests` or `request expired`.
 * An `error_message` if the carrier cannot be reached, or if signing, storing
   or claiming the membership fails.
 

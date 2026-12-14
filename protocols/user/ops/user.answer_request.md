@@ -38,7 +38,7 @@ An answer is signed with this node's key or with the user key. `as` names the ke
 
 Any other value is answered `invalid signer: want node or user`.
 
-Three callers may choose the user key, explicitly or as the default of a join or an expel request:
+Three callers may choose the user key, explicitly or as the default of a join request, an expel request or an app request of level `user`:
 
 * the user;
 * this node's manager, for a query that originates on this node;

@@ -14,9 +14,11 @@ allows this node's appointed [manager](../../sys/README.md#manager), for a query
 action by appointment, and no contract passes that on. This node does not hold it as itself through its own ManageSwarm, since a
 local caller carrying no identity is routed as the node's own identity. The
 handler is not node-local, so a contract the user or a holder signs may pass
-the permit on. Approving signs the membership with the user key, whoever
-calls, and writes no
-[`mod.user.approval`](mod.user.approval.md). A node that holds ManageSwarm
+the permit on. Approving signs the membership with the user key and writes no
+[`mod.user.approval`](mod.user.approval.md). Only the user, this node's manager
+and a caller that may sign as the user choose that key; any other caller that
+holds the action is answered `no power`
+([`user.answer_request`, Signers](../ops/user.answer_request.md#signers)). A node that holds ManageSwarm
 brings a node in with its node key through
 [`user.adopt`](../ops/user.adopt.md), under
 [`mod.user.adopt_node_action`](mod.user.adopt_node_action.md): that path

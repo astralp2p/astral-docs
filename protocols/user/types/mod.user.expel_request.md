@@ -3,7 +3,8 @@
 The unsigned body of a request to expel Subject from the swarm. FiledBy, a
 member, signs it. Only the user key carries it out, by
 signing a [`mod.user.signed_expulsion`](mod.user.signed_expulsion.md) that names
-Subject and names the request as its `RequestID`. Wrap it in
+Subject and names the request as its `RequestID` (a ManageSwarm holder's
+expel: pending operator decision). Wrap it in
 [`mod.user.signed_expel_request`](mod.user.signed_expel_request.md) before
 storing or propagating it.
 

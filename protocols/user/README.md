@@ -44,7 +44,7 @@ synchronise SwarmState in both directions, with no contract pushed. `user.expel`
 SwarmState; the list of bans is inspectable via `user.list_expelled`. Banned
 nodes hold a `mod.user.signed_expulsion`. A node asks for a ban with
 [`user.file_expel_request`](ops/user.file_expel_request.md), which files an
-expel request that the user, or a node that holds ManageSwarm, approves with
+expel request that is answered with
 [`user.answer_request`](ops/user.answer_request.md).
 
 The user module applies no admission policy. A join, an app's registration, the
@@ -231,11 +231,14 @@ result, and a contract's authority is its own two signatures
 [`user.answer_request`](ops/user.answer_request.md) answers a request on a
 node, signed with that node's key or with the user key, never with the caller's
 own. Its `as` argument names the key, and each kind has its own default: the
-user key for joins and expel requests, the node key for the rest and for every
-decline. The caller needs the approve action of the request's kind: the user,
-every node that holds ManageSwarm on every node but its own, an identity that
-holds the action through a contract chain from either, and the node's
-appointed manager for a query that originates on the node. The manager holds
+user key for joins, expel requests and app requests of level `user`; the node
+key for app registrations, contract requests, app requests of level
+`manage_swarm`, and every decline. The caller needs the approve action of the
+request's kind, as the action's page states it: the user; every node that
+holds ManageSwarm, for joins and expel requests on every node but its own, and
+for app requests only of level `manage_swarm`; an identity that holds the
+action through a contract chain from either; and the node's appointed manager
+for a query that originates on the node. The manager holds
 every approve action by appointment, never by contract, and gets no power that
 its node and the user lack. Only the user, the manager and a caller that may
 sign as the user choose the user key
@@ -258,14 +261,14 @@ for.
   the filer, and the approving node's signature on that contract. With the user
   key the contract is from the user, and the user key signs the approval and the
   contract. The filer signs it as subject ([App grants](#app-grants)).
-* A join request is approved by the user, by a node that holds ManageSwarm, or
-  by the manager, with the user key's signature on the Membership that the
-  carrier proposed. It has no approval ([Joins](#joins)). A Membership that a carrier
+* A join request is approved with the user key's signature on the Membership
+  that the carrier proposed, so by the user, by the manager or by a caller
+  that may sign as the user. It has no approval ([Joins](#joins)). A Membership that a carrier
   issues when it adopts the joiner is signed by the carrier, needs no answer,
   and is still the request's result.
-* An expel request is approved by the user, by a node that holds
-  ManageSwarm, or by the manager, with a `mod.user.signed_expulsion` that the
-  user key signs and that names the request.
+* An expel request is approved with a `mod.user.signed_expulsion` that the
+  user key signs and that names the request (a ManageSwarm holder's expel:
+  pending operator decision).
 * An app request is approved with a `mod.user.signed_approval`, by the user key
   for a request of level `user`, and by the user key or the node key of a node
   that holds ManageSwarm for a request of level `manage_swarm`. The host then
@@ -396,10 +399,9 @@ relaying and hosting in the swarm, reading and syncing SwarmState as itself
 joins and filing requests. Every power beyond that is a management contract
 ([Management contracts](#management-contracts)).
 
-**Who issues.** The user key issues a Membership when the user, or a node that
-holds ManageSwarm, approves a join request on a node that can sign with the
-user key: the approval is the user key's signature on the Membership
-([Joins](#joins)). A node that holds ManageSwarm also issues a Membership
+**Who issues.** The user key issues a Membership when a join request is
+approved on a node that can sign with the user key: the approval is the user
+key's signature on the Membership ([Joins](#joins)). A node that holds ManageSwarm also issues a Membership
 itself, signed with its node key, when the node or its manager brings a node in
 with [`user.adopt`](ops/user.adopt.md). No other node issues one.
 
@@ -440,7 +442,7 @@ node gets and loses each without touching its Membership. There are two:
 
 | Contract | Permit | Word | Gives |
 |----------|--------|------|-------|
-| ManageSwarm | [`mod.user.manage_swarm_action`](types/mod.user.manage_swarm_action.md) | `manage_swarm` | Approving joins, expel requests, app registrations and contract requests; bringing nodes in with its node key, introducing and expelling nodes; administering the network, reading node state, reading and changing every VFS, discovering every service, using blueprints, reading the swarm through a contract; issuing management contracts |
+| ManageSwarm | [`mod.user.manage_swarm_action`](types/mod.user.manage_swarm_action.md) | `manage_swarm` | Approving app registrations, contract requests and app requests of level `manage_swarm`; on every node but its own, the approve actions of joins and expel requests, and introducing and expelling nodes; bringing nodes in with its node key; administering the network, reading node state, reading and changing every VFS, discovering every service, using blueprints, reading the swarm through a contract; issuing management contracts |
 | ManageUserData | [`mod.user.manage_user_data_action`](types/mod.user.manage_user_data_action.md) | `manage_user_data` | Reading objects |
 
 No handler answers a management permit itself. The handler of each concrete
@@ -455,7 +457,10 @@ on through a contract it signs depends on that handler, as for every action
 * **Who issues.** The user key, or a node that holds ManageSwarm. A node that
   holds ManageUserData alone issues none.
   [`user.bootstrap`](ops/user.bootstrap.md) issues both, with the Membership, to
-  the node it claims.
+  the node it claims. No operation issues one to a member after it joins:
+  today only the claim issues management contracts, also when it restores a
+  node from the user's words (granting one after a join: pending operator
+  decision).
 * **Admission.** SwarmState admits a management contract once it holds a
   Membership of its subject that expires no earlier than the contract. A
   contract a node issued also needs a Membership of its issuer and a
@@ -473,12 +478,15 @@ on through a contract it signs depends on that handler, as for every action
   holds ManageSwarm, because its own contract expired or it was expelled. No entry takes back a
   single management contract.
 
-A node that holds ManageSwarm approves join and expel requests, and introduces
-and expels nodes, on every node but its own. The Membership that answers a
-join request, and an expulsion, carry the user key's signature, so a holder
-gives them on a node that can sign with the user key (a ManageSwarm holder's
-expel: pending operator decision). A holder also brings nodes in without the
-user key: [`user.adopt`](ops/user.adopt.md) on the holder, called by the holder
+A node that holds ManageSwarm holds the approve actions of join and expel
+requests, and [`mod.user.admin_swarm_action`](types/mod.user.admin_swarm_action.md),
+on every node but its own. The Membership that answers a join request carries
+the user key's signature, and only the user, the node's manager and a caller
+that may sign as the user choose that key
+([`user.answer_request`, Signers](ops/user.answer_request.md#signers)), so a
+holder does not answer a join request as itself. An expulsion carries the user
+key's signature too (a ManageSwarm holder's expel: pending operator decision).
+A holder brings nodes in without the user key: [`user.adopt`](ops/user.adopt.md) on the holder, called by the holder
 itself or its manager, makes the holder the issuer of the new node's
 Membership, signed with its node key ([Joins](#joins)).
 
@@ -581,10 +589,10 @@ the joiner (below).
    the joiner that carries the member permit alone.
 2. The joiner checks that the proposal is its Membership, signs the contract as
    subject, and sends the signature back. The carrier adds it to SwarmState.
-3. The user, or a node that holds ManageSwarm, approves the join request with
-   [`user.answer_request`](ops/user.answer_request.md) on a node that can sign
-   with the user key. The answer is the user key's signature on the same
-   contract.
+3. The user, the manager, or a caller that may sign as the user approves the
+   join request with [`user.answer_request`](ops/user.answer_request.md) on a
+   node that can sign with the user key. The answer is the user key's
+   signature on the same contract.
    Before the joiner's signature is in the set, the answer is `joiner has not
    signed its membership`. When the carrier issues the contract, the carrier
    signs it instead, as its issuer, with its node key, and no answer is needed.
@@ -648,10 +656,9 @@ re-attaches to the same open request and receives the same membership body.
 * The carrier signs no membership, except as its issuer when it adopts the
   joiner as a holder: otherwise the answer decides whether the joiner receives
   one.
-* The carrier refuses a joiner the user has expelled, and a joiner that the
-  auth index counts as a member while SwarmState holds no membership of it in
-  force. It files at most 4 open join requests for one joiner and 64 in all,
-  and answers `too many open join requests` beyond that.
+* The carrier refuses a joiner the user has expelled. It files at most 4 open
+  join requests for one joiner and 64 in all, and answers `too many open join
+  requests` beyond that.
 * The membership's `RequestID` is the join request's entry ID. A request that
   the user does not answer within its hour expires, and the joiner calls again to
   file a new one.
@@ -668,9 +675,9 @@ contract passes on. The caller decides who issues the Membership:
 
 * The user: the user issues it. When the member can sign with the user key, it
   answers the request in the same call, which is the user's approval.
-  Otherwise the request stays open until the user, or a node that holds
-  ManageSwarm, approves it with `user.answer_request` on a node that can sign
-  with the user key.
+  Otherwise the request stays open until it is approved with
+  `user.answer_request` on a node that can sign with the user key, as in step
+  (3) above.
 * The member itself or its manager, on a member that holds ManageSwarm: the
   member issues it. The member proposes the contract with itself as issuer,
   expiring no later than its own Membership and ManageSwarm contract, and signs

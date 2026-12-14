@@ -24,8 +24,11 @@ active contract under which the node operates.
   ([user, Memberships](../README.md#memberships)). Null unless `State` is
   `claimed`.
 
-`User` is the last field, so the fields before it keep their binary layout. A
-`mod.user.info` written without it decodes with `User` null.
+`User` is the last field, so the fields before it keep their binary layout,
+and a decoder that predates `User` reads them and skips it, in binary and in
+JSON. A JSON `mod.user.info` written without `User` decodes with `User` null.
+A binary `mod.user.info` written without `User` does not decode with this
+layout: it reads as a truncated object.
 
 ## Example
 

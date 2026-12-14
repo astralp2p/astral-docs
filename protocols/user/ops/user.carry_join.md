@@ -32,7 +32,6 @@ The operation returns one of:
 * An `error_message` reading `not permitted` if the caller holds no link to this node.
 * An `error_message` reading `no active contract` if this node has no active contract.
 * An `error_message` reading `identity expelled from swarm` if the user has expelled the caller.
-* An `error_message` reading `caller is already a swarm member` if the caller is a member of the swarm and SwarmState holds no membership of it in force.
 * An `error_message` reading `too many open join requests` if a new request would pass a cap.
 * An `error_message` reading `request expired` if the request's `Timeout` passes before SwarmState holds the caller's membership.
 * An `error_message` if the request or the proposal cannot be filed, or the caller's signature cannot be added.
