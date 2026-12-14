@@ -4,19 +4,25 @@ Claim this node, which has no active contract, for a user in one call. The user'
 from BIP-39 words along the path `m/1791'/0'/0'/0/0`, the path a Coldcard
 derives its Astral key on. The words arrive in the input stream, or the node
 generates 24 words when `generate` is set. With `key`, the node reads no words
-and the user is the identity `key` names. The node signs the claim contract as
-the user, with the derived key held in memory, and as itself. The node then
-validates the contract, stores and indexes the user's private key, stores the
-words as a [`mod.user.mnemonic`](../types/mod.user.mnemonic.md), stores the
-contract, and sets the contract as the active contract. Last, the node issues
+and the user is the identity `key` names. The node signs the three claim
+contracts as the user, with the derived key held in memory, and as itself. The
+node then validates the Membership, stores and indexes the user's private key,
+stores the words as a [`mod.user.mnemonic`](../types/mod.user.mnemonic.md),
+stores the three contracts, and sets the Membership as the active contract.
+Last, the node issues
 an access token for the user. The reply is a
 [`mod.user.bootstrap_result`](../types/mod.user.bootstrap_result.md).
 
 `user.bootstrap` is the one-call form of [node setup](../../../topics/user-and-swarm.md#one-call). The claim
-contract is a `privileged` membership from the user to this node, with
-one permit, no constraints and no `RequestID`. It expires 365 days after the
-call. The node signs it inside the operation and never through
-[`auth.sign_contract`](../../auth/ops/auth.sign_contract.md).
+is three contracts from the user to this node: a
+[Membership](../README.md#memberships), a
+[ManageSwarm](../types/mod.user.manage_swarm_action.md) contract and a
+[ManageUserData](../types/mod.user.manage_user_data_action.md) contract
+([Management contracts](../README.md#management-contracts)). Each carries one
+permit, with no constraints and no `RequestID`, and all three expire 365 days
+after the call. The node signs them inside the operation and never through
+[`auth.sign_contract`](../../auth/ops/auth.sign_contract.md). A node restored
+from the words gets the same three.
 
 The node refuses the query in these cases, in this order:
 
@@ -29,22 +35,23 @@ The node refuses the query in these cases, in this order:
   local caller that presents no identity is rewritten to the node's identity.
   The manager calls with its App token.
 
-The node signs the claim contract as the node, whether the caller is the node
+The node signs the claim contracts as the node, whether the caller is the node
 or the manager. A user the node has had claims it again once its contract has
 expired or is cleared.
 
 With `key`, the node claims itself for the user that `key` names. It reads no
 words, derives no key and stores no key and no words. It signs the claim
-contract as the user through the signer that holds the user's key:
+contracts as the user through the signer that holds the user's key:
 
 * A key that the node indexes signs at once, so the node or the manager may
   claim the node again for that user.
 * A key that a signer holds, registered with
   [`crypto.register_signer`](../../crypto/ops/crypto.register_signer.md), such
-  as a [Coldcard](../../coldcard/README.md)'s, signs after the device asks for a press. The call waits for the
-  press, 5 minutes by default (`signer_timeout` in `crypto.yaml`), and does not
-  retry. A press that does not come answers an error and leaves the node
-  `unclaimed`.
+  as a [Coldcard](../../coldcard/README.md)'s, signs each contract after the
+  device asks for a press: three presses. The call waits for each press, 5
+  minutes by default (`signer_timeout` in `crypto.yaml`), and does not retry. A
+  press that does not come, or a declined one, answers an error, stores none of
+  the three contracts and leaves the node `unclaimed`.
 
 `key` excludes `generate` and `passphrase`: a call that names them with `key`
 is answered `key excludes generate and passphrase`. The reply holds `key` as its
@@ -69,7 +76,8 @@ The default gate admits `user.bootstrap` on an `unclaimed` node from a session
 with a token, and refuses it on a `fresh` node and from a session without a
 token.
 
-Nothing changes on the node before the claim contract is validated. A failure
+Nothing changes on the node before the user signed all three claim contracts
+and the Membership is validated. A failure
 after the user's private key is stored leaves the node without an active contract and
 holding the key; a repeat call with the same words completes the claim. The node keeps the
 user's private key after the claim. A failure to issue the access token leaves
@@ -105,7 +113,7 @@ Otherwise the operation returns one of:
   if `key` is given and no signer holds the key: the node indexes no
   `mod.crypto.private_key` for it and no `crypto.register_signer` binding holds
   it.
-* An `error_message` carrying the signer's own reason if the signer refuses the
+* An `error_message` carrying the signer's own reason if the signer refuses a
   claim contract or does not answer in time, such as a press declined on the
   device.
 * An `error_message` reading `user key derivation requires the bip137sig module`

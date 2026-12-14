@@ -19,11 +19,11 @@ for no action: it answers the active contract to every caller that holds a
 direct link to the node.
 
 Two handlers decide it, and only on a node with an active contract. One allows
-the user identity, this node and every `privileged` node of the swarm,
-and is not node-local, so a contract the user or a Privileged node signs may
-pass the permit on. The other allows every current member of the
-swarm, of any tier, acting as itself. It is node-local, so a member passes the
-permit on to nobody.
+the user identity, this node and every node of the swarm that holds
+[ManageSwarm](mod.user.manage_swarm_action.md), and is not node-local, so a
+contract the user or a holder signs may pass the permit on. The other allows
+every current member of the swarm, by its Membership alone, acting as itself.
+It is node-local, so a member passes the permit on to nobody.
 
 A permit carrying constraints is refused. This action evaluates no constraint,
 so honouring a narrowed permit would grant it in full.

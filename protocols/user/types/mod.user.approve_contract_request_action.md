@@ -7,20 +7,20 @@ evaluating the request the auth module matches a permit to the action by object
 type.
 
 [`user.answer_request`](../ops/user.answer_request.md) asks for it for the
-caller when it answers a contract request, `approve` or `decline`. A Privileged
-node asks for it for itself when it answers a request on its own. The handler
-allows the user and every node that holds a `privileged` membership
-([tier](mod.user.tier.md)), when all of these hold:
+caller when it answers a contract request, `approve` or `decline`. A node that
+holds [ManageSwarm](mod.user.manage_swarm_action.md) asks for it for itself
+when it answers a request on its own. The handler allows the user and every
+node that holds ManageSwarm, when all of these hold:
 
 * The actor did not file the request.
-* The request's filer holds an active membership.
+* The request's filer holds a Membership in force.
 * Each permit of the request is one that a request may ask for
   ([`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md)),
   and the actor or this node may issue its action, as the issuer of a contract
   link.
 
-The handler is not node-local, so the user or a Privileged node may pass the
-permit on with a contract that names the action.
+The handler is not node-local, so the user or a node that holds ManageSwarm may
+pass the permit on with a contract that names the action.
 
 A permit carrying constraints is refused. This action evaluates no constraint.
 

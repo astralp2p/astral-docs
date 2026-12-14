@@ -1,17 +1,17 @@
 # mod.user.expel_request
 
 The unsigned body of a request to expel Subject from the swarm. FiledBy, a
-member of any tier, signs it. Only the user key carries it out, by
+member, signs it. Only the user key carries it out, by
 signing a [`mod.user.signed_expulsion`](mod.user.signed_expulsion.md) that names
 Subject and names the request as its `RequestID`. Wrap it in
 [`mod.user.signed_expel_request`](mod.user.signed_expel_request.md) before
 storing or propagating it.
 
-SwarmState admits it once FiledBy is a member of the swarm, whatever its tier. The signed
+SwarmState admits it once FiledBy is a member of the swarm. The signed
 expulsion fulfils the request
 ([`mod.user.request_status`](mod.user.request_status.md)). The answer action
-[`mod.user.approve_expel_action`](mod.user.approve_expel_action.md) allows the
-user alone to approve it. [`user.file_expel_request`](../ops/user.file_expel_request.md)
+[`mod.user.approve_expel_action`](mod.user.approve_expel_action.md) names who
+may approve it. [`user.file_expel_request`](../ops/user.file_expel_request.md)
 files it, and [`user.answer_request`](../ops/user.answer_request.md) approves it.
 
 ## Fields

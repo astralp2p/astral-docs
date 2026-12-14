@@ -43,7 +43,7 @@ or the event that moves the node.
   request from [`user.carry_join`](../protocols/user/ops/user.carry_join.md), so
   a tier never changes while the membership is in force. A node whose
   membership expired joins again, after a restart, at the tier it asks for.
-  [`mod.user.tier`](../protocols/user/types/mod.user.tier.md) lists what each
+  [user, Memberships](../protocols/user/README.md#memberships) lists what each
   tier may do.
 * Under the default gate, `user.bootstrap` and `user.join` run on an
   `unclaimed` node only. The invitation of `user.adopt` arrives over a link,

@@ -24,8 +24,9 @@ issues the contract is checked separately.
 A request is answered with an approval or a decline. The answer action
 [`mod.user.approve_contract_request_action`](mod.user.approve_contract_request_action.md)
 names who may approve it. [`user.answer_request`](../ops/user.answer_request.md)
-approves it, and a Privileged node approves a request of a Privileged filer on
-its own.
+approves it, and a node that holds
+[ManageSwarm](mod.user.manage_swarm_action.md) approves a request of a filer
+that holds ManageSwarm on its own.
 
 ## Fields
 

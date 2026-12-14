@@ -33,7 +33,7 @@ the swarm of its own user is its [`Local Swarm`](../core-definitions/local-swarm
   user to the node that both the user key and the node signed, with one tier
   permit. Only the user adds nodes, so the user key is the issuer of every
   membership. The claim contract is one.
-* A membership names the node's [tier](../protocols/user/types/mod.user.tier.md),
+* A membership names the node's [tier](../protocols/user/README.md#memberships),
   fixed when the node joins:
 
   | Tier | The node |

@@ -117,17 +117,16 @@ an operation submits its action before it acts.
 * [`mod.auth.use_gateway_action`](types/mod.auth.use_gateway_action.md) – register with the node's gateway, reserve a connection through it, and be forwarded by it
 * [`mod.auth.use_blueprints_action`](types/mod.auth.use_blueprints_action.md) – read and register the node's blueprints
 
-Twenty-one more are declared by the protocols that own them:
+Twenty more are declared by the protocols that own them:
 [`mod.user.see_swarm_action`](../user/types/mod.user.see_swarm_action.md),
 [`mod.user.admin_swarm_action`](../user/types/mod.user.admin_swarm_action.md),
 [`mod.apphost.approve_app_registration_action`](../apphost/types/mod.apphost.approve_app_registration_action.md),
 [`mod.user.approve_contract_request_action`](../user/types/mod.user.approve_contract_request_action.md),
 [`mod.user.approve_join_action`](../user/types/mod.user.approve_join_action.md),
 [`mod.user.approve_expel_action`](../user/types/mod.user.approve_expel_action.md),
-[`mod.user.expel_action`](../user/types/mod.user.expel_action.md),
 [`mod.user.member_action`](../user/types/mod.user.member_action.md),
-[`mod.user.trusted_action`](../user/types/mod.user.trusted_action.md) and
-[`mod.user.privileged_action`](../user/types/mod.user.privileged_action.md)
+[`mod.user.manage_swarm_action`](../user/types/mod.user.manage_swarm_action.md) and
+[`mod.user.manage_user_data_action`](../user/types/mod.user.manage_user_data_action.md)
 in the [`user`](../user/README.md) protocol,
 [`mod.nodes.relay_for_action`](../nodes/types/mod.nodes.relay_for_action.md) and
 [`mod.nodes.connect_action`](../nodes/types/mod.nodes.connect_action.md) in

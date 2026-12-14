@@ -6,11 +6,13 @@ to the action by object type.
 
 [`user.expel`](../ops/user.expel.md), [`user.adopt`](../ops/user.adopt.md) and
 [`user.introduce`](../ops/user.introduce.md) ask for it, with the node the call
-acts on as Subject. The handler allows the actor only when it is the user identity. The
-handler is not node-local, so a contract the user signs may pass the permit on
-through the ordinary walk ([auth, Authority in a swarm](../../auth/README.md#authority-in-a-swarm)).
-A `privileged` membership does not carry it: only the user adds and
-expels nodes.
+acts on as Subject. The handler allows the user identity, and every node that
+holds [ManageSwarm](mod.user.manage_swarm_action.md) other than this node. A
+Membership alone does not carry it. This node does not hold it as itself
+through its own ManageSwarm, since a local caller carrying no identity is
+routed as the node's own identity. The handler is not node-local, so a contract
+the user or a holder signs may pass the permit on through the ordinary walk
+([auth, Authority in a swarm](../../auth/README.md#authority-in-a-swarm)).
 
 Subject declares the noun a call touches. It is not evaluated. A
 permit carrying constraints is refused, so honouring a narrowed permit would

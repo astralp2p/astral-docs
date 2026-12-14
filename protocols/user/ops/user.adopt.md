@@ -1,22 +1,22 @@
 # user.adopt
 
-Bring `node`, a node without an active contract, into the swarm of this node's user, through this node as its carrier. The caller must hold [`mod.user.admin_swarm_action`](../types/mod.user.admin_swarm_action.md) over `node`. The user holds it, and an identity holds it only through a contract chain from the user (a `privileged` membership does not grant it). This node asks `node`, as itself, to run [`user.join`](user.join.md) through this node, and carries the join with [`user.carry_join`](user.carry_join.md). The reply is the membership, which `node` holds as its active contract.
+Bring `node`, a node without an active contract, into the swarm of this node's user, through this node as its carrier. The caller must hold [`mod.user.admin_swarm_action`](../types/mod.user.admin_swarm_action.md) over `node`. The user holds it, every node that holds [ManageSwarm](../types/mod.user.manage_swarm_action.md) holds it on every node but its own, and an identity holds it only through a contract chain from either. A Membership alone does not grant it. This node asks `node`, as itself, to run [`user.join`](user.join.md) through this node, and carries the join with [`user.carry_join`](user.carry_join.md). The reply is the membership, which `node` holds as its active contract.
 
 The adoption is a join that the carrier starts. It adds no entry and no signature of its own: `node` signs the proposal of its membership, and the user signs the approval ([Joins](../README.md#joins)).
 
 The operation runs in these steps:
 
 1. This node resolves `node` and looks for a route to it, as [`user.join`](user.join.md) does for its carrier: a link to `node`, or an endpoint this node resolves for it, is a route, and otherwise this node broadcasts a [`mod.nearby.scan_message`](../../nearby/types/mod.nearby.scan_message.md) and waits up to 3 seconds, or to the query's deadline when that comes first. A route that this node does not find comes from [`nodes.add_endpoint`](../../nodes/ops/nodes.add_endpoint.md) or [`nodes.new_link`](../../nodes/ops/nodes.new_link.md) on this node.
-2. This node sends `node` a `user.join` query as itself, with this node as the carrier and `tier`. `node` admits it as an invitation ([user.join, Invitation](user.join.md#invitation)) when it arrives over a link from the carrier it names, while `node` holds no active contract and its nearby mode is not Silent.
+2. This node sends `node` a `user.join` query as itself, with this node as the carrier. `node` admits it as an invitation ([user.join, Invitation](user.join.md#invitation)) when it arrives over a link from the carrier it names, while `node` holds no active contract and its nearby mode is not Silent.
 3. The join runs as `user.join` describes it. `node` calls [`user.carry_join`](user.carry_join.md) on this node, which files the join request for `node` and a proposal of its membership, and `node` signs the proposal. Before it signs, `node` reads this node's membership, and a node that holds an expulsion of itself by the user, the issuer of that membership, refuses the join with `identity expelled from swarm`. The request and the proposal are filed by then and stay in SwarmState.
-4. The user approves the request with [`user.answer_request`](user.answer_request.md). When the caller is the user and this node can sign with the user key, this node answers the request itself as soon as `node` has signed, and the call is the user's approval. A key that a signer holds, such as a Coldcard's, signs after the user presses the device. In any other case the request stays open until the user answers it on a node that can sign with the user key: a caller that is not the user, and a node that does not hold the key.
+4. The user approves the request with [`user.answer_request`](user.answer_request.md). When the caller is the user and this node can sign with the user key, this node answers the request itself as soon as `node` has signed, and the call is the user's approval. A key that a signer holds, such as a Coldcard's, signs after the user presses the device. In any other case the request stays open until the user, or a node that holds ManageSwarm, approves it on a node that can sign with the user key: a caller that is not the user, and a node that does not hold the key.
 5. With both signatures in SwarmState, this node hands `node` its membership. `node` stores it, claims itself with it and answers it to this node, which returns it.
 
 The operation ends in these cases:
 
 * The user's answer completes the membership: this node returns it.
 * The request's `Timeout`, 1 hour after its `FiledAt`, passes before then: the operation answers `request expired`.
-* The caller disconnects: the operation stops and keeps no state. The request stays in SwarmState, and the user may still answer it until its `Timeout`. The next `user.adopt` of `node` at the same tier re-attaches to the same request.
+* The caller disconnects: the operation stops and keeps no state. The request stays in SwarmState, and the user may still answer it until its `Timeout`. The next `user.adopt` of `node` re-attaches to the same request.
 * `node` refuses the invitation, or its join ends with an error.
 
 A decline of the request does not end the operation: the user may still approve the request until its `Timeout`.
@@ -33,7 +33,6 @@ Right after a start the operation waits until this node has loaded SwarmState be
 * The caller is not authorized: answered `not permitted`. `node` is resolved before the caller is authorized.
 * This node holds a ban of `node`, because the user has expelled it: answered `identity expelled from swarm`.
 * SwarmState holds a membership of `node` that is in force: answered `node is already a swarm member`.
-* `tier` names no tier: answered `invalid tier: want member, trusted or privileged`.
 
 `node` can still refuse the invitation: it answers `node already claimed` when it holds an active contract, whoever the user is, and `not permitted` when its nearby mode is Silent. A node that holds an expulsion of itself by the user whose swarm it is asked to join admits the invitation and refuses the join in step 3 with `identity expelled from swarm`, after this node has filed the request and the proposal. A refusal reaches the caller as the error `node` answers to `user.join`.
 
@@ -85,7 +84,6 @@ The call takes branch [A] when the caller is the user and this node holds the us
 ## Arguments
 
 * node (string8, required) – The node to bring into the swarm, as a hex public key or a name, resolved as [`dir.resolve`](../../dir/ops/dir.resolve.md) does.
-* tier (string8) – The tier of the membership: `member` (the default), `trusted` or `privileged`. The user approves a membership of this tier, or declines.
 * in (string) – Optional input stream format (e.g. `json`).
 * out (string) – Optional output stream format (e.g. `json`).
 
@@ -100,7 +98,6 @@ The operation returns one of:
 * An `error_message` reading `not permitted` if the caller is not authorized.
 * An `error_message` reading `identity expelled from swarm` if this node holds a ban of `node`.
 * An `error_message` reading `node is already a swarm member` if SwarmState holds a membership of `node` that is in force.
-* An `error_message` reading `invalid tier: want member, trusted or privileged` if `tier` names no tier.
 * An `error_message` reading `route not found` if this node knows no route to `node` after the wait.
 * An error that `user.join` answers on `node`: `node already claimed`, `not permitted`, `identity expelled from swarm`, `carrier shows no membership of its own`, `membership does not match the join`, `carrier ended the join without a membership`, `too many open join requests` or `request expired`, with the text it has there.
 * An `error_message` if `node` cannot be reached, or if answering the request fails.
@@ -111,6 +108,6 @@ The operation returns one of:
 The user adopts a node on a node that holds the user key. The call approves the request:
 
 ```shellsession
-$ astral-query user.adopt -node 02c4... -tier member -out json
+$ astral-query user.adopt -node 02c4... -out json
 {"Type":"mod.auth.signed_contract","Object":{...}}
 ```

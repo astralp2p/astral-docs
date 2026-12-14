@@ -6,13 +6,17 @@ for the actor to approve a
 evaluating the request the auth module matches a permit to the action by object
 type.
 
-The handler allows the actor only when it is the user. Only the user expels, so
-no tier is authorized. The handler is not node-local, so a contract the user
-signs may pass the permit on.
+The handler allows the user, and every node that holds
+[ManageSwarm](mod.user.manage_swarm_action.md) other than this node. A
+Membership alone does not carry the action. This node does not hold it as
+itself through its own ManageSwarm, since a local caller carrying no identity is
+routed as the node's own identity. The handler is not node-local, so a contract
+the user or a holder signs may pass the permit on.
 [`user.answer_request`](../ops/user.answer_request.md) asks for it for the
 caller when it answers an expel request, `approve` or `decline`. An `approve`
 signs the [`mod.user.signed_expulsion`](mod.user.signed_expulsion.md) of the
-request's subject with the user key.
+request's subject with the user key (a ManageSwarm holder's expel: pending
+operator decision).
 
 No request for permits may ask for this action
 ([`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md)).

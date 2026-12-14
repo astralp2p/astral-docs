@@ -4,8 +4,8 @@ Join the swarm of a user through `node`, a member of that swarm, its carrier. Th
 
 The join runs in these steps, each on an object that `node` sends:
 
-1. `node` sends its own membership, a [`mod.auth.signed_contract`](../../auth/types/mod.auth.signed_contract.md). This node accepts it when its subject is `node`, it carries one tier permit, and both signatures verify. Any other membership ends the join with `carrier shows no membership of its own`. The issuer of the membership is the user whose swarm this node joins. A node that holds an expulsion of itself by that user ends the join with `identity expelled from swarm`.
-2. `node` sends the `mod.user.signed_join_request` it filed for this node, then a `mod.user.signed_contract_proposal`, the proposal of this node's membership. This node signs the contract of the proposal with its node key, as subject, and sends the signature back. It signs only a contract that the user issues, with this node as subject, the permit of `tier` alone, and the join request as `RequestID`. Any other proposal ends the join with `membership does not match the join`.
+1. `node` sends its own membership, a [`mod.auth.signed_contract`](../../auth/types/mod.auth.signed_contract.md). This node accepts it when its subject is `node`, it is a Membership, carrying the member permit alone, and both signatures verify. Any other membership ends the join with `carrier shows no membership of its own`. The issuer of the membership is the user whose swarm this node joins. A node that holds an expulsion of itself by that user ends the join with `identity expelled from swarm`.
+2. `node` sends the `mod.user.signed_join_request` it filed for this node, then a `mod.user.signed_contract_proposal`, the proposal of this node's membership. This node signs the contract of the proposal with its node key, as subject, and sends the signature back. It signs only a contract that the user issues, with this node as subject, the member permit alone, and the join request as `RequestID`. Any other proposal ends the join with `membership does not match the join`.
 3. `node` sends the answers to the request as they arrive. This node ignores them: a decline does not end the join.
 4. `node` sends this node's membership once SwarmState holds it: the contract of the proposal with this node's signature and the user's. The user signs it by approving the request with [`user.answer_request`](user.answer_request.md). This node accepts it when it is the membership asked for, both signatures verify, and it is in force. The node stores the membership, sets it as its active contract and answers it. After that, the node follows the SwarmState of its linked peers, `node` among them ([`user.follow_swarm_state`](user.follow_swarm_state.md)).
 
@@ -17,7 +17,7 @@ The join ends in these cases:
 
 * The user's answer completes the membership, and this node claims it.
 * The request's `Timeout`, 1 hour after its `FiledAt`, passes before then: the carrier answers `request expired`.
-* The caller disconnects: the operation stops, and the join keeps no state on this node. The next `user.join` through the same carrier at the same tier re-attaches to the same request.
+* The caller disconnects: the operation stops, and the join keeps no state on this node. The next `user.join` through the same carrier re-attaches to the same request.
 * The carrier refuses, or sends an object that the steps above reject.
 
 A join through another carrier is a new request. A decline of the request does not end the join: the user may still approve the request until its `Timeout`.
@@ -39,7 +39,6 @@ The node refuses the query in these cases, in this order:
   `unknown identity`.
 * `node` resolves to the anonymous identity: answered with `zero identity`.
 * `node` names this node: answered with `cannot join self`.
-* `tier` names no tier: answered with `invalid tier: want member, trusted or privileged`.
 
 The node adds the `Network` zone to its own query. A session without a token
 reaches no other node, and still joins through this operation where the gate
@@ -99,7 +98,7 @@ from the carrier it names. A query that arrives over a link from the node that
 itself. A local session, and a remote `bind_http` client ([HTTP
 Transport](../../../topics/http-transport.md)), are not, whatever their caller.
 [`user.adopt`](user.adopt.md) on the carrier sends it, as the carrier, with the
-carrier as `node` and the `tier` the adopter asked for. The join then runs as
+carrier as `node`. The join then runs as
 above. This node still signs the proposal of its own membership, and the user
 still signs the approval, so an invitation adds no way around SwarmState.
 
@@ -115,15 +114,13 @@ The node refuses an invitation in these cases, in this order:
 * The node's [nearby mode](../../nearby/types/mod.nearby.mode.md) is Silent:
   answered with `not permitted`. An operator who chose Silent is not adopted.
 
-The refusal of an invalid `tier` applies to an invitation as to any query. A
-node that holds an expulsion of itself by the user of the carrier's membership
+A node that holds an expulsion of itself by the user of the carrier's membership
 refuses the join as step 1 says.
 
 ## Arguments
 
 * node (string8, required) – The carrier: a member of the swarm to join, as a hex public key or a name, resolved as
   [`dir.resolve`](../../dir/ops/dir.resolve.md) does.
-* tier (string8) – The tier asked for: `member` (the default), `trusted` or `privileged`. The user approves a membership of this tier, or declines.
 * in (string) – Optional input stream format (e.g. `json`).
 * out (string) – Optional output stream format (e.g. `json`).
 
@@ -146,6 +143,6 @@ Otherwise the operation returns one of:
 ## Examples
 
 ```shellsession
-$ astral-query user.join -node 03b1... -tier member -out json
+$ astral-query user.join -node 03b1... -out json
 {"Type":"mod.auth.signed_contract","Object":{...}}
 ```
