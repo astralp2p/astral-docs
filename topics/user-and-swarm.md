@@ -34,10 +34,10 @@ the swarm of its own user is its [`Local Swarm`](../core-definitions/local-swarm
   [`mod.user.member_action`](../protocols/user/types/mod.user.member_action.md).
   Only the user adds nodes, so the user key is the issuer of every Membership.
   The claim issues one.
-* A Membership gives a node no power beyond membership: it links to the swarm's
-  nodes, and reads and syncs SwarmState. Each power is a permit that the
-  Membership carries beside it, which only the user key issues, fixed when the
-  node joins:
+* The member permit gives a node no power beyond membership: it links to the
+  swarm's nodes, and reads and syncs SwarmState. Each power is a permit that
+  the Membership carries beside it, which only the user key issues, chosen when
+  the node joins:
 
   | Permit | The node |
   |--------|----------|
@@ -269,10 +269,10 @@ $ astral-query user.answer_request -id data1rqceqtcaboxix35pcbnc56b14xkr7q4y8khz
 * A request is `open` until the user's Membership answers it, then
   `fulfilled`, or `expired` once its hour passes
   ([`mod.user.request_status`](../protocols/user/types/mod.user.request_status.md)).
-* The new node asks for powers, and the user approves them or declines. The
-  powers never change while the Membership is in force: a node joins again with
-  other powers only after its Membership expires, 365 days after its join
-  request was filed. An expelled node never joins again.
+* The new node asks for powers, and the user approves them or declines. A join
+  never changes the powers of a node whose Membership is in force: a node joins
+  again with other powers only after its Membership expires, 365 days after its
+  join request was filed. An expelled node never joins again.
 * A carrier refuses a caller that is a swarm member without a membership in
   force with `caller is already a swarm member`, an expelled node with
   `identity expelled from swarm`, and a joiner that already has 4 open
@@ -434,9 +434,9 @@ break a swarm that came before them.
   with `user.join`, naming with `-powers` the powers it needs. The tier
   `privileged` needed ManageSwarm and ManageUserData together, so ask for both
   to get a node as it was. A node whose contract carries the old `member`
-  permit holds a Membership and no power: the powers are fixed when a node
-  joins, so it asks for them when its Membership has expired, or the user signs
-  it a separate contract that carries a power permit.
+  permit holds a Membership and no power: the user signs it a separate
+  contract that carries a power permit, or it asks for the powers when it joins
+  again once its Membership has expired.
 
 A node updated across several of these changes at once is claimed again once.
 
@@ -457,5 +457,5 @@ A node updated across several of these changes at once is claimed again once.
 | `user.join`: `caller is already a swarm member`, `identity expelled from swarm` or `too many open join requests` | The carrier refuses the join. | Join through another member, or ask the user. |
 | `user.answer_request`: `no power` | The caller may not approve the request. | Answer a join with the user's token. |
 | `user.answer_request`: `joiner has not signed its membership` | The new node has not signed the proposal of its Membership, yet. | Wait for the new node, or have it call `user.join` again. |
-| `user.answer_request`: `node is already a swarm member` | The new node holds a Membership in force, and its powers never change while it does. | Decline the request. The node can join again with other powers once its Membership expires, 365 days after its join request was filed. An expelled node never joins again. |
+| `user.answer_request`: `node is already a swarm member` | The new node holds a Membership in force, and a join never changes its powers while it does. | Decline the request. The node can join again with other powers once its Membership expires, 365 days after its join request was filed. An expelled node never joins again. |
 | `user.answer_request`: `request expired` | The request's hour has passed. | The new node calls `user.join` again. |

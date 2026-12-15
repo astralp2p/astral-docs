@@ -7,7 +7,7 @@ permits beside it ([user, Memberships](../README.md#memberships)). A contract
 that carries this permit is a Membership. In the
 contract's signable text the permit shows as the word `member`.
 
-A Membership gives no power beyond membership: connectivity with the swarm's
+The permit gives no power beyond membership: connectivity with the swarm's
 nodes as itself
 ([`mod.nodes.connect_action`](../../nodes/types/mod.nodes.connect_action.md)),
 and reading and syncing SwarmState as itself

@@ -1,8 +1,8 @@
 # user.adopt
 
-Bring `node`, a node without an active contract, into the swarm of this node's user, through this node as its carrier. The caller must hold [`mod.user.admin_swarm_action`](../types/mod.user.admin_swarm_action.md) over `node`. The user holds it, and an identity holds it only through a contract chain from the user (no power permit grants it). This node asks `node`, as itself, to run [`user.join`](user.join.md) through this node, with the `powers` the caller names, and carries the join with [`user.carry_join`](user.carry_join.md). The reply is the Membership, which `node` holds as its active contract. The management contracts of `powers` reach `node` through SwarmState.
+Bring `node`, a node without an active contract, into the swarm of this node's user, through this node as its carrier. The caller must hold [`mod.user.admin_swarm_action`](../types/mod.user.admin_swarm_action.md) over `node`. The user holds it, and an identity holds it only through a contract chain from the user (no power permit grants it). This node asks `node`, as itself, to run [`user.join`](user.join.md) through this node, with the `powers` the caller names, and carries the join with [`user.carry_join`](user.carry_join.md). The reply is the Membership, which `node` holds as its active contract, with a permit for each of `powers`.
 
-The adoption is a join that the carrier starts. It adds no entry and no signature of its own: `node` signs the proposals of its contracts, and the user signs the approval ([Joins](../README.md#joins)).
+The adoption is a join that the carrier starts. It adds no entry and no signature of its own: `node` signs the proposal of its Membership, and the user signs the approval ([Joins](../README.md#joins)).
 
 The operation runs in these steps:
 

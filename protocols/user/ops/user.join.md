@@ -100,7 +100,7 @@ itself. A local session, and a remote `bind_http` client ([HTTP
 Transport](../../../topics/http-transport.md)), are not, whatever their caller.
 [`user.adopt`](user.adopt.md) on the carrier sends it, as the carrier, with the
 carrier as `node` and the `powers` the adopter named. The join then runs as
-above. This node still signs the proposals of its own contracts, and the user
+above. This node still signs the proposal of its own Membership, and the user
 still signs the approval, so an invitation adds no way around SwarmState.
 
 The invitation arrives over a link, not through an apphost session, so the

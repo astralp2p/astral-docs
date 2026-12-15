@@ -36,7 +36,7 @@ or the event that moves the node.
                                           or the node restarts
 ```
 
-* The powers are fixed when the node gets its Membership.
+* The powers are chosen when the node gets its Membership.
   [`user.bootstrap`](../protocols/user/ops/user.bootstrap.md) claims the node
   with a Membership that carries the
   [ManageSwarm](../protocols/user/types/mod.user.manage_swarm_action.md)
@@ -46,9 +46,10 @@ or the event that moves the node.
   [`user.adopt`](../protocols/user/ops/user.adopt.md) gets one Membership with
   a permit for each power asked for, none when it names none. A node that
   is a member already gets no new request from
-  [`user.carry_join`](../protocols/user/ops/user.carry_join.md), so its powers
-  never change while its Membership is in force. A node whose Membership
-  expired joins again, after a restart, with the powers it asks for.
+  [`user.carry_join`](../protocols/user/ops/user.carry_join.md), so a join
+  never changes its powers while its Membership is in force. A node whose
+  Membership expired joins again, after a restart, with the powers it asks for.
+  The user may give a member a power later with a separate contract.
   [User, Powers](../protocols/user/README.md#powers)
   lists what each power does.
 * Under the default gate, `user.bootstrap` and `user.join` run on an
