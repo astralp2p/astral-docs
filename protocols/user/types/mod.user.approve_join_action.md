@@ -8,10 +8,10 @@ type.
 
 [`user.answer_request`](../ops/user.answer_request.md) asks for it when it
 approves a join request. The handler allows the actor only when it is the user.
-Only the user adds nodes: no management contract and no manager holds the action
+Only the user adds nodes: no power permit and no manager holds the action
 through its role. The handler is not node-local, so a contract the user signs
-may pass the permit on. Approving signs the Membership, and each management
-contract the request's `Powers` names, with the user key, and writes no
+may pass the permit on. Approving signs the Membership, with the permits the
+request's `Powers` names, with the user key, and writes no
 [`mod.user.approval`](mod.user.approval.md).
 
 No request for permits may ask for this action

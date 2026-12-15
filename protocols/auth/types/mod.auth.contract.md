@@ -44,7 +44,7 @@ swarm](../README.md#authority-in-a-swarm)). The user's own powers are decided by
 for adding and expelling nodes, [`mod.auth.sudo_action`](mod.auth.sudo_action.md)
 as the user, and
 [`mod.nodes.relay_for_action`](../../nodes/types/mod.nodes.relay_for_action.md)
-for the user. No Membership carries them, and no management contract does
+for the user. No Membership carries them, and no power permit does
 either. Relaying as the user comes only through a relay
 contract the user key signs. A contract's `RequestID` adds no authority.
 
@@ -60,7 +60,7 @@ bytes (`MaxContractTextLen`), used when signing with text-only schemes (e.g.
   separated by `,`, each by its word:
   * the action's permit word (`PermitWord`), when its type declares a valid
     one, such as `member` for a Membership, and `manage_swarm` and
-    `manage_user_data` for the management contracts. A valid permit word is 1
+    `manage_user_data` for the powers. A valid permit word is 1
     to 17 bytes of `a`–`z` and `_`;
   * otherwise `<module>.<name>`, for an action type `mod.<module>.<name>_action`
     whose module and name are each 1 or more bytes of `a`–`z`, `0`–`9` and `_`,

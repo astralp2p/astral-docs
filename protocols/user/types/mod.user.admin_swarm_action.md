@@ -9,7 +9,7 @@ to the action by object type.
 acts on as Subject. The handler allows the actor only when it is the user identity. The
 handler is not node-local, so a contract the user signs may pass the permit on
 through the ordinary walk ([auth, Authority in a swarm](../../auth/README.md#authority-in-a-swarm)).
-No management contract carries it: only the user adds and
+No power permit carries it: only the user adds and
 expels nodes.
 
 Subject declares the noun a call touches. It is not evaluated. A

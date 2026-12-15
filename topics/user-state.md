@@ -38,18 +38,18 @@ or the event that moves the node.
 
 * The powers are fixed when the node gets its Membership.
   [`user.bootstrap`](../protocols/user/ops/user.bootstrap.md) claims the node
-  with a Membership, a
+  with a Membership that carries the
   [ManageSwarm](../protocols/user/types/mod.user.manage_swarm_action.md)
-  contract and a
+  and
   [ManageUserData](../protocols/user/types/mod.user.manage_user_data_action.md)
-  contract. [`user.join`](../protocols/user/ops/user.join.md) or
-  [`user.adopt`](../protocols/user/ops/user.adopt.md) gets the Membership and
-  one contract for each power asked for, none when it names none. A node that
+  permits. [`user.join`](../protocols/user/ops/user.join.md) or
+  [`user.adopt`](../protocols/user/ops/user.adopt.md) gets one Membership with
+  a permit for each power asked for, none when it names none. A node that
   is a member already gets no new request from
   [`user.carry_join`](../protocols/user/ops/user.carry_join.md), so its powers
   never change while its Membership is in force. A node whose Membership
   expired joins again, after a restart, with the powers it asks for.
-  [User, Management contracts](../protocols/user/README.md#management-contracts)
+  [User, Powers](../protocols/user/README.md#powers)
   lists what each power does.
 * Under the default gate, `user.bootstrap` and `user.join` run on an
   `unclaimed` node only. The invitation of `user.adopt` arrives over a link,

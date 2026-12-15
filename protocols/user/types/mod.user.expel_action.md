@@ -1,7 +1,7 @@
 # mod.user.expel_action
 
 A [`mod.auth.action`](../../auth/types/mod.auth.action.md) requesting permission
-for the actor to expel Subject from the swarm. No management contract
+for the actor to expel Subject from the swarm. No power permit
 covers it: only the user key expels, and no handler allows the action.
 
 No operation asks for this action yet: [`user.expel`](../ops/user.expel.md) asks

@@ -32,7 +32,7 @@ whatever constraints the permit carries.
 
 With the user as `AsID`, the handler allows the actor only when it is the user.
 The handler is not node-local, so a contract the user signs may delegate the
-permit through the ordinary walk. No Membership and no management contract
+permit through the ordinary walk. No Membership and no power permit
 covers it ([auth, Authority in a swarm](../README.md#authority-in-a-swarm)).
 
 ## Fields

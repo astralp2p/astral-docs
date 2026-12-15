@@ -80,14 +80,14 @@ handlers alone:
   the actor only when it is the user. The handler is not node-local, so a
   contract the user signs delegates it through the walk.
 
-**Membership and management contracts.** A Membership makes a node a member and
-grants nothing beyond membership
+**Membership and powers.** The member permit of a Membership makes a node a
+member and grants nothing beyond membership
 ([user, Memberships](../user/README.md#memberships)). The powers beyond it are
-two management contracts that only the user key issues, each to a member node:
+two permits that a Membership carries beside it, which only the user key issues:
 [ManageSwarm](../user/types/mod.user.manage_swarm_action.md) and
 [ManageUserData](../user/types/mod.user.manage_user_data_action.md)
-([user, Management contracts](../user/README.md#management-contracts)). No
-handler answers the Membership's permit itself. The handler of each management
+([user, Powers](../user/README.md#powers)). No
+handler answers the Membership's permit itself. The handler of each power
 action allows the user alone, and the walk grants a node the power through a
 contract from the user that carries the permit. Whether a holder passes
 another action on depends on the registration of that action's handler, as for
@@ -106,7 +106,7 @@ it carries in a contract.
 The two powers are independent. A node that held the former `privileged` tier
 holds both now, and the claim issues both.
 
-No request for permits may ask for the Membership's permit or a management
+No request for permits may ask for the Membership's permit or a power
 permit ([`apphost.request_contract`](../apphost/ops/apphost.request_contract.md)).
 
 **App grants** are two contracts: the approver's to the app's host, whose

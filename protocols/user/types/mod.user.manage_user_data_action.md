@@ -1,13 +1,11 @@
 # mod.user.manage_user_data_action
 
-The permit of a ManageUserData contract: the contract that gives a member node
-the power to read the user's objects. A ManageUserData contract is a
-[`mod.auth.contract`](../../auth/types/mod.auth.contract.md) from the user to a
-member node. It carries exactly this permit, with `Delegation` 0 and no
-constraints, and expires no later than the node's Membership
-([user, Management contracts](../README.md#management-contracts)). Only the
-user key issues it. In the contract's signable text the permit shows as the
-word `manage_user_data`:
+The permit of ManageUserData: the power of a member node to read the user's
+objects. A [`mod.auth.contract`](../../auth/types/mod.auth.contract.md) from the
+user to a member node carries it beside the member permit, in the node's
+Membership, or in a separate contract the user signs
+([user, Powers](../README.md#powers)). Only the user key issues it. In the
+contract's signable text the permit shows as the word `manage_user_data`:
 
 ```
 <issuer> grants <subject> manage_user_data depth 0 until 2027-11-25 10:00:00
@@ -30,9 +28,8 @@ all it gives: it covers no VFS read or write, which ManageSwarm gives, no
 and no
 [`mod.auth.admin_objects_action`](../../auth/types/mod.auth.admin_objects_action.md).
 
-A ManageUserData contract ends at its expiry, which is no later than its
-subject's Membership, or when its subject is expelled. No entry takes back a
-single management contract.
+The permit ends with its contract, at the contract's expiry, or when its
+subject is expelled.
 
 No request for permits may ask for this action
 ([`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md)).

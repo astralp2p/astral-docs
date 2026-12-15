@@ -7,7 +7,7 @@ evaluating the request the auth module matches a permit to the action by object
 type.
 
 The handler allows the actor only when it is the user. Only the user expels, so
-no management contract is authorized. The handler is not node-local, so a contract the user
+no power permit is authorized. The handler is not node-local, so a contract the user
 signs may pass the permit on.
 [`user.answer_request`](../ops/user.answer_request.md) asks for it for the
 caller when it answers an expel request, `approve` or `decline`. An `approve`
