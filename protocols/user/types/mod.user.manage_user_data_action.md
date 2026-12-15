@@ -13,11 +13,11 @@ word `manage_user_data`:
 <issuer> grants <subject> manage_user_data depth 0 until 2027-11-25 10:00:00
 ```
 
-No handler is registered for this action, and no operation asks for it. A node
-holds ManageUserData by the rule of
-[ManageSwarm](mod.user.manage_swarm_action.md): SwarmState holds a
-ManageUserData contract from the user to it that is in force, and the node is a
-member in force and not expelled. This is the power that the `trusted` tier
+Its handler is not node-local and allows the user alone. A node holds
+ManageUserData by the rule of
+[ManageSwarm](mod.user.manage_swarm_action.md): the auth walk allows the action
+to it through a ManageUserData contract from the user to it that is in force,
+and the veto does not refuse it as expelled. This is the power that the `trusted` tier
 gave, which no longer exists. The `privileged` tier included it, and the
 objects that a ManageSwarm holder reads are the same, so the two powers are
 independent: a node holds each of them on its own.

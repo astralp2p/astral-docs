@@ -13,11 +13,10 @@ signable text the permit shows as the word `manage_swarm`:
 <issuer> grants <subject> manage_swarm depth 0 until 2027-11-25 10:00:00
 ```
 
-No handler is registered for this action, and no operation asks for it. The
-handlers of other actions check whether the actor holds ManageSwarm, and allow
-their action when it does. A node holds ManageSwarm while SwarmState holds a
-ManageSwarm contract from the user to it that is in force, and the node is a
-member in force and not expelled. This is the power that the `privileged` tier
+The handler of this action is not node-local and allows the user alone. A node
+holds ManageSwarm when the auth walk allows the action to it: a ManageSwarm
+contract from the user to it that is in force carries the permit, and the walk's
+veto does not refuse it as expelled. This is the power that the `privileged` tier
 gave, which no longer exists: a node that held the tier holds ManageSwarm and
 [ManageUserData](mod.user.manage_user_data_action.md) now, and the two are
 independent.

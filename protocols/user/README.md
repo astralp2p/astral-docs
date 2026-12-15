@@ -269,11 +269,9 @@ node keeps the same set whatever order the entries arrive in.
 * A Membership rests on the user key as its issuer. A contract that carries
   the member permit and is no Membership is rejected: it is a Membership or
   nothing ([Memberships](#memberships)).
-* A management contract rests on the user key as its issuer, and on a Membership
-  of its subject in the set that expires no earlier than it. Until the set holds
-  that Membership, it is refused as not yet. One that carries any permit beside
-  its one management permit, a `Delegation` above 0 or constraints, or whose
-  issuer is not the user, is rejected
+* A contract that carries a management permit is admitted when the user issued
+  it and its subject is not the user. Any other is rejected. No shape rule and
+  no Membership-lasts rule applies
   ([Management contracts](#management-contracts)).
 * A contract with a `mod.nodes.relay_for_action` permit rests on its subject,
   the app's host, as a member. Any other contract rests on its issuer or its
@@ -340,19 +338,22 @@ are two:
 | ManageSwarm | [`mod.user.manage_swarm_action`](types/mod.user.manage_swarm_action.md) | `manage_swarm` | Administering the node's network, reading node state, reading and changing every VFS, discovering every service, using blueprints, reading the swarm through a contract it signs, reading objects, approving app registrations and contract requests |
 | ManageUserData | [`mod.user.manage_user_data_action`](types/mod.user.manage_user_data_action.md) | `manage_user_data` | Reading objects as itself |
 
-No handler answers a management permit itself. The handler of each concrete
-action checks whether the actor holds the management contract that action
-needs, and allows the action when it does. Whether a holder passes the action on
-through a contract it signs depends on that handler, as for every action
-([auth, Authority in a swarm](../auth/README.md#authority-in-a-swarm)). Neither
+The management actions are auth actions, and the auth walk checks the powers.
+The handler of each management action is not node-local and allows the user
+alone. A node holds the power when a contract from the user to it carries the
+permit, so the walk reaches the user's handler through that contract. The
+walk's veto refuses an expelled node at every level. Whether a holder passes an
+action on through a contract it signs depends on the handler of that action, as
+for every action ([auth, Authority in a swarm](../auth/README.md#authority-in-a-swarm)). Neither
 contract grants a power of the user: swarm administration, approving a join or
 an expel request, acting as the user and relaying as the user stay with the user
 alone.
 
-* **Shape.** A management contract carries exactly one management permit, with
-  no constraints and a `Delegation` of 0. Its `RequestID` names the join
-  request it answers, as the Membership's does, or is `null` in the claim. Its
-  issuer is the user and its subject is a member node, never the user. It
+* **Shape.** The user issues a management contract with one management permit,
+  no constraints and a `Delegation` of 0. This is a convention: no code enforces
+  it, and the user does not pass a delegable power. Its `RequestID` names the
+  join request it answers, as the Membership's does, or is `null` in the claim.
+  Its issuer is the user and its subject is a member node, never the user. It
   expires no later than the subject's Membership.
 * **Who issues.** The user key alone. ManageSwarm is not delegable: no node
   issues a management contract, and a holder passes none on.
@@ -366,12 +367,12 @@ alone.
   issues a management contract to a member after it joined: a node's powers are
   fixed with its Membership, and a node whose Membership expired joins again
   with the powers it asks for.
-* **Admission.** SwarmState admits a management contract once it holds a
-  Membership of its subject that expires no earlier than the contract, and
-  whatever order the entries arrive in ([Admission](#admission)).
-* **Read.** A node holds a power while SwarmState holds a management contract of
-  that permit from the user to it that is in force, the node is a member in
-  force, and the user has not expelled it.
+* **Admission.** SwarmState admits a management contract when the user issued it
+  and its subject is not the user, whatever order the entries arrive in
+  ([Admission](#admission)).
+* **Read.** A node holds a power when the auth walk allows the management action
+  to it: a contract from the user to it that is in force carries the permit, and
+  the user has not expelled it.
 * **End.** A management contract ends at its expiry, or when its subject is
   expelled or stops being a member. No entry takes back a single management
   contract.
@@ -545,8 +546,7 @@ Membership body.
   force. It files at most 4 open join requests for one joiner and 64 in all,
   and answers `too many open join requests` beyond that.
 * The `RequestID` of the Membership and of each management contract is the
-  join request's entry ID. SwarmState admits a management contract only after a
-  Membership that lasts as long, so the Membership fulfils the request. A
+  join request's entry ID. The Membership fulfils the request. A
   request that the user does not answer within its hour expires, and the joiner
   calls again to file a new one.
 

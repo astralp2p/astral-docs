@@ -28,8 +28,7 @@ of the signed request as its `RequestID`, and expires 365 days after FiledAt.
 Each management contract is a contract from the user to Joiner with the one
 permit of its power, [`mod.user.manage_swarm_action`](mod.user.manage_swarm_action.md)
 or [`mod.user.manage_user_data_action`](mod.user.manage_user_data_action.md),
-the same `RequestID`, and the same expiry as the Membership. SwarmState
-admits a management contract only after a Membership that lasts as long, so the
+the same `RequestID`, and the same expiry as the Membership. The
 Membership is the request's result. A
 [`mod.user.decline`](mod.user.decline.md) of the request does not end it.
 
