@@ -137,9 +137,9 @@ tokens:
 
 ### One call
 
-[`user.bootstrap`](../protocols/user/ops/user.bootstrap.md) signs the three claim
-contracts from the user to the node, a Membership, a ManageSwarm contract and a
-ManageUserData contract, activates the Membership and issues an access token for
+[`user.bootstrap`](../protocols/user/ops/user.bootstrap.md) signs the claim
+contract from the user to the node, a Membership with the ManageSwarm and
+ManageUserData permits, activates the Membership and issues an access token for
 the user. It answers a
 [`mod.user.bootstrap_result`](../protocols/user/types/mod.user.bootstrap_result.md).
 The token authenticates the claiming app as the user, and its holder can ask
