@@ -89,8 +89,9 @@ two management contracts that only the user key issues, each to a member node:
 ([user, Management contracts](../user/README.md#management-contracts)). No
 handler answers the Membership's permit itself. The handler of each management
 action allows the user alone, and the walk grants a node the power through a
-contract from the user that carries the permit. The handler's registration
-decides whether the holder passes the action on, as for every handler. A holder grants no user power: its
+contract from the user that carries the permit. Whether a holder passes
+another action on depends on the registration of that action's handler, as for
+every action. A holder grants no user power: its
 contracts cover neither swarm administration, nor approving a join or an expel
 request, nor acting as the user, nor relaying as the user. Every other action a
 member takes comes from the handlers registered for that action or from a permit
