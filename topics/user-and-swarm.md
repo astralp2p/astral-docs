@@ -261,7 +261,8 @@ $ astral-query user.answer_request -id data1rqceqtcaboxix35pcbnc56b14xkr7q4y8khz
   holder hold no power to approve one, and `user.answer_request` answers `no
   power`. It refuses a query of origin `network`.
 * The user's `approve` needs the new node's signature on the proposal of its
-  Membership. Before it, the answer is `joiner has not signed its membership`.
+  Membership and of each management contract it asked for. Before them, the
+  answer is `joiner has not signed its membership`.
 * The user's `approve` refuses a new node that holds a Membership in force,
   with `node is already a swarm member`, unless SwarmState already holds the
   user's signature on that proposal. SwarmState never admits a join request a
@@ -456,6 +457,6 @@ A node updated across several of these changes at once is claimed again once.
 | `user.join`: `request expired` | The user did not answer within the hour. | Call `user.join` again. |
 | `user.join`: `caller is already a swarm member`, `identity expelled from swarm` or `too many open join requests` | The carrier refuses the join. | Join through another member, or ask the user. |
 | `user.answer_request`: `no power` | The caller may not approve the request. | Answer a join with the user's token. |
-| `user.answer_request`: `joiner has not signed its membership` | The new node has not signed the proposal of its Membership yet. | Wait for the new node, or have it call `user.join` again. |
+| `user.answer_request`: `joiner has not signed its membership` | The new node has not signed the proposal of its Membership, or of a management contract it asked for, yet. | Wait for the new node, or have it call `user.join` again. |
 | `user.answer_request`: `node is already a swarm member` | The new node holds a Membership in force, and its powers never change while it does. | Decline the request. The node can join again with other powers once its Membership expires, 365 days after its join request was filed. An expelled node never joins again. |
 | `user.answer_request`: `request expired` | The request's hour has passed. | The new node calls `user.join` again. |

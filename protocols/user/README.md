@@ -350,9 +350,10 @@ an expel request, acting as the user and relaying as the user stay with the user
 alone.
 
 * **Shape.** A management contract carries exactly one management permit, with
-  no constraints, a `Delegation` of 0 and no `RequestID`. Its issuer is the user
-  and its subject is a member node, never the user. It expires no later than the
-  subject's Membership.
+  no constraints and a `Delegation` of 0. Its `RequestID` names the join
+  request it answers, as the Membership's does, or is `null` in the claim. Its
+  issuer is the user and its subject is a member node, never the user. It
+  expires no later than the subject's Membership.
 * **Who issues.** The user key alone. ManageSwarm is not delegable: no node
   issues a management contract, and a holder passes none on.
 * **Where the powers are chosen.** The same places that chose a tier. The claim
@@ -481,8 +482,8 @@ when it asks for its Membership alone.
 3. The user approves the join request with
    [`user.answer_request`](ops/user.answer_request.md) on a node that can sign
    with the user key. The answer is the user's signature on each of the same
-   contracts. Before the joiner's signature on the Membership is in the set, the
-   answer is `joiner has not signed its membership`.
+   contracts. Before the joiner's signature on each of the contracts is in the
+   set, the answer is `joiner has not signed its membership`.
 4. With both signatures of a contract in the set, every node that holds them
    assembles it. The carrier sends the Membership to the joiner, which holds it
    as its active contract. The management contracts reach the joiner as every
@@ -543,10 +544,11 @@ Membership body.
   auth index counts as a member while SwarmState holds no membership of it in
   force. It files at most 4 open join requests for one joiner and 64 in all,
   and answers `too many open join requests` beyond that.
-* The Membership's `RequestID` is the join request's entry ID, and it alone
-  fulfils the request. A management contract names no request. A request that
-  the user does not answer within its hour expires, and the joiner calls again to
-  file a new one.
+* The `RequestID` of the Membership and of each management contract is the
+  join request's entry ID. SwarmState admits a management contract only after a
+  Membership that lasts as long, so the Membership fulfils the request. A
+  request that the user does not answer within its hour expires, and the joiner
+  calls again to file a new one.
 
 A member starts the same join with [`user.adopt`](ops/user.adopt.md). The member
 asks a node without an active contract to run [`user.join`](ops/user.join.md)
