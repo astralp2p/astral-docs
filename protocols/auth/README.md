@@ -80,11 +80,33 @@ handlers alone:
   the actor only when it is the user. The handler is not node-local, so a
   contract the user signs delegates it through the walk.
 
-A Privileged member holds no swarm administration. Its membership grants no
-other user power: it covers neither approving a join or an expel request, nor
-acting as the user, nor relaying as the user.
-Every other action a Privileged member takes comes from the handlers registered
-for that action or from a permit it carries in a contract.
+**Membership and management contracts.** A Membership makes a node a member and
+grants nothing beyond membership
+([user, Memberships](../user/README.md#memberships)). The powers beyond it are
+two management contracts that only the user key issues, each to a member node:
+[ManageSwarm](../user/types/mod.user.manage_swarm_action.md) and
+[ManageUserData](../user/types/mod.user.manage_user_data_action.md)
+([user, Management contracts](../user/README.md#management-contracts)). No
+handler answers the Membership's permit or a management permit itself: the
+handler of each concrete action allows the actor when it holds the contract that
+action needs, and the handler's registration decides whether the holder passes
+the action on, as for every handler. A holder grants no user power: its
+contracts cover neither swarm administration, nor approving a join or an expel
+request, nor acting as the user, nor relaying as the user. Every other action a
+member takes comes from the handlers registered for that action or from a permit
+it carries in a contract.
+
+| The actor holds | Actions its handlers allow |
+|-----------------|----------------------------|
+| A Membership, acting as itself | [`mod.nodes.connect_action`](../nodes/types/mod.nodes.connect_action.md), [`mod.user.see_swarm_action`](../user/types/mod.user.see_swarm_action.md) |
+| ManageUserData, acting as itself | [`mod.auth.see_objects_action`](types/mod.auth.see_objects_action.md) |
+| ManageSwarm | [`mod.auth.admin_network_action`](types/mod.auth.admin_network_action.md), [`mod.auth.see_node_state_action`](types/mod.auth.see_node_state_action.md), [`mod.auth.use_blueprints_action`](types/mod.auth.use_blueprints_action.md), [`mod.auth.see_objects_action`](types/mod.auth.see_objects_action.md), [`mod.vfs.read_action`](../vfs/types/mod.vfs.read_action.md), [`mod.vfs.write_action`](../vfs/types/mod.vfs.write_action.md), [`mod.services.service_discovery_action`](../services/types/mod.services.service_discovery_action.md), [`mod.user.see_swarm_action`](../user/types/mod.user.see_swarm_action.md), [`mod.apphost.approve_app_registration_action`](../apphost/types/mod.apphost.approve_app_registration_action.md), [`mod.user.approve_contract_request_action`](../user/types/mod.user.approve_contract_request_action.md) |
+
+The two powers are independent. A node that held the former `privileged` tier
+holds both now, and the claim issues both.
+
+No request for permits may ask for the Membership's permit or a management
+permit ([`apphost.request_contract`](../apphost/ops/apphost.request_contract.md)).
 
 **App grants** are two contracts: the approver's to the app's host, whose
 permits are the requested permits, each with a `Delegation` of 1
@@ -93,7 +115,7 @@ every permit with `Delegation` 0), then the host's to the app. The walk from
 the app passes the host, then the approver, then the approver's own issuers
 until a handler or the external authority answers, so the host is in every
 chain ([user, App grants](../user/README.md#app-grants)). When the user approves
-the request on the filer's own Privileged node, the grant is one contract: the
+the request on the filer's own node, and that node holds ManageSwarm, the grant is one contract: the
 host's to the app, each permit at `Delegation` 0, which the host signs as both
 parties. No approver's contract exists, and the host heads the chain
 ([`user.answer_request`](../user/ops/user.answer_request.md)).
@@ -126,8 +148,8 @@ Twenty-one more are declared by the protocols that own them:
 [`mod.user.approve_expel_action`](../user/types/mod.user.approve_expel_action.md),
 [`mod.user.expel_action`](../user/types/mod.user.expel_action.md),
 [`mod.user.member_action`](../user/types/mod.user.member_action.md),
-[`mod.user.trusted_action`](../user/types/mod.user.trusted_action.md) and
-[`mod.user.privileged_action`](../user/types/mod.user.privileged_action.md)
+[`mod.user.manage_swarm_action`](../user/types/mod.user.manage_swarm_action.md) and
+[`mod.user.manage_user_data_action`](../user/types/mod.user.manage_user_data_action.md)
 in the [`user`](../user/README.md) protocol,
 [`mod.nodes.relay_for_action`](../nodes/types/mod.nodes.relay_for_action.md) and
 [`mod.nodes.connect_action`](../nodes/types/mod.nodes.connect_action.md) in

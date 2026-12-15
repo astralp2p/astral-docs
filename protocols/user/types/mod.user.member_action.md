@@ -1,14 +1,26 @@
 # mod.user.member_action
 
-The tier permit of a [`member`](mod.user.tier.md) membership. A membership is a
-[`mod.auth.contract`](../../auth/types/mod.auth.contract.md) from the user to the
-member that carries exactly one tier permit, which is not delegable and carries
-no constraints. In the contract's signable
-text the permit shows as the word `member`.
+The permit of a Membership, the contract that makes a node part of the swarm. A
+Membership is a [`mod.auth.contract`](../../auth/types/mod.auth.contract.md)
+from the user to the member that carries exactly this permit, with `Delegation`
+0 and no constraints ([user, Memberships](../README.md#memberships)). A contract
+that carries this permit beside another permit, or delegates or constrains it,
+is no Membership: it makes no node a member, and SwarmState rejects it. In the
+contract's signable text the permit shows as the word `member`.
+
+A Membership gives no power beyond membership: connectivity with the swarm's
+nodes as itself
+([`mod.nodes.connect_action`](../../nodes/types/mod.nodes.connect_action.md)),
+and reading and syncing SwarmState as itself
+([`mod.user.see_swarm_action`](mod.user.see_swarm_action.md)). It reads no
+objects. The powers beyond it are contracts of their own,
+[ManageSwarm](mod.user.manage_swarm_action.md) and
+[ManageUserData](mod.user.manage_user_data_action.md).
 
 A permit carrying constraints is refused. This action evaluates no constraint.
 
-No operation asks for this action yet.
+No operation asks for this action. No request for permits may ask for it
+([`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md)).
 
 ## Fields
 

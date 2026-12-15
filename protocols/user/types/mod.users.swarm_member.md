@@ -1,8 +1,8 @@
 # mod.users.swarm_member
 
 One entry in the swarm membership listing returned by `user.swarm_status`. It
-describes a single node that holds an active membership ([`mod.user.tier`](mod.user.tier.md))
-from the user.
+describes a single node that holds an active Membership
+([`mod.user.member_action`](mod.user.member_action.md)) from the user.
 
 ## Fields
 

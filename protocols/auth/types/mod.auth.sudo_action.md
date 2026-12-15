@@ -32,8 +32,8 @@ whatever constraints the permit carries.
 
 With the user as `AsID`, the handler allows the actor only when it is the user.
 The handler is not node-local, so a contract the user signs may delegate the
-permit through the ordinary walk. A Privileged member's membership does not
-cover it ([auth, Authority in a swarm](../README.md#authority-in-a-swarm)).
+permit through the ordinary walk. No Membership and no management contract
+covers it ([auth, Authority in a swarm](../README.md#authority-in-a-swarm)).
 
 ## Fields
 

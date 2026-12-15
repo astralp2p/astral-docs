@@ -67,7 +67,7 @@ The user can claim a `fresh` node too, through a member, with
 the member invites it to, and needs no manager for it. A running node keeps an
 expired contract, and is `claimed`, until it restarts.
 [User State](user-state.md#a-node-and-its-user) draws `claimed` in more detail:
-the tier of the membership, a membership past its expiry, and an expulsion.
+the powers of the node, a membership past its expiry, and an expulsion.
 
 A node never goes back to `fresh`. A node whose contract expired, once it
 restarts, or whose user expelled it, is `unclaimed`, so the first local app that
@@ -136,7 +136,7 @@ distribution appoints its manager before it starts anything else.
   `apphost.bind` and `apphost.register_handler` there.
 
 The manager answers no request by its role. A join is answered by the user,
-and an app registration by the user or a Privileged node, or by the host itself
+and an app registration by the user or a node that holds ManageSwarm, or by the host itself
 when `register_self_approve` is on
 ([Node Policies, Answering requests](node-policies.md#answering-requests)).
 
@@ -200,8 +200,8 @@ configuration chooses between them.
 * **A test or development node.** A test that only needs a claimed node should
   not have to bring up a manager first. Its configuration opens every
   operation on a `fresh` node and lets a session without a token claim. A test
-  whose apps register before the claim, or whose node is a Member that no
-  Privileged node answers, sets `register_self_approve` for that node alone.
+  whose apps register before the claim, or whose node has a Membership only and no
+  node that holds ManageSwarm answers, sets `register_self_approve` for that node alone.
 
 [Node Policies, Distribution and test configuration](node-policies.md#distribution-and-test-configuration)
 shows both configurations.

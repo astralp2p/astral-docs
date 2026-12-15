@@ -3,31 +3,39 @@
 The `user` protocol manages the identity of the user that owns this node, the
 swarm of nodes operating under that user.
 
-A node joins a user's swarm by holding a membership: a
-[`mod.auth.signed_contract`](../auth/types/mod.auth.signed_contract.md) with one
-tier permit (`member`, `trusted` or `privileged`), signed by the user key
-and by its subject ([SwarmState entries](#swarmstate-entries)). The swarm's
-members are the identities whose membership holds there. Once a node has an active contract
-it can serve information about the user (`user.info`) and enumerate the swarm
+A node joins a user's swarm by holding a Membership: a
+[`mod.auth.signed_contract`](../auth/types/mod.auth.signed_contract.md) that
+carries the one permit [`mod.user.member_action`](types/mod.user.member_action.md),
+signed by the user key and by its subject ([Memberships](#memberships)). The
+swarm's members are the identities whose Membership holds in SwarmState
+([SwarmState entries](#swarmstate-entries)). Powers beyond membership are
+contracts of their own, the management contracts
+[ManageSwarm](types/mod.user.manage_swarm_action.md) and
+[ManageUserData](types/mod.user.manage_user_data_action.md), which only the user
+key issues ([Management contracts](#management-contracts)). Once a node has an
+active contract it can serve information about the user (`user.info`) and enumerate the swarm
 (`user.swarm_status`, `user.list_siblings`). `user.contract` answers the active
 contract to any caller that holds a direct link to the node.
 [User State](../../topics/user-state.md) draws the states a node passes through
 with respect to its user.
 
-The user key signs every membership. `user.bootstrap` claims a node without an
+The user key signs every Membership and every management contract.
+`user.bootstrap` claims a node without an
 active contract in one call: it derives the user's key from BIP-39 words, signs
-the node's privileged membership for both parties, activates it and issues an
-access token for the user. `user.derive_identity` answers the user that words
-derive and changes nothing. `user.mnemonic` answers the words `user.bootstrap`
+the node's Membership and both management contracts for both parties, activates
+the Membership and issues an access token for the user. `user.derive_identity`
+answers the user that words derive and changes nothing. `user.mnemonic` answers the words `user.bootstrap`
 stored, to the user or the manager, for a later backup; `user.forget_mnemonic`
 deletes them. [`user.join`](ops/user.join.md) makes a node without an active
-contract ask to join through a member of the swarm, its carrier. The carrier
-files the join request and a proposal of the membership in SwarmState with
-[`user.carry_join`](ops/user.carry_join.md), the joiner signs the proposal in
-that session, and the user signs it by approving the request with
+contract ask to join through a member of the swarm, its carrier, with the powers
+it asks for. The carrier
+files the join request and a proposal of each contract in SwarmState with
+[`user.carry_join`](ops/user.carry_join.md), the joiner signs the proposals in
+that session, and the user signs them by approving the request with
 [`user.answer_request`](ops/user.answer_request.md) ([Joins](#joins)).
 [`user.adopt`](ops/user.adopt.md) starts the same join from the carrier: a member
-asks a node without an active contract to join through it.
+asks a node without an active contract to join through it, with the powers the
+caller names.
 [`user.introduce`](ops/user.introduce.md) makes two members meet: this node
 links to the named node and the two synchronise SwarmState in both directions,
 with no contract pushed. Only the user expels: `user.expel` needs
@@ -70,7 +78,8 @@ swarm](../auth/README.md#authority-in-a-swarm)): the user holds
 signs. Every swarm member holds `mod.user.see_swarm_action`. Expelling, acting as
 the user (`mod.auth.sudo_action` with the user as `AsID`) and relaying as the
 user (`mod.nodes.relay_for_action` with the user as `ForID`) need the user key or
-a contract chain from the user key; no membership grants any of them.
+a contract chain from the user key; no Membership and no management contract
+grants any of them.
 
 A node follows the SwarmState of every node it holds a link with, while the
 node has a user and the linked node is not banned
@@ -136,8 +145,11 @@ node reads no contract of a peer and pushes none of its own. Unowned nodes and
 nodes of other users are listed by `nearby`, never contacted.
 
 The active contract is validated on every application — the issuer's signature,
-the subject's signature, subject identity match, remaining validity, and one
-tier permit — so a stored value that fails validation never takes effect.
+the subject's signature, subject identity match, remaining validity, and that it
+is a Membership — so a stored value that fails validation never takes effect.
+An active contract that is no Membership, such as a claim made with the former
+`privileged` permit, is cleared when the node starts, and the node is claimed
+again: no earlier claim carries over.
 
 ## SwarmState entries
 
@@ -205,8 +217,8 @@ kind:
   the filer, and the approving node's signature on that contract. The filer
   signs it as subject ([App grants](#app-grants)).
 * A join request is approved by the user alone, with the user's signature on
-  the membership that the carrier proposed. It has no approval
-  ([Joins](#joins)).
+  the Membership that the carrier proposed and on each management contract of
+  the powers the request names. It has no approval ([Joins](#joins)).
 * An expel request is approved by the user alone, with a
   `mod.user.signed_expulsion` that names the request.
 * Any request may be closed by a decline.
@@ -236,8 +248,8 @@ contract. Once the set holds a signature of each party, every node that holds
 them assembles the `mod.auth.signed_contract`. Of the signatures a party has
 stored, the node takes the one with the lowest entry ID, so every node builds the
 same contract. Every producer of a contract collects both signatures: a join
-(the joiner signs the proposal of its membership in
-[`user.carry_join`](ops/user.carry_join.md), and the user key signs it when it
+(the joiner signs the proposal of each of its contracts in
+[`user.carry_join`](ops/user.carry_join.md), and the user key signs them when it
 approves), an app's contract (the host signs as subject), and `user.bootstrap`.
 
 The authority of a contract is walked from the actor through issuers to the
@@ -254,10 +266,18 @@ the entry's own bytes and signatures, and reads neither the clock, the
 expulsions nor who may answer: readers decide the power of an entry, so every
 node keeps the same set whatever order the entries arrive in.
 
-* A membership rests on the user key as its issuer. A contract with a
-  `mod.nodes.relay_for_action` permit rests on its subject, the app's host, as a
-  member. Any other contract rests on its issuer or its subject, the user or a
-  member.
+* A Membership rests on the user key as its issuer. A contract that carries
+  the member permit and is no Membership is rejected: it is a Membership or
+  nothing ([Memberships](#memberships)).
+* A management contract rests on the user key as its issuer, and on a Membership
+  of its subject in the set that expires no earlier than it. Until the set holds
+  that Membership, it is refused as not yet. One that carries any permit beside
+  its one management permit, a `Delegation` above 0 or constraints, or whose
+  issuer is not the user, is rejected
+  ([Management contracts](#management-contracts)).
+* A contract with a `mod.nodes.relay_for_action` permit rests on its subject,
+  the app's host, as a member. Any other contract rests on its issuer or its
+  subject, the user or a member.
 * An expulsion rests on the user key as its issuer, and its subject is not the
   user.
 * A request rests on its signer, the filer or the carrier of a join request, as
@@ -274,39 +294,104 @@ memory.
 
 ### Memberships
 
-A membership is a [`mod.auth.contract`](../auth/types/mod.auth.contract.md) by
-which the user admits the subject at a [tier](types/mod.user.tier.md). There
-is no separate membership wire type: SwarmState stores a membership as a
-`mod.auth.signed_contract` in `contracts`.
+A Membership is a [`mod.auth.contract`](../auth/types/mod.auth.contract.md) by
+which the user admits the subject to the swarm. There is no separate membership
+wire type: SwarmState stores a Membership as a `mod.auth.signed_contract` in
+`contracts`.
 
-A contract is a membership when it carries exactly one tier permit, one of
-[`mod.user.member_action`](types/mod.user.member_action.md),
-[`mod.user.trusted_action`](types/mod.user.trusted_action.md) and
-[`mod.user.privileged_action`](types/mod.user.privileged_action.md);
-that permit names its tier. A contract with no tier permit, or with more than
-one, is not a membership. Reading a contract as a membership checks neither its
-signatures, its expiry nor the user's expels.
+A contract is a Membership when it carries exactly one permit,
+[`mod.user.member_action`](types/mod.user.member_action.md), with no constraints
+and a `Delegation` of 0. A contract that carries any other permit beside it, or
+that delegates or constrains it, is no Membership: it makes no node a member,
+and SwarmState rejects it ([Admission](#admission)). Reading a contract as a
+Membership checks neither its signatures, its expiry nor the user's expels.
 
-A new membership carries that one tier permit, with no constraints and no
-delegation, and an expiry. Its `RequestID` names the join request it answers,
-or is `null` when the user key signs it directly. A membership holds only when
-that tier permit is its only permit, with no constraints and no delegation: a
-membership with any other permit grants nothing, not even its tier. The permit
-puts the tier in the contract's signable text, so a Coldcard shows it, for
-example:
+A new Membership carries that permit and an expiry. Its `RequestID` names the
+join request it answers, or is `null` when the user key signs it directly, as in
+the claim. The permit puts the word `member` in the contract's signable text, so
+a Coldcard shows it, for example:
 
 ```
-<issuer> grants <subject> privileged depth 0 until 2027-11-25 10:00:00
+<issuer> grants <subject> member depth 0 until 2027-11-25 10:00:00
 ```
 
-**Who issues.** Only the user adds nodes: the user key issues every membership,
-whatever its tier, and SwarmState admits no membership of another issuer. A
-member of any tier issues none.
+A Membership makes its subject part of the swarm and gives it nothing more:
+connectivity with the swarm's nodes
+([`mod.nodes.connect_action`](../nodes/types/mod.nodes.connect_action.md)) and
+reading and syncing SwarmState as itself
+([`mod.user.see_swarm_action`](types/mod.user.see_swarm_action.md)). It reads no
+objects. Every power beyond that is a management contract
+([Management contracts](#management-contracts)).
 
-A node holds one membership at a time as far as the swarm is concerned, though
+**Who issues.** Only the user adds nodes: the user key issues every Membership,
+and SwarmState admits no Membership of another issuer. A member issues none.
+
+A node holds one Membership at a time as far as the swarm is concerned, though
 it may have stored several, for example after joining again. The view reads the
-membership of the highest tier, and among those the one that expires last. A
-tier is fixed when a node joins: there is no promotion.
+one that expires last.
+
+### Management contracts
+
+A management contract gives a member node a power beyond its Membership. There
+are two:
+
+| Contract | Permit | Word | Gives |
+|----------|--------|------|-------|
+| ManageSwarm | [`mod.user.manage_swarm_action`](types/mod.user.manage_swarm_action.md) | `manage_swarm` | Administering the node's network, reading node state, reading and changing every VFS, discovering every service, using blueprints, reading the swarm through a contract it signs, reading objects, approving app registrations and contract requests |
+| ManageUserData | [`mod.user.manage_user_data_action`](types/mod.user.manage_user_data_action.md) | `manage_user_data` | Reading objects as itself |
+
+No handler answers a management permit itself. The handler of each concrete
+action checks whether the actor holds the management contract that action
+needs, and allows the action when it does. Whether a holder passes the action on
+through a contract it signs depends on that handler, as for every action
+([auth, Authority in a swarm](../auth/README.md#authority-in-a-swarm)). Neither
+contract grants a power of the user: swarm administration, approving a join or
+an expel request, acting as the user and relaying as the user stay with the user
+alone.
+
+* **Shape.** A management contract carries exactly one management permit, with
+  no constraints, a `Delegation` of 0 and no `RequestID`. Its issuer is the user
+  and its subject is a member node, never the user. It expires no later than the
+  subject's Membership.
+* **Who issues.** The user key alone. ManageSwarm is not delegable: no node
+  issues a management contract, and a holder passes none on.
+* **Where the powers are chosen.** The same places that chose a tier. The claim
+  issues the Membership, ManageSwarm and ManageUserData to the node it claims,
+  also when it restores a node from the user's words.
+  [`user.join`](ops/user.join.md) and [`user.adopt`](ops/user.adopt.md) take
+  `powers`, the list of the management contracts to issue with the Membership,
+  none when it is empty; the join request carries them
+  ([`mod.user.join_request`](types/mod.user.join_request.md)). No operation
+  issues a management contract to a member after it joined: a node's powers are
+  fixed with its Membership, and a node whose Membership expired joins again
+  with the powers it asks for.
+* **Admission.** SwarmState admits a management contract once it holds a
+  Membership of its subject that expires no earlier than the contract, and
+  whatever order the entries arrive in ([Admission](#admission)).
+* **Read.** A node holds a power while SwarmState holds a management contract of
+  that permit from the user to it that is in force, the node is a member in
+  force, and the user has not expelled it.
+* **End.** A management contract ends at its expiry, or when its subject is
+  expelled or stops being a member. No entry takes back a single management
+  contract.
+
+The tiers `member`, `trusted` and `privileged` are gone, and with them the
+`Tier` type, the tier permits `mod.user.trusted_action` and
+`mod.user.privileged_action`, the `tier` argument and `JoinRequest.Tier`. Each
+former tier maps to contracts one to one:
+
+| Former tier | Now |
+|-------------|-----|
+| `member` | a Membership |
+| `trusted` | a Membership and ManageUserData |
+| `privileged` | a Membership, ManageSwarm and ManageUserData |
+
+Every rule that asked for a tier asks for a contract now: a rule for Privileged
+asks for ManageSwarm, one for Trusted asks for ManageUserData, and one for a
+member asks for a Membership. A tier chosen at join time is a power chosen at
+join time. Under the tiers `privileged` included `trusted`: the two powers are
+independent now, and the claim gives both. To make a node privileged as before,
+ask for both powers.
 
 ### App grants
 
@@ -325,14 +410,14 @@ auth walks: app -> host -> approver -> handler or external authority
 * **Who approves.** A node approves a contract request with
   [`user.answer_request`](ops/user.answer_request.md), under
   [`mod.user.approve_contract_request_action`](types/mod.user.approve_contract_request_action.md).
-  Auth allows it to the user, to every `privileged` node, and to an
+  Auth allows it to the user, to every node that holds ManageSwarm, and to an
   identity that holds it through a contract chain from either, for a request of a
   member that the caller did not file and whose permits a request may ask for
   ([`apphost.request_contract`](../apphost/ops/apphost.request_contract.md)). The
   approving node is the issuer of the contract, so auth must allow it the action
   too.
 * **One contract on the filer's node.** When the user approves the request on
-  the node that filed it, and that node is Privileged, the grant is one
+  the node that filed it, and that node holds ManageSwarm, the grant is one
   contract: the host's to the app, each permit at `Delegation` 0, which the host
   signs as both parties. No approver's contract exists, and the host heads the
   chain ([`user.answer_request`](ops/user.answer_request.md)).
@@ -342,7 +427,7 @@ auth walks: app -> host -> approver -> handler or external authority
   host's contract to the app carries the same permits with `Delegation` 0.
 * **The host is in every chain.** The contract from the approver expires 3650
   days after the request's `FiledAt` at the latest, and no later than the
-  approver's own membership. The expiry nests: the app's contract ends no later
+  approver's own Membership. The expiry nests: the app's contract ends no later
   than the host's, and the host's no later than the approver's. Expelling the
   host, or the end of its membership, ends the app's grant as well. A grant
   issued straight from the approver to the app would leave the host out of the
@@ -381,23 +466,27 @@ A joiner is not a member and cannot read SwarmState, so the proposal of its
 membership cannot travel to it through the set. It signs while it is connected
 to its carrier, a member of the swarm:
 [`user.carry_join`](ops/user.carry_join.md) runs in one session. The carrier
-proposes the membership, the joiner signs first, and the user decides.
+proposes the contracts, the joiner signs first, and the user decides. The
+joiner asks for powers (`powers` of [`user.join`](ops/user.join.md)), none
+when it asks for its Membership alone.
 
 1. The carrier sends its own membership, which names the user. It files in
-   SwarmState a join request for the joiner at the tier the joiner asked for,
-   and a proposal of the joiner's membership: a contract from the user to the
-   joiner that carries the permit of that tier alone.
-2. The joiner checks that the proposal is its membership at the tier it asked
-   for, signs the contract as subject, and sends the signature back. The carrier
-   adds it to SwarmState.
+   SwarmState a join request for the joiner with the powers the joiner asked
+   for, and a proposal of each contract the joiner gets: the joiner's
+   Membership, and one management contract for each power it asked for. Each is
+   a contract from the user to the joiner that carries its permit alone.
+2. The joiner checks that the proposals are its Membership and the management
+   contracts of the powers it asked for, and no other, signs each contract as
+   subject, and sends the signatures back. The carrier adds them to SwarmState.
 3. The user approves the join request with
    [`user.answer_request`](ops/user.answer_request.md) on a node that can sign
-   with the user key. The answer is the user's signature on the same contract.
-   Before the joiner's signature is in the set, the answer is `joiner has not
-   signed its membership`.
-4. With both signatures in the set, every node that holds them assembles the
-   membership. The carrier sends it to the joiner, which holds it as its active
-   contract.
+   with the user key. The answer is the user's signature on each of the same
+   contracts. Before the joiner's signature on the Membership is in the set, the
+   answer is `joiner has not signed its membership`.
+4. With both signatures of a contract in the set, every node that holds them
+   assembles it. The carrier sends the Membership to the joiner, which holds it
+   as its active contract. The management contracts reach the joiner as every
+   entry does, through SwarmState once the joiner follows its peers.
 
 The diagram draws one join. The numbers name the steps above, and the dotted
 arrows are the pull of SwarmState ([Synchronisation](#synchronisation)). The
@@ -410,12 +499,12 @@ Caller           Joiner               Carrier              User key holder
   |                |-- user.carry_join ->|                     |
   |                |                     | files or reuses the |
   |                |                     | request and the     |
-  |                |                     | proposal (1)        |
+  |                |                     | proposals (1)       |
   |                |<-- its membership --|                     |
   |                |<-- join request ----|                     |
-  |                |<-- proposal --------|                     |
-  |                |-- signature (2) --->|                     |
-  |                |                     | adds it             |
+  |                |<-- proposals -------|                     |
+  |                |-- signatures (2) -->|                     |
+  |                |                     | adds them           |
   |                |<-- each answer -----|                     |
   |                |                     |.. sync ............>|
   |                |                     |                     | the user:
@@ -425,41 +514,45 @@ Caller           Joiner               Carrier              User key holder
   |                |                     |                     | signs (3)
   |                |                     |<.. sync ............|
   |                |                     | assembles the       |
-  |                |                     | membership (4)      |
+  |                |                     | contracts (4)       |
   |                |<-- membership, eos -|                     |
   |                | claims it           |                     |
   |<-- membership -|                     |                     |
 ```
 
-The carrier files the request and the proposal before it sends its own
-membership, so both stay in SwarmState when the joiner then refuses the join.
-When SwarmState already holds a membership of the joiner in force, the carrier
-files nothing: it sends that membership right after its own, then `eos`. When
+The carrier files the request and the proposals before it sends its own
+membership, so they stay in SwarmState when the joiner then refuses the join.
+When SwarmState already holds a Membership of the joiner in force, the carrier
+files nothing: it sends that Membership right after its own, then `eos`. When
 the request's `Timeout` passes before the membership exists, the carrier
 answers `request expired`. The diagram leaves out the route that
 [`user.join`](ops/user.join.md) looks for before it calls the carrier, and a
 joiner that leaves before the end, which re-attaches to the same request when it
 calls again.
 
-The membership expires 365 days after the request's `FiledAt`, not after the
-time of signing. A joiner that calls again after a dropped connection
-re-attaches to the same open request and receives the same membership body.
+The Membership and each management contract expire 365 days after the request's
+`FiledAt`, not after the time of signing. A joiner that calls again after a
+dropped connection re-attaches to the same open request and receives the same
+Membership body.
 
-* The carrier checks no tier and signs no membership: the user's answer decides
-  what the joiner receives.
+* The carrier checks no power and signs no contract: the user's answer decides
+  what the joiner receives. The user key signs only the contracts that the
+  request fixes: the Membership, and a management contract for each of the
+  request's powers.
 * The carrier refuses a joiner the user has expelled, and a joiner that the
   auth index counts as a member while SwarmState holds no membership of it in
   force. It files at most 4 open join requests for one joiner and 64 in all,
   and answers `too many open join requests` beyond that.
-* The membership's `RequestID` is the join request's entry ID. A request that
+* The Membership's `RequestID` is the join request's entry ID, and it alone
+  fulfils the request. A management contract names no request. A request that
   the user does not answer within its hour expires, and the joiner calls again to
   file a new one.
 
 A member starts the same join with [`user.adopt`](ops/user.adopt.md). The member
 asks a node without an active contract to run [`user.join`](ops/user.join.md)
-through it, as an invitation: the node admits the query only over a link from
-the carrier it names, only while it holds no active contract, and not in nearby
-mode Silent. The four steps above
+through it, as an invitation, with the powers the caller of `user.adopt` names.
+The node admits the query only over a link from the carrier it names, only while
+it holds no active contract, and not in nearby mode Silent. The four steps above
 follow, with the member as the carrier. When the caller of `user.adopt` is the
 user and the member can sign with the user key, the member answers the request
 in the same call, which is the user's approval. Any other caller leaves the

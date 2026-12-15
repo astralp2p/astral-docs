@@ -141,7 +141,7 @@ offering of provider `P` for service `S` on node `N` reaches the caller when
 for `S` on `N`.
 
 * **Swarm caller:** the user, or an app hosted on this node or on a
-  `privileged` node of the user's swarm. A node is never a swarm
+  node of the user's swarm that holds ManageSwarm. A node is never a swarm
   caller, and neither is a friend's app.
 * **Open:** the binding advertised `open: true`, the default, and no entry of
   `N`'s private list covers it.
@@ -158,8 +158,9 @@ who asked even when the answer is filtered. Asks always carry the caller
 identity. A consumer that must reach one specific provider pins its
 `ProviderID`.
 
-The user and every `privileged` node of the swarm hold the action for
-every service. No other node holds it by default, and a node never holds it
+The user and every node of the swarm that holds
+[ManageSwarm](../protocols/user/types/mod.user.manage_swarm_action.md) hold the
+action for every service. No other node holds it by default, and a node never holds it
 for itself.
 
 The user can hide a provider without changing the app: an entry of the node's

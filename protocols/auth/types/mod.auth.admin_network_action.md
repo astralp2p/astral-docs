@@ -39,9 +39,9 @@ this action.
 The node's own identity holds this action, including before the claim, when
 no swarm exists yet.
 
-A `privileged` membership grants it, also at the head of a contract
-chain; a Trusted or Member node holds it only through a contract chain from the
-user or a Privileged node. Such a node reads the
+A [ManageSwarm](../../user/types/mod.user.manage_swarm_action.md) contract
+grants it, also at the head of a contract chain; a node without ManageSwarm
+holds it only through a contract chain from the user or a ManageSwarm holder. Such a node reads the
 endpoints of other members through
 [`nodes.resolve_endpoints`](../../nodes/ops/nodes.resolve_endpoints.md#swarm-only)
 without holding it. A network link does not make a node a member. An app

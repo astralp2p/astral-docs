@@ -2,7 +2,7 @@
 
 List all nodes currently in the user's swarm, with their alias and link
 status. A node belongs to the swarm when the auth index holds a membership of it
-in force (a `mod.auth.signed_contract` from the user with one tier permit) and
+in force (a `mod.auth.signed_contract` from the user that is a Membership) and
 the user has not expelled it. This node is listed too.
 
 The caller must hold `mod.user.see_swarm_action`. Answers an `error_message` reading `no active contract` if

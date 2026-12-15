@@ -25,10 +25,10 @@ aliases under their own identity.
 A permit for this action carries no constraints. A permit whose `Constraints`
 bundle is non-empty is refused rather than granted in full.
 
-The user identity, the node's own identity and every `privileged` node of
-the swarm, also at the head of a contract chain, hold this action by default,
-and nobody else. A Trusted or Member node of the swarm does not hold it under
-its own identity. An app, a node member, or any other identity holds it through
+The user identity, the node's own identity and every node of the swarm that
+holds [ManageSwarm](../../user/types/mod.user.manage_swarm_action.md), also at
+the head of a contract chain, hold this action by default, and nobody else. A
+node of the swarm without ManageSwarm does not hold it under its own identity. An app, a node member, or any other identity holds it through
 a node-local grant or a signed contract. A local caller carrying no identity is
 routed as the node's own identity.
 

@@ -14,10 +14,11 @@ the app only when that issuer may approve now.
 node, with no request, on a node that no user has claimed. Two handlers decide
 it:
 
-* The user module allows the user, and every node that holds a `privileged`
-  membership ([tier](../../user/types/mod.user.tier.md)). The handler is not node-local, so the
-  user or a Privileged node may pass the permit on with a contract that names
-  the action, and an identity that holds it through such a chain may approve.
+* The user module allows the user, and every node that holds
+  [ManageSwarm](../../user/types/mod.user.manage_swarm_action.md). The handler
+  is not node-local, so the user or a ManageSwarm holder may pass the permit
+  on with a contract that names the action, and an identity that holds it
+  through such a chain may approve.
 * The apphost module allows the hosting node itself, for a request it filed,
   while `register_self_approve` is on in its configuration. The setting is off
   by default. On a node that no user has claimed, SwarmState holds no request, so

@@ -1,6 +1,7 @@
 # mod.user.join_request
 
-The unsigned body of a request for Joiner to join the swarm at a tier. Carrier,
+The unsigned body of a request for Joiner to join the swarm, with the powers it
+asks for. Carrier,
 the member the joiner reached, files it and signs it as its only signer. The
 joiner consents by signing its membership as subject, not by signing the
 request. Wrap it in
@@ -14,14 +15,20 @@ user key's signature on the membership of the proposal that Carrier filed with
 the request ([`mod.user.signed_contract_proposal`](mod.user.signed_contract_proposal.md)).
 A join request has no [`mod.user.approval`](mod.user.approval.md). The
 [`mod.user.approve_join_action`](mod.user.approve_join_action.md) allows the
-user alone to answer it. Carrier checks no tier: the user's answer decides what
+user alone to answer it. Carrier checks no power: the user's answer decides what
 the joiner receives.
 
-The membership fulfils the request
+The answer is the user key's signature on the Membership of Joiner and on one
+management contract for each of Powers. The Membership fulfils the request
 ([`mod.user.request_status`](mod.user.request_status.md)). It is a
 [`mod.auth.signed_contract`](../../auth/types/mod.auth.signed_contract.md) from
-the user to Joiner. It carries the permit of Tier alone, names the entry ID of
-the signed request as its `RequestID`, and expires 365 days after FiledAt. A
+the user to Joiner. It carries the permit
+[`mod.user.member_action`](mod.user.member_action.md) alone, names the entry ID
+of the signed request as its `RequestID`, and expires 365 days after FiledAt.
+Each management contract is a contract from the user to Joiner with the one
+permit of its power, [`mod.user.manage_swarm_action`](mod.user.manage_swarm_action.md)
+or [`mod.user.manage_user_data_action`](mod.user.manage_user_data_action.md),
+no `RequestID`, and the same expiry as the Membership. A
 [`mod.user.decline`](mod.user.decline.md) of the request does not end it.
 
 SwarmState admits a join request once Carrier is a member of the swarm. It rejects a join request whose Carrier is its Joiner, for good: a node never carries its own join.
@@ -30,21 +37,25 @@ SwarmState admits a join request once Carrier is a member of the swarm. It rejec
 
 * Joiner (identity) – Identity of the node that asks to join.
 * Carrier (identity) – Identity of the member that carries the request in and signs it.
-* Tier ([mod.user.tier](mod.user.tier.md)) – The tier the joiner asks for.
+* Powers ([[]string8](../../../primitive-types/string8.md)) – The powers the joiner asks for besides its Membership: `manage_swarm`, `manage_user_data`, or both, each at most once. Empty when the joiner asks for its Membership alone.
 * FiledAt (time) – Time the request was filed.
 * Timeout (time) – Time after which the request can no longer be answered. It
   is after FiledAt and at most 1 hour after it; a new request defaults to
   exactly 1 hour after FiledAt.
 
-The signable text is one ASCII line of at most 196 bytes:
+The signable text is one ASCII line of at most 210 bytes:
 
 ```
-<carrier> carries <joiner> to join as <tier> until <YYYY-MM-DD hh:mm:ss>
+<carrier> carries <joiner> to join with <powers> until <YYYY-MM-DD hh:mm:ss>
 ```
 
-The time is Timeout in UTC, to the second; a fraction of a
-second is dropped. A Tier that is not one of the three tiers shows as
-`invalid`.
+`<powers>` lists Powers in order, separated by `,`. When Powers is empty, the
+text omits ` with <powers>` and is at most 175 bytes. The time is Timeout in
+UTC, to the second; a fraction of a second is dropped.
+
+A request whose Powers names a word that is not a power, or names a power
+twice, shows ` with invalid powers` in place of the list, so that no word of
+its own can lengthen the text. SwarmState rejects such a request.
 
 ## Example
 
@@ -54,7 +65,7 @@ second is dropped. A Tier that is not one of the three tiers shows as
   "Object": {
     "Joiner": "03a7c1f5b9d4e62a8f730ce15d2b4a9c11e8d77c3b5f04a6d92e1b8f72c4d3e5a6",
     "Carrier": "0282fee8775757cdd8fda8b220195f5b8611312cd145c5a1a3aa55df210e779b2c",
-    "Tier": "member",
+    "Powers": ["manage_user_data"],
     "FiledAt": "2026-12-09T10:00:00Z",
     "Timeout": "2026-12-09T11:00:00Z"
   }

@@ -25,8 +25,9 @@ or the event that moves the node.
       └────────────────┬────────────────┘                         │
                        ▼                                          │
                claimed, in force ─────────────────────────────────┤
-               member, trusted or         the user's expulsion    │
-               privileged          reaches it              │
+               a Membership, with or      the user's expulsion    │
+               without management         reaches it              │
+               contracts                                          │
                        │                                          │
                        │ the membership's expiry passes           │
                        ▼                                          │
@@ -35,22 +36,27 @@ or the event that moves the node.
                                           or the node restarts
 ```
 
-* The tier is fixed when the node gets its membership.
-  [`user.bootstrap`](../protocols/user/ops/user.bootstrap.md) claims the node as
-  `privileged`, and [`user.join`](../protocols/user/ops/user.join.md) or
-  [`user.adopt`](../protocols/user/ops/user.adopt.md) at the tier asked for,
-  `member` when none is named. A node that is a member already gets no new
-  request from [`user.carry_join`](../protocols/user/ops/user.carry_join.md), so
-  a tier never changes while the membership is in force. A node whose
-  membership expired joins again, after a restart, at the tier it asks for.
-  [`mod.user.tier`](../protocols/user/types/mod.user.tier.md) lists what each
-  tier may do.
+* The powers are fixed when the node gets its Membership.
+  [`user.bootstrap`](../protocols/user/ops/user.bootstrap.md) claims the node
+  with a Membership, a
+  [ManageSwarm](../protocols/user/types/mod.user.manage_swarm_action.md)
+  contract and a
+  [ManageUserData](../protocols/user/types/mod.user.manage_user_data_action.md)
+  contract. [`user.join`](../protocols/user/ops/user.join.md) or
+  [`user.adopt`](../protocols/user/ops/user.adopt.md) gets the Membership and
+  one contract for each power asked for, none when it names none. A node that
+  is a member already gets no new request from
+  [`user.carry_join`](../protocols/user/ops/user.carry_join.md), so its powers
+  never change while its Membership is in force. A node whose Membership
+  expired joins again, after a restart, with the powers it asks for.
+  [User, Management contracts](../protocols/user/README.md#management-contracts)
+  lists what each power does.
 * Under the default gate, `user.bootstrap` and `user.join` run on an
   `unclaimed` node only. The invitation of `user.adopt` arrives over a link,
   which the gate does not judge, so it claims a `fresh` node too.
 * An expired membership stays the node's active contract until the node
   restarts, so `user.info` still reads `claimed`. The auth index no longer
-  counts it, so the node has no tier and is no member, on itself and on every
+  counts it, so the node holds no power and is no member, on itself and on every
   peer. At the next start the node clears the expired contract.
 * An expulsion that another node signs reaches the expelled node only in a
   push: every node that holds the ban refuses the node's follow and reads of
