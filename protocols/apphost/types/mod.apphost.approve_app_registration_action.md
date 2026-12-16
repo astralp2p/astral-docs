@@ -7,7 +7,8 @@ When evaluating the request the auth module matches a permit to the action by
 object type.
 
 [`user.answer_request`](../../user/ops/user.answer_request.md) asks for it for the
-caller when it approves a request of this kind. The host asks for it for the
+signer, the node or the user that `as` names, when it approves a request of this
+kind. The host asks for it for the
 issuer of each [`mod.user.approval`](../../user/types/mod.user.approval.md) it reads, and mints
 the app only when that issuer may approve now.
 [`apphost.register`](../ops/apphost.register.md) asks for it for this

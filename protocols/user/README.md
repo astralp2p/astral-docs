@@ -77,8 +77,10 @@ requests](../apphost/README.md#app-requests)).
 `mod.user.admin_swarm_action` covers [`user.expel`](ops/user.expel.md),
 [`user.adopt`](ops/user.adopt.md) and
 [`user.introduce`](ops/user.introduce.md).
-[`user.answer_request`](ops/user.answer_request.md) asks for the approve action
-of the request's kind ([Requests and answers](#requests-and-answers)). The
+[`user.answer_request`](ops/user.answer_request.md) asks for
+[`mod.user.answer_request_action`](types/mod.user.answer_request_action.md) for
+the caller and for the approve action of the request's kind for the signer
+([Requests and answers](#requests-and-answers)). The
 handler of each decides who holds it ([auth, Authority in a
 swarm](../auth/README.md#authority-in-a-swarm)): the user holds
 `mod.user.admin_swarm_action`, and passes it on only through a contract it
@@ -211,6 +213,13 @@ the user or of any member. Whether the answerer may give it is checked when the
 answer is read, under the approve action of the request's kind, as
 [`mod.user.approval`](types/mod.user.approval.md) lists.
 
+[`user.answer_request`](ops/user.answer_request.md) answers only a query that
+originates on this node, from this node, the swarm user or the node's manager
+([`mod.user.answer_request_action`](types/mod.user.answer_request_action.md)).
+Its argument `as` names the signer: `node`, the default, or `user`. The answer
+carries the signer's signature, and the power that decides it is the signer's,
+not the caller's.
+
 An answer is a reaction to a request and gives no authority to anything. What a
 request yields is a contract or an expulsion, and a contract's authority is its
 own two signatures ([Two signatures](#two-signatures)).
@@ -221,9 +230,9 @@ kind:
   The host mints the app once an approval stands whose issuer may approve now
   ([`apphost.register`](../apphost/ops/apphost.register.md)).
 * A contract request is approved with a `mod.user.signed_approval`, the
-  `mod.user.signed_contract_proposal` of the contract from the approving node to
-  the filer, and the approving node's signature on that contract. The filer
-  signs it as subject ([App grants](#app-grants)).
+  `mod.user.signed_contract_proposal` of the contract from the approver to the
+  filer, and the approver's signature on that contract. The approver is the
+  node or the user. The filer signs it as subject ([App grants](#app-grants)).
 * A join request is approved by the user alone, with the user's signature on
   the Membership that the carrier proposed, with the powers the request names.
   It has no approval ([Joins](#joins)).
@@ -231,12 +240,13 @@ kind:
   `mod.user.signed_expulsion` that names the request.
 * An app request is answered by the user, or by a node that auth allows
   `mod.user.manage_swarm_action`, with a `mod.user.signed_approval` or a
-  `mod.user.signed_decline`. The app reads its outcome from the answers it may
+  `mod.user.signed_decline` that the signer signs. The app reads its outcome from the answers it may
   see ([apphost, App requests](../apphost/README.md#app-requests)).
 * Any request may be closed by a decline.
 
 A decline is a trace and grants nothing: it ends the automatic answer of the node
-that signs it, and nothing else. It does not change the request's status and
+that signs it, and a decline of the user ends the automatic answer of every
+node. It does nothing else. It does not change the request's status and
 does not end a `user.join` or an `apphost.request_contract` that waits for the
 request's result. It takes nothing back: a contract that both parties already
 signed keeps its authority, and a signed expulsion stays. A contract is taken
@@ -406,7 +416,7 @@ ask for both powers.
 ### App grants
 
 An app's permits come from the swarm through the app's host. The grant is two
-contracts, each with both signatures, except on the filer's own node (below):
+contracts, each with both signatures:
 
 ```
 host files ContractRequest{FiledBy: host, Identity: app, Permits: Q}
@@ -417,27 +427,27 @@ host signs Contract{Issuer: host, Subject: app, Q at Delegation 0}; both keys ar
 auth walks: app -> host -> approver -> handler or external authority
 ```
 
-* **Who approves.** A node approves a contract request with
-  [`user.answer_request`](ops/user.answer_request.md), under
+* **Who approves.** The signer of
+  [`user.answer_request`](ops/user.answer_request.md) approves a contract
+  request, under
   [`mod.user.approve_contract_request_action`](types/mod.user.approve_contract_request_action.md).
   Auth allows it to the user, to every node that holds ManageSwarm, and to an
   identity that holds it through a contract chain from either, for a request of a
-  member that the caller did not file and whose permits a request may ask for
+  member that the signer did not file and whose permits a request may ask for
   ([`apphost.request_contract`](../apphost/ops/apphost.request_contract.md)). The
-  approving node is the issuer of the contract, so auth must allow it the action
-  too.
-* **One contract on the filer's node.** When the user approves the request on
-  the node that filed it, and that node holds ManageSwarm, the grant is one
-  contract: the host's to the app, each permit at `Delegation` 0, which the host
-  signs as both parties. No approver's contract exists, and the host heads the
-  chain ([`user.answer_request`](ops/user.answer_request.md)).
+  approver is the issuer of the contract, so auth must allow it the action. With
+  `as=node` the approver is the approving node. With `as=user` it is the user:
+  the approving node proposes the contract with its key, the issuer is the user,
+  and the user key signs it as issuer. The filer's own node never approves its
+  request with its own key: it answers with `as=user`.
 * **Delegation.** The approver's contract to the host holds every permit of the
   request, each with a `Delegation` of 1 (`apphost.request_contract` files every
   permit with `Delegation` 0), so that the host may pass it on to the app. The
   host's contract to the app carries the same permits with `Delegation` 0.
 * **The host is in every chain.** The contract from the approver expires 3650
   days after the request's `FiledAt` at the latest, and no later than the
-  approver's own Membership. The expiry nests: the app's contract ends no later
+  approver's own Membership when the approver is a node. The user's contract has
+  no cap from the proposing node's Membership. The expiry nests: the app's contract ends no later
   than the host's, and the host's no later than the approver's. Expelling the
   host, or the end of its membership, ends the app's grant as well. A grant
   issued straight from the approver to the app would leave the host out of the
@@ -490,8 +500,8 @@ when it asks for its Membership alone.
    permit. It signs the contract as subject and sends the signature back. The
    carrier adds it to SwarmState.
 3. The user approves the join request with
-   [`user.answer_request`](ops/user.answer_request.md) on a node that can sign
-   with the user key. The answer is the user's signature on the same contract.
+   [`user.answer_request`](ops/user.answer_request.md), `as` set to `user`, on a
+   node that can sign with the user key. The answer is the user's signature on the same contract.
    Before the joiner's signature on it is in the set, the answer is `joiner has not signed its membership`.
 4. With both signatures in the set, every node that holds them assembles the
    contract. The carrier sends the Membership to the joiner, which holds it as

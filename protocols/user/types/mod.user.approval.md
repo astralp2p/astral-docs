@@ -24,7 +24,8 @@ and for a contract request,
 [`mod.user.approve_contract_request_action`](mod.user.approve_contract_request_action.md),
 and for an app request, [`mod.user.manage_swarm_action`](mod.user.manage_swarm_action.md).
 [`user.answer_request`](../ops/user.answer_request.md) signs an approval of an
-app registration, a contract request or an app request with this node's key. It signs none
+app registration, a contract request or an app request with the key that `as`
+names, this node's or the user's. It signs none
 for an expel request, which the user's
 [`mod.user.signed_expulsion`](mod.user.signed_expulsion.md) answers.
 

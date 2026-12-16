@@ -61,6 +61,13 @@ The manager:
   holds the action by appointment, not by contract: no contract chain extends
   it, and no request may ask for it;
 * holds
+  [`mod.user.answer_request_action`](../user/types/mod.user.answer_request_action.md)
+  for a query that originates on the node, so it may call
+  [`user.answer_request`](../user/ops/user.answer_request.md), with `as` set to
+  `node` or `user`. The power that decides an answer is the signer's, not the
+  manager's. It holds the action by appointment, not by contract: no contract
+  chain extends it, and no request may ask for it;
+* holds
   [`mod.auth.register_signer_action`](../auth/types/mod.auth.register_signer_action.md)
   for any key while the node is `unclaimed`, so a binding of the user's key
   can sign the claim;

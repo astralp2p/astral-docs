@@ -115,11 +115,10 @@ permits are the requested permits, each with a `Delegation` of 1
 every permit with `Delegation` 0), then the host's to the app. The walk from
 the app passes the host, then the approver, then the approver's own issuers
 until a handler or the external authority answers, so the host is in every
-chain ([user, App grants](../user/README.md#app-grants)). When the user approves
-the request on the filer's own node, and that node holds ManageSwarm, the grant is one contract: the
-host's to the app, each permit at `Delegation` 0, which the host signs as both
-parties. No approver's contract exists, and the host heads the chain
-([`user.answer_request`](../user/ops/user.answer_request.md)).
+chain ([user, App grants](../user/README.md#app-grants)). The approver is the
+node that answers with its own key, or the user when the answer is `as=user`
+([`user.answer_request`](../user/ops/user.answer_request.md)): the contract's
+issuer is then the user.
 
 ## Actions
 
@@ -140,13 +139,14 @@ an operation submits its action before it acts.
 * [`mod.auth.use_gateway_action`](types/mod.auth.use_gateway_action.md) – register with the node's gateway, reserve a connection through it, and be forwarded by it
 * [`mod.auth.use_blueprints_action`](types/mod.auth.use_blueprints_action.md) – read and register the node's blueprints
 
-Twenty-one more are declared by the protocols that own them:
+Twenty-two more are declared by the protocols that own them:
 [`mod.user.see_swarm_action`](../user/types/mod.user.see_swarm_action.md),
 [`mod.user.admin_swarm_action`](../user/types/mod.user.admin_swarm_action.md),
 [`mod.apphost.approve_app_registration_action`](../apphost/types/mod.apphost.approve_app_registration_action.md),
 [`mod.user.approve_contract_request_action`](../user/types/mod.user.approve_contract_request_action.md),
 [`mod.user.approve_join_action`](../user/types/mod.user.approve_join_action.md),
 [`mod.user.approve_expel_action`](../user/types/mod.user.approve_expel_action.md),
+[`mod.user.answer_request_action`](../user/types/mod.user.answer_request_action.md),
 [`mod.user.expel_action`](../user/types/mod.user.expel_action.md),
 [`mod.user.member_action`](../user/types/mod.user.member_action.md),
 [`mod.user.manage_swarm_action`](../user/types/mod.user.manage_swarm_action.md) and

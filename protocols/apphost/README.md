@@ -58,8 +58,9 @@ would allow the action in full, wider than the request shows
 into SwarmState for an app the node hosts
 ([SwarmState entries](../user/README.md#swarmstate-entries)). A node that auth
 allows approves it with [`user.answer_request`](../user/ops/user.answer_request.md):
-it writes an approval, the proposal of its contract to the host and its issuer
-signature. The host signs that contract as subject and then signs the contract
+it writes an approval, the proposal of the approver's contract to the host and
+the approver's issuer signature. The approver is the node, or the user when the
+answer is `as=user`, and then the contract's issuer is the user. The host signs that contract as subject and then signs the contract
 to the app, so the app's authority is the chain app, host, approver, and on
 through the approver's issuers to the handler or the external authority that
 allows the action ([user, App grants](../user/README.md#app-grants)). The host
@@ -86,7 +87,8 @@ requests.
 
 The user, or a node that auth allows
 [`mod.user.manage_swarm_action`](../user/types/mod.user.manage_swarm_action.md),
-answers it with [`user.answer_request`](../user/ops/user.answer_request.md): a
+answers it with [`user.answer_request`](../user/ops/user.answer_request.md), signing as
+that node or as the user: a
 [`mod.user.signed_approval`](../user/types/mod.user.signed_approval.md) or a
 [`mod.user.signed_decline`](../user/types/mod.user.signed_decline.md). The app
 sets no approver level and cannot ask for more or fewer answerers. SwarmState

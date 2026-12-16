@@ -60,16 +60,21 @@ treats:
 | Join | the carrier, when a node calls `user.join` | the user alone | [`mod.user.approve_join_action`](../protocols/user/types/mod.user.approve_join_action.md) |
 
 * [`user.answer_request`](../protocols/user/ops/user.answer_request.md) answers
-  a request: `approve` or `decline`. It asks auth for the action of the
-  request's kind on behalf of the caller, and answers `no power` when auth
-  refuses. [`user.swarm_requests`](../protocols/user/ops/user.swarm_requests.md)
-  lists the requests with their status. An approval an answering node signs is
-  checked against that node when it is read, so the node that signs it must
-  hold the power too.
-* The user answers a join with the user key, on a node that can sign with it. A
-  manager, a ManageSwarm holder and any other identity hold no power over a join,
-  and the manager holds none over a registration either: a role grants no
-  answer. A contract the user signs that names the action hands the right on.
+  a request: `approve` or `decline`, signed with the key that `as` names, `node`
+  (the default) or `user`. Only this node, the user and the manager may call it,
+  on a query that originates on this node; any other caller is answered `not
+  permitted`. It asks auth for the action of the request's kind on behalf of the
+  signer, not the caller, and answers `no power` when auth refuses.
+  [`user.swarm_requests`](../protocols/user/ops/user.swarm_requests.md)
+  lists the requests with their status. An approval is checked against its
+  issuer when it is read, and the issuer is the signer.
+* The user answers a join with the user key, on a node that can sign with it:
+  `as=user`. `as=node` on a join is answered `no power`. A manager, a
+  ManageSwarm holder and any other identity hold no power over a join, and the
+  manager holds none over a registration either: a role grants no answer. The
+  manager may call the operation, and its answer is the signer's: `as=user`, or
+  `as=node` on a node that holds the power. A contract the user signs that names
+  the action hands the right on.
 * A node that holds ManageSwarm approves an app registration on its own, when
   the request reaches it, so a node that holds it itself, such as a node a claim
   made, approves its own apps at once. A host without ManageSwarm waits for a
