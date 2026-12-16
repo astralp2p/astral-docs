@@ -64,4 +64,4 @@ $ astral-query 02bef8840eb35ef2ae3c83c07cb5779278904f99cb4103f71e37cc69931ae5e15
 
 ### The node's own VFS
 
-The node serves `vfs.authorize` for its own VFS and answers only the node; a query from any other caller is rejected. It allows a `mod.vfs.read_action` on the node's own VFS by the rules of the user module for `/swarmstate` ([user, SwarmState files](../user/README.md#swarmstate-files)). It refuses every `mod.vfs.write_action`, every other path, and every question on a node without the user module. Every other VFS keeps its own evaluator.
+The node serves [`vfs.authorize`](ops/vfs.authorize.md) for its own VFS and answers only the node; a query from any other caller is rejected. It allows a `mod.vfs.read_action` on the node's own VFS by the rules of the user module for `/swarmstate` ([user, SwarmState files](../user/README.md#swarmstate-files)). It refuses every `mod.vfs.write_action`, every other path, and every question on a node without the user module. Every other VFS keeps its own evaluator.

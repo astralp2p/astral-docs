@@ -629,8 +629,9 @@ owned by the node identity, under `/swarmstate/<object type>/<object id>`. A
 merge is a union: nothing is overwritten or deleted. The node checks every entry
 from every route before it stores it, and every stored entry again when it
 starts: an entry that fails, or a file outside the folder of its entry's object
-type, is left out of the copy and never listed. Its file stays, and a reader
-that reads it does not admit it.
+type, is left out of the copy and never streamed by
+[`user.follow_swarm_state`](ops/user.follow_swarm_state.md). Its file stays, and
+a reader that reads it does not admit it.
 
 A node pulls, and nothing is pushed. Two operations serve the copy:
 
