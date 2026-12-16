@@ -1,0 +1,37 @@
+# apphost.raise_app_request
+
+Raise a request for the calling app: ask the swarm for a yes or no about an `intent` for a `subject`. Used by an app that this node hosts. The node builds a [`mod.apphost.app_request`](../types/mod.apphost.app_request.md) with the caller as `FiledBy`, signs it with the key it minted for the app when it registered it, adds the signed request to SwarmState and answers its entry ID. The operation takes no timeout: the request's `Timeout` is 1 hour after its `FiledAt`.
+
+The caller must be an app this node hosts: the issuer of an active relay contract whose subject is this node. Any other caller is answered `not permitted`. Raising needs no permit.
+
+The operation answers a query of origin `network` with `origin not allowed: network`. A query from a web page, one that carries a web origin, is answered `origin not allowed: <origin>`: an app request records no origin, so its answerer cannot tell a page from the app.
+
+A node without a user has no SwarmState and answers an `error_message`. The default gate refuses the operation on an `unclaimed` or a `fresh` node first ([Gate](../README.md#gate)).
+
+The node caps the open requests of one app at 64: those whose `Timeout` has not passed, answered or not. It sets no cap for the node. A request that would pass the cap is not filed. The count is the one [`apphost.request_contract`](apphost.request_contract.md) uses for its open requests.
+
+The operation answers once the request is in SwarmState and does not wait for an answer. The app learns the outcome by following SwarmState, where it sees the entries that concern it and no others ([apphost, App requests](../README.md#app-requests)).
+
+## Arguments
+
+* subject (string8, required) – The identity the request concerns, given as a hex public key or a name resolved via the directory. It may be another app.
+* intent (string8, required) – What the app asks for, at most 64 printable ASCII bytes. Unverified.
+* out (string) – Optional output stream format (e.g. `json`).
+
+## Returned objects
+
+The operation returns one of:
+* An `error_message` reading `origin not allowed: network` if the query arrived over a link, or `origin not allowed: <origin>` if it carries a web origin.
+* An `error_message` reading `not permitted` if the caller is not an app this node hosts.
+* An `error_message` reading `this node has no user` if this node has no user, or no user has claimed it.
+* An `error_message` if `subject` does not resolve, or if `intent` is longer than 64 bytes or holds a byte that is not printable ASCII. Nothing is filed.
+* An `error_message` if the caller already has 64 open requests. Nothing is filed.
+* An `error_message` if the request cannot be filed.
+* An `object_id.sha256` object, the entry ID of the request.
+
+## Examples
+
+```shellsession
+$ astral-query apphost.raise_app_request -subject 03a7c1f5b9d4e62a8f730ce15d2b4a9c11e8d77c3b5f04a6d92e1b8f72c4d3e5a6 -intent share-list -out json
+{"Type":"object_id.sha256","Object":"data1..."}
+```

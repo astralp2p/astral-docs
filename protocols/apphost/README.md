@@ -2,7 +2,8 @@
 
 The `apphost` protocol exposes on-device APIs that let local apps access the
 astral network via the node — access token issuance, query handler
-registration, app contract signing, contract requests, and object holds.
+registration, app contract signing, contract requests, app requests, and object
+holds.
 
 A local app connects as an anonymous guest or authenticates with an access
 token. An anonymous (or expired-token) guest is confined to the `Device` and
@@ -69,6 +70,53 @@ issues the identity and the access token once a registration request is
 approved, and the app asks for other permits with `apphost.request_contract`.
 `register_self_approve` in `apphost.yaml` lets the host approve its own apps'
 registrations; it is off by default ([Node Policies](../../topics/node-policies.md#the-switch)).
+
+## App requests
+
+[`apphost.raise_app_request`](ops/apphost.raise_app_request.md) files a
+[`mod.apphost.signed_app_request`](types/mod.apphost.signed_app_request.md)
+into SwarmState for an app the node hosts. The app asks the swarm for a yes or no
+about an `Intent` for a `Subject`, and learns the answer by following
+SwarmState. The host signs the request with the key it minted for the app, so
+`FiledBy` is always the app. The app is not a member, so SwarmState admits the
+request once it holds the app's registration contract
+([`mod.apphost.app_request`](types/mod.apphost.app_request.md#admission)). The
+operation gates as `apphost.request_contract` does, and caps one app at 64 open
+requests.
+
+The user, or a node that auth allows
+[`mod.user.manage_swarm_action`](../user/types/mod.user.manage_swarm_action.md),
+answers it with [`user.answer_request`](../user/ops/user.answer_request.md): a
+[`mod.user.signed_approval`](../user/types/mod.user.signed_approval.md) or a
+[`mod.user.signed_decline`](../user/types/mod.user.signed_decline.md). The app
+sets no approver level and cannot ask for more or fewer answerers. SwarmState
+admits an answer of the user or of any member. Whether its issuer may give it is
+checked when an app reads it, so an answer whose issuer later loses the power, or
+is expelled, drops out of what apps see.
+
+The app reads its outcome from the answers it may see:
+
+| Answers the app sees | Outcome |
+|----------------------|---------|
+| any decline | `declined` |
+| no decline, any approval | `approved` |
+| neither, after the request's `Timeout` | `expired` |
+
+Every reader that sees the same answers reaches the same outcome. A decline that
+arrives later can still turn an approval the app has already seen into
+`declined`. The request's status stays `open` until its `Timeout` and then
+`expired`, since an answer never moves a request's status
+([`mod.user.request_status`](../user/types/mod.user.request_status.md)). The app
+reads the outcome from the answers, not from the status.
+
+An app follows SwarmState itself with
+[`user.follow_swarm_state`](../user/ops/user.follow_swarm_state.md) and reads an
+entry with [`user.read_swarm_state_entry`](../user/ops/user.read_swarm_state_entry.md).
+It sees the requests whose `FiledBy` or `Subject` is the app, and the answers
+that name such a request whose issuer is the swarm user or passes
+`mod.user.manage_swarm_action` through the auth walk, and no other entry. A
+`Subject` may be another app, which then sees the request and its answers too
+([`mod.user.see_swarm_action`](../user/types/mod.user.see_swarm_action.md)).
 
 ## Node states and the manager
 
