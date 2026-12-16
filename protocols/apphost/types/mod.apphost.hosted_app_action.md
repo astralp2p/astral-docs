@@ -51,10 +51,9 @@ readers look it up:
   admits a discovery carried for an app when the sending node issued the app
   its hosted_app contract.
 
-No node makes the user, itself or another member its app. SwarmState admits a
-hosted_app contract when its issuer is a member, and rejects one whose subject
-is the user or a member ([user, Admission](../../user/README.md#admission)). A
-node indexes no hosted_app contract whose subject is this node, the user or a
+No node makes the user, itself or another member its app. SwarmState rejects a
+hosted_app contract whose subject is the user
+([user, Admission](../../user/README.md#admission)). A node indexes no hosted_app contract whose subject is this node, the user or a
 member of its [`Local Swarm`](../../../core-definitions/local-swarm.md)
 ([App Routing, Reach](../../../topics/app-routing.md#reach)). So no node relays
 as the user.

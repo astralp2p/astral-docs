@@ -301,10 +301,9 @@ node keeps the same set whatever order the entries arrive in.
   issued and that carries `mod.user.manage_swarm_action`. A power permit has no
   rule of its own: a separate contract that carries one rests by the rule below
   ([Powers](#powers)).
-* A contract with a `mod.apphost.hosted_app_action` permit rests on its
-  issuer, the app's host, as a member. It is rejected when its subject is the
-  user or a member. Any other contract rests on its issuer or its subject, the
-  user or a member.
+* A contract with a `mod.apphost.hosted_app_action` permit is rejected when
+  its subject is the user. Any other contract rests on its issuer or its
+  subject, the user or a member.
 * An expulsion rests on the user key as its issuer, and its subject is not the
   user.
 * An app request rests on the app's registration contract: a

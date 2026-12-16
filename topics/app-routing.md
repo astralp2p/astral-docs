@@ -162,17 +162,18 @@
 * A `hosted_app` `Contract` is one that carries a `Permit` for `mod.apphost.hosted_app_action`,
   alone or beside other `Permits`. Routing finds an `App`'s hosts by that `Permit`, so every
   `hosted_app` `Contract` routes.
-* SwarmState admits a `hosted_app` `Contract` when both signatures verify and its `Issuer` is a
-  member of the `Swarm`, and rejects one whose `Subject` is the `User` or a member. Admission reads
-  no clock and no expulsion, so every `Node` keeps the same set.
+* SwarmState admits a `hosted_app` `Contract` as any other `Contract`, on its `Issuer`, and
+  rejects one whose `Subject` is the `User`. Admission reads no clock, no expulsion and no
+  membership that arrives later, so every `Node` keeps the same set.
 * A `Node` never indexes a `hosted_app` `Contract` whose `Subject` is the `Node` itself, its `User`
   or a member of its [`Local Swarm`](../core-definitions/local-swarm.md). The rule holds on every
   path into the index: a `Contract` SwarmState delivers, a `Contract` the `Node` issues for an
   `App` it hosts, and a `Contract` the `Node` reads again from its own storage when it rebuilds its
   index. So no `Node` makes the `User`, itself or another member its `App`, and no `Node` relays
   as the `User`.
-* The index keeps a `Contract` whose `Issuer` was expelled. Every reader keeps only the `Issuers`
-  that are this `Node` or current members, so an expelled host stops counting at once.
+* The index keeps a `Contract` whose `Issuer` was expelled. Routing and relay admission keep only
+  the `Issuers` that are this `Node` or current members, so an expelled host stops counting at
+  once.
 * An unrelated `App` acquires no route by itself: the `Issuer` of a `hosted_app` `Contract` is a
   member that signed it, so only a host in the `Swarm` makes an `App` reachable.
 * The reach of an `App` `Identity` is therefore the `Swarm` its host belongs to. In a

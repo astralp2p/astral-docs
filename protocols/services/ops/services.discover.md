@@ -71,7 +71,6 @@ node re-checks every follow of a caller after any of these changes is
 recorded:
 
 * a contract indexed whose issuer or subject is the caller;
-* a contract withdrawn on the node, which re-checks every follow;
 * a [`mod.user.swarm_member_joined`](../../user/types/mod.user.swarm_member_joined.md)
   or [`mod.user.swarm_member_left`](../../user/types/mod.user.swarm_member_left.md)
   event, which re-checks every follow.

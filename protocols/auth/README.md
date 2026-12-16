@@ -127,7 +127,10 @@ issuer is then the user.
 ## Actions
 
 An action names a capability. A permit matches an action by object type, and
-an operation submits its action before it acts.
+an operation submits its action before it acts. Two are permit names that no
+operation submits and no handler answers: a node reads their contracts to find
+a host ([`mod.apphost.hosted_app_action`](../apphost/types/mod.apphost.hosted_app_action.md),
+[`mod.messaging.host_mailbox_action`](../messaging/types/mod.messaging.host_mailbox_action.md)).
 
 * [`mod.auth.sudo_action`](types/mod.auth.sudo_action.md) – act as another identity
 * [`mod.auth.see_objects_action`](types/mod.auth.see_objects_action.md) – read objects, their metadata, and the repository namespace
