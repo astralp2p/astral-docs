@@ -12,8 +12,8 @@ The node refuses the query in these cases, in this order:
   answered with an `error_message` reading `origin not allowed: <origin>`.
 * The node has no user (it is unclaimed): answered with `no mnemonic stored`,
   whoever the caller is.
-* The caller is neither the node's user, the issuer of its active contract,
-  nor the node's [manager](../../sys/README.md#manager): answered with
+* The caller is neither the node's user nor the node's
+  [manager](../../sys/README.md#manager): answered with
   `not permitted`.
 
 The words stay stored until [`user.forget_mnemonic`](user.forget_mnemonic.md)

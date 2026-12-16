@@ -2,24 +2,24 @@
 
 Bring `node`, a node without an active contract, into the swarm of this node's user, through this node as its carrier. The caller must hold [`mod.user.admin_swarm_action`](../types/mod.user.admin_swarm_action.md) over `node`. The user holds it, and an identity holds it only through a contract chain from the user (no power permit grants it). This node asks `node`, as itself, to run [`user.join`](user.join.md) through this node, with the `powers` the caller names, and carries the join with [`user.carry_join`](user.carry_join.md). The reply is the Membership, which `node` holds as its active contract, with a permit for each of `powers`.
 
-The adoption is a join that the carrier starts. It adds no entry and no signature of its own: `node` signs the proposal of its Membership, and the user signs the approval ([Joins](../README.md#joins)).
+The adoption is a join that the carrier starts. It adds no entry and no signature of its own: `node` signs the proposal of its Membership, and the issuer of the Membership signs the approval ([Joins](../README.md#joins)).
 
 The operation runs in these steps:
 
 1. This node resolves `node` and looks for a route to it, as [`user.join`](user.join.md) does for its carrier: a link to `node`, or an endpoint this node resolves for it, is a route, and otherwise this node broadcasts a [`mod.nearby.scan_message`](../../nearby/types/mod.nearby.scan_message.md) and waits up to 3 seconds, or to the query's deadline when that comes first. A route that this node does not find comes from [`nodes.add_endpoint`](../../nodes/ops/nodes.add_endpoint.md) or [`nodes.new_link`](../../nodes/ops/nodes.new_link.md) on this node.
 2. This node sends `node` a `user.join` query as itself, with this node as the carrier and `powers`. `node` admits it as an invitation ([user.join, Invitation](user.join.md#invitation)) when it arrives over a link from the carrier it names, while `node` holds no active contract and its nearby mode is not Silent.
-3. The join runs as `user.join` describes it. `node` calls [`user.carry_join`](user.carry_join.md) on this node, which files the join request for `node` and a proposal of its Membership with the permits of `powers`, and `node` signs the proposal. Before it signs, `node` reads this node's membership, and a node that holds an expulsion of itself by the user, the issuer of that membership, refuses the join with `identity expelled from swarm`. The request and the proposal are filed by then and stay in SwarmState.
-4. The user approves the request with [`user.answer_request`](user.answer_request.md). When the caller is the user and this node can sign with the user key, this node answers the request itself as soon as `node` has signed, and the call is the user's approval. A key that a signer holds, such as a Coldcard's, signs after the user presses the device. In any other case the request stays open until the user answers it on a node that can sign with the user key: a caller that is not the user, and a node that does not hold the key.
+3. The join runs as `user.join` describes it. `node` calls [`user.carry_join`](user.carry_join.md) on this node, which files the join request for `node` and a proposal of its Membership with the permits of `powers`, and `node` signs the proposal. Before it signs, `node` reads this node's membership, and a node that holds an expulsion of itself by the user of the swarm refuses the join with `identity expelled from swarm`. The request and the proposal are filed by then and stay in SwarmState.
+4. The issuer of the proposal approves the request with [`user.answer_request`](user.answer_request.md): the user, or this node when it issued the proposal ([user, Joins](../README.md#joins)). When the caller is the user and this node can sign as that issuer, this node answers the request itself as soon as `node` has signed, and the call is the user's approval. A key that a signer holds, such as a Coldcard's, signs after the user presses the device. In any other case the request stays open until the issuer answers it on a node that can sign with its key: a caller that is not the user, and a node that does not hold the user key when the user is the issuer.
 5. With both signatures of the Membership in SwarmState, this node hands `node` its Membership. `node` stores it, claims itself with it and answers it to this node, which returns it.
 
 The operation ends in these cases:
 
-* The user's answer completes the Membership: this node returns it.
+* The issuer's answer completes the Membership: this node returns it.
 * The request's `Timeout`, 1 hour after its `FiledAt`, passes before then: the operation answers `request expired`.
-* The caller disconnects: the operation stops and keeps no state. The request stays in SwarmState, and the user may still answer it until its `Timeout`. The next `user.adopt` of `node` with the same `powers`, in any order, re-attaches to the same request.
+* The caller disconnects: the operation stops and keeps no state. The request stays in SwarmState, and the issuer may still answer it until its `Timeout`. The next `user.adopt` of `node` with the same `powers`, in any order, re-attaches to the same request.
 * `node` refuses the invitation, or its join ends with an error.
 
-A decline of the request does not end the operation: the user may still approve the request until its `Timeout`.
+A decline of the request does not end the operation: the issuer may still approve the request until its `Timeout`.
 
 The operation answers only a query that did not arrive over a link: a query of origin `network` is answered `origin not allowed: network`. A swarm member that relays the query as the user could otherwise add any node to the swarm.
 
@@ -61,9 +61,9 @@ Caller           Adopter                Joiner               User key holder
   |                | of the join diagram   |                    |
   |                |                       |                    |
   |                | [A] the user calls,   |                    |
-  |                | this node holds the   |                    |
-  |                | user key: it signs    |                    |
-  |                | as the user (3)       |                    |
+  |                | this node can sign    |                    |
+  |                | as the issuer: it     |                    |
+  |                | answers (3)           |                    |
   |                |                       |                    |
   |                | [B] any other call:   |                    |
   |                |.. sync ...................................>|
@@ -80,12 +80,12 @@ Caller           Adopter                Joiner               User key holder
   |<-- membership -|                       |                    |
 ```
 
-The call takes branch [A] when the caller is the user and this node holds the user key: the call is the user's approval. In every other case it takes branch [B]: the request waits until the user answers it with [`user.answer_request`](user.answer_request.md) on a node that holds the key. [User State](../../../topics/user-state.md#a-node-and-its-user) draws the states `node` passes through.
+The call takes branch [A] when the caller is the user and this node can sign as the issuer of the proposal, with its own key or the user key: the call is the user's approval. In every other case it takes branch [B]: the request waits until the issuer answers it with [`user.answer_request`](user.answer_request.md) on a node that holds its key. [User State](../../../topics/user-state.md#a-node-and-its-user) draws the states `node` passes through.
 
 ## Arguments
 
 * node (string8, required) – The node to bring into the swarm, as a hex public key or a name, resolved as [`dir.resolve`](../../dir/ops/dir.resolve.md) does.
-* powers (string8) – The powers to give `node` besides its Membership, as a comma list of words: `manage_swarm` and `manage_user_data`. Empty (the default) gives the Membership alone. The user approves a Membership with a permit for each power, or declines.
+* powers (string8) – The powers to give `node` besides its Membership, as a comma list of words: `manage_swarm` and `manage_user_data`. Empty (the default) gives the Membership alone. The issuer approves a Membership with a permit for each power, or declines. A request for `manage_swarm` is approved by the user alone.
 * in (string) – Optional input stream format (e.g. `json`).
 * out (string) – Optional output stream format (e.g. `json`).
 

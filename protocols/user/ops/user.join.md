@@ -1,26 +1,26 @@
 # user.join
 
-Join the swarm of a user through `node`, a member of that swarm, its carrier. This node has no active contract. It asks `node` to carry the join with [`user.carry_join`](user.carry_join.md), as itself, with the `Network` [`Zone`](../../../core-definitions/zone.md), and stays connected while the user answers. The reply is the Membership, which this node holds as its active contract. It carries the member permit and a permit for each of the `powers` it asked for. A member of the swarm can start the join instead: [`user.adopt`](user.adopt.md) on the member asks this node to join through it ([Invitation](#invitation)).
+Join the swarm of a user through `node`, a member of that swarm, its carrier. This node has no active contract. It asks `node` to carry the join with [`user.carry_join`](user.carry_join.md), as itself, with the `Network` [`Zone`](../../../core-definitions/zone.md), and stays connected while the issuer answers. The reply is the Membership, which this node holds as its active contract. It carries the member permit and a permit for each of the `powers` it asked for. A member of the swarm can start the join instead: [`user.adopt`](user.adopt.md) on the member asks this node to join through it ([Invitation](#invitation)).
 
 The join runs in these steps, each on an object that `node` sends:
 
-1. `node` sends its own membership, a [`mod.auth.signed_contract`](../../auth/types/mod.auth.signed_contract.md). This node accepts it when its subject is `node`, it is a Membership ([user, Memberships](../README.md#memberships)), and both signatures verify. Any other membership ends the join with `carrier shows no membership of its own`. The issuer of the membership is the user whose swarm this node joins. A node that holds an expulsion of itself by that user ends the join with `identity expelled from swarm`.
-2. `node` sends the `mod.user.signed_join_request` it filed for this node, then a `mod.user.signed_contract_proposal` of its Membership. This node signs the contract of the proposal with its node key, as subject, and sends the signature back. It checks only that the issuer is the user it joins, the subject is this node and the `RequestID` is the join request the carrier sent. It checks no permit. A proposal that fails a check ends the join with `membership does not match the join`.
+1. `node` sends its own membership, a [`mod.auth.signed_contract`](../../auth/types/mod.auth.signed_contract.md). When a manager node issued it, `node` sends first the Membership of that issuer from the user, which carries `manage_swarm`. This node accepts the first membership when it is a Membership ([user, Memberships](../README.md#memberships)) and both signatures verify, and its own when its subject is `node`. Any other membership ends the join with `carrier shows no membership of its own`. The issuer of the membership, or of the one sent before it, is the user whose swarm this node joins. A node that holds an expulsion of itself by that user ends the join with `identity expelled from swarm`.
+2. `node` sends the `mod.user.signed_join_request` it filed for this node, then a `mod.user.signed_contract_proposal` of its Membership. This node signs the contract of the proposal with its node key, as subject, and sends the signature back. It checks only that the issuer is the user it joins or `node`, the subject is this node and the `RequestID` is the join request the carrier sent. It checks no permit. A proposal that fails a check ends the join with `membership does not match the join`.
 3. `node` sends the answers to the request as they arrive. This node ignores them: a decline does not end the join.
-4. `node` sends this node's Membership once SwarmState holds it: the contract of the proposal with this node's signature and the user's. The user signs it by approving the request with [`user.answer_request`](user.answer_request.md). This node accepts it when it is the Membership asked for, both signatures verify, and it is in force. The node stores the Membership, sets it as its active contract and answers it. After that, the node follows the SwarmState of its linked peers, `node` among them ([`user.follow_swarm_state`](user.follow_swarm_state.md)).
+4. `node` sends this node's Membership once SwarmState holds it: the contract of the proposal with this node's signature and its issuer's. The issuer, the user or `node`, signs it by approving the request with [`user.answer_request`](user.answer_request.md). This node accepts it when it is the Membership asked for, both signatures verify, and it is in force. The node stores the Membership, sets it as its active contract and answers it. After that, the node follows the SwarmState of its linked peers, `node` among them ([`user.follow_swarm_state`](user.follow_swarm_state.md)).
 
 A carrier that holds this node's Membership in force sends it at once after its own, with no request and no proposal, and the join ends with it.
 
-[user, Joins](../README.md#joins) draws the join as a diagram, from this node's caller to the node that signs with the user key.
+[user, Joins](../README.md#joins) draws the join as a diagram, from this node's caller to the node that signs the Membership.
 
 The join ends in these cases:
 
-* The user's answer completes the membership, and this node claims it.
+* The issuer's answer completes the membership, and this node claims it.
 * The request's `Timeout`, 1 hour after its `FiledAt`, passes before then: the carrier answers `request expired`.
 * The caller disconnects: the operation stops, and the join keeps no state on this node. The next `user.join` through the same carrier with the same `powers`, in any order, re-attaches to the same request.
 * The carrier refuses, or sends an object that the steps above reject.
 
-A join through another carrier is a new request. A decline of the request does not end the join: the user may still approve the request until its `Timeout`.
+A join through another carrier is a new request. A decline of the request does not end the join: the issuer may still approve the request until its `Timeout`.
 
 The node refuses the query in these cases, in this order:
 
@@ -100,7 +100,7 @@ itself. A local session, and a remote `bind_http` client ([HTTP
 Transport](../../../topics/http-transport.md)), are not, whatever their caller.
 [`user.adopt`](user.adopt.md) on the carrier sends it, as the carrier, with the
 carrier as `node` and the `powers` the adopter named. The join then runs as
-above. This node still signs the proposal of its own Membership, and the user
+above. This node still signs the proposal of its own Membership, and the issuer
 still signs the approval, so an invitation adds no way around SwarmState.
 
 The invitation arrives over a link, not through an apphost session, so the
@@ -116,14 +116,14 @@ The node refuses an invitation in these cases, in this order:
   answered with `not permitted`. An operator who chose Silent is not adopted.
 
 The refusal of invalid `powers` applies to an invitation as to any query. A
-node that holds an expulsion of itself by the user of the carrier's membership
+node that holds an expulsion of itself by the user of the swarm
 refuses the join as step 1 says.
 
 ## Arguments
 
 * node (string8, required) – The carrier: a member of the swarm to join, as a hex public key or a name, resolved as
   [`dir.resolve`](../../dir/ops/dir.resolve.md) does.
-* powers (string8) – The powers asked for besides the Membership, as a comma list of words: `manage_swarm` and `manage_user_data`. Empty (the default) asks for the Membership alone. The user approves a Membership with a permit for each power, or declines.
+* powers (string8) – The powers asked for besides the Membership, as a comma list of words: `manage_swarm` and `manage_user_data`. Empty (the default) asks for the Membership alone. The issuer approves a Membership with a permit for each power, or declines. A request for `manage_swarm` is approved by the user alone.
 * in (string) – Optional input stream format (e.g. `json`).
 * out (string) – Optional output stream format (e.g. `json`).
 
@@ -138,7 +138,7 @@ Otherwise the operation returns one of:
 * An `error_message` reading `carrier ended the join without a membership` if the stream of `user.carry_join` ends with no membership of this node.
 * An `error_message` reading `route not found` if this node knows no route to
   the swarm node after the wait.
-* An `error_message` reading `identity expelled from swarm` if this node holds an expulsion of itself by the user of the carrier's membership.
+* An `error_message` reading `identity expelled from swarm` if this node holds an expulsion of itself by the user of the swarm.
 * An error the carrier's `user.carry_join` answers: `not permitted`, `no active contract`, `identity expelled from swarm`, `caller is already a swarm member`, `too many open join requests` or `request expired`.
 * An `error_message` if the carrier cannot be reached, or if signing, storing
   or claiming the membership fails.
