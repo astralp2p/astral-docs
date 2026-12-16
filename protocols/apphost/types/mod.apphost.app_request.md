@@ -32,8 +32,8 @@ SwarmState admits it when all of these hold:
   to 64 printable ASCII bytes, and a `Timeout` after `FiledAt` and at most 1 hour
   after it. SwarmState reads no clock, so an expired request is admitted too.
 * The set holds the app's registration contract: a
-  [`mod.nodes.relay_for_action`](../../nodes/types/mod.nodes.relay_for_action.md)
-  contract issued by `FiledBy` to a swarm member.
+  [`mod.apphost.hosted_app_action`](mod.apphost.hosted_app_action.md)
+  contract a swarm member issued to `FiledBy`.
 
 Until the set holds that contract, the request is `NotYet`: held, and added
 again as the set grows ([user, Admission](../../user/README.md#admission)).

@@ -14,8 +14,7 @@ A query over a [Link](../../../core-definitions/link.md) is answered
 permit, is answered `not permitted`.
 
 The node checks the permit again after each contract indexed whose issuer or
-subject is the provider, after each contract withdrawn on the node, and after
-each [`mod.user.swarm_member_joined`](../../user/types/mod.user.swarm_member_joined.md)
+subject is the provider, and after each [`mod.user.swarm_member_joined`](../../user/types/mod.user.swarm_member_joined.md)
 or [`mod.user.swarm_member_left`](../../user/types/mod.user.swarm_member_left.md)
 event. A provider that no
 longer holds it loses every binding: the node closes each advertise channel

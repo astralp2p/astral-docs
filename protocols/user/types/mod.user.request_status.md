@@ -23,14 +23,16 @@ after the Timeout makes the request `fulfilled`.
 draws the three values as states.
 
 The result of a request is one entry that names the request as its `RequestID`
-and has the identity the request is for as its `Subject`:
+and names the party the table gives. For most requests that party is the
+identity the request is for, as `Subject`. An app registration names its host
+as `Issuer` instead, because the app does not exist when the request is filed:
 
-| Request | Result | Subject |
-|---------|--------|---------|
-| [`mod.user.signed_contract_request`](mod.user.signed_contract_request.md) | a [`mod.auth.signed_contract`](../../auth/types/mod.auth.signed_contract.md) | `Identity` |
-| [`mod.user.signed_join_request`](mod.user.signed_join_request.md) | a `mod.auth.signed_contract`, the joiner's Membership | `Joiner` |
-| [`mod.apphost.signed_register_identity_request`](../../apphost/types/mod.apphost.signed_register_identity_request.md) | a `mod.auth.signed_contract`, the app's relay contract to its host | `FiledBy` |
-| [`mod.user.signed_expel_request`](mod.user.signed_expel_request.md) | a [`mod.user.signed_expulsion`](mod.user.signed_expulsion.md) | `Subject` |
+| Request | Result | Named party |
+|---------|--------|-------------|
+| [`mod.user.signed_contract_request`](mod.user.signed_contract_request.md) | a [`mod.auth.signed_contract`](../../auth/types/mod.auth.signed_contract.md) | `Identity` as `Subject` |
+| [`mod.user.signed_join_request`](mod.user.signed_join_request.md) | a `mod.auth.signed_contract`, the joiner's Membership | `Joiner` as `Subject` |
+| [`mod.apphost.signed_register_identity_request`](../../apphost/types/mod.apphost.signed_register_identity_request.md) | a `mod.auth.signed_contract`, the host's hosted_app contract to the app | `FiledBy` as `Issuer` |
+| [`mod.user.signed_expel_request`](mod.user.signed_expel_request.md) | a [`mod.user.signed_expulsion`](mod.user.signed_expulsion.md) | `Subject` as `Subject` |
 
 An [`mod.apphost.signed_app_request`](../../apphost/types/mod.apphost.signed_app_request.md)
 has no result, so it is never `fulfilled`: it stays `open` until its Timeout and

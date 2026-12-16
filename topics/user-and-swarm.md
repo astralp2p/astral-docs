@@ -63,7 +63,7 @@ the swarm of its own user is its [`Local Swarm`](../core-definitions/local-swarm
   [`user.follow_swarm_state`](../protocols/user/ops/user.follow_swarm_state.md)
   and [`vfs.read`](../protocols/vfs/ops/vfs.read.md) of each entry's file.
   A peer answers the user, itself and every node whose membership it holds.
-  Memberships, expulsions and the relay contracts of apps travel in the set and
+  Memberships, expulsions and the hosted_app contracts of apps travel in the set and
   in no other way.
 * One expulsion travels outside the set, because the expelled node can no longer
   read the set. The node that signs it with

@@ -7,8 +7,8 @@ The host files it as a
 which adds the caller's web origin and the SHA-256 of the call's `nonce`
 argument.
 
-The request asks for no permits. Registration gives the app its relay contract
-to the host alone, and the app asks for other permits with
+The request asks for no permits. Registration gives the app the hosted_app contract
+from its host alone, and the app asks for other permits with
 [`apphost.request_contract`](../ops/apphost.request_contract.md).
 
 ## Fields

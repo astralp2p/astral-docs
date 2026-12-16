@@ -1,7 +1,8 @@
 # messaging.create_mailbox
 
 Create a mailbox with a fresh identity, optional alias, apphost token, and
-signed relay and hosting contracts. The node holds the identity's key. This
+two signed contracts from this node: the identity's hosted_app contract and
+its mailbox hosting contract. The node holds the identity's key. This
 creates a messaging participant, not a node user or a node claim.
 
 Requires

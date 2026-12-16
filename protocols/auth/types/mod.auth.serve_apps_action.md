@@ -24,12 +24,12 @@ bundle is non-empty is refused rather than granted in full.
 
 The user identity and the node's own identity hold this action by default. An
 app this node hosts holds it as itself: the `apphost` module's hosting handler
-admits the issuer of an active
-[`mod.nodes.relay_for_action`](../../nodes/types/mod.nodes.relay_for_action.md)
-contract whose subject is this node. Every
-[`apphost.register`](../../apphost/ops/apphost.register.md) signs that contract
-for its new app, and
-[`sys.register_manager`](../../sys/ops/sys.register_manager.md) signs it for the
+admits the subject of an active
+[`mod.apphost.hosted_app_action`](../../apphost/types/mod.apphost.hosted_app_action.md)
+contract whose issuer is this node. Every
+[`apphost.register`](../../apphost/ops/apphost.register.md) issues that contract
+to its new app, and
+[`sys.register_manager`](../../sys/ops/sys.register_manager.md) issues it to the
 manager. A messaging participant holds the same contract, so it holds the
 action too. The handler answers for the hosted app alone: no contract chain
 extends it, and the app cannot sign the action on to another identity.

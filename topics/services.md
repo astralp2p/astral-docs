@@ -208,10 +208,10 @@ App -- discover(reach=swarm) --> Hosting node
 ```
 
 The hosting node queries a member as itself with `for=App`. The member already
-holds the app's relay contract, which reaches every member through the
-SwarmState sync. The member checks the sending node's
-[`relay_for_action`](../protocols/nodes/types/mod.nodes.relay_for_action.md)
-for the app and its
+holds the app's
+[`hosted_app`](../protocols/apphost/types/mod.apphost.hosted_app_action.md)
+contract, which reaches every member through the SwarmState sync. The member
+checks that the sending node issued that contract, and checks its
 [`service_discovery_action`](../protocols/services/types/mod.services.service_discovery_action.md)
 for every named service, then evaluates all its providers for the app and tags
 each offering with the provider's visibility on the member. The hosting node filters
@@ -222,7 +222,7 @@ the tagged offerings by the app's permits. Forwarding stops there. The
 
 The consumer addresses an offered operation to `ProviderID`, for example
 `<ProviderID>:player.play`. Local providers are reached directly; remote apps
-are reached through their hosting node under a relay contract. Native node
+are reached through their hosting node under its hosted_app contract. Native node
 services are addressed to the node identity. [App Routing](app-routing.md)
 defines these routes. Each operation checks permission when invoked.
 

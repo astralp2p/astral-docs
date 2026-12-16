@@ -133,9 +133,10 @@ and its `Subject`, which is the request's subject.
 * **Results.** A
   [`mod.auth.signed_contract`](../protocols/auth/types/mod.auth.signed_contract.md)
   that names the request in `RequestID` and has the request's subject as
-  `Subject` ends a join request, a contract request or an app registration
-  request: the joiner's membership, the contract to the identity a contract
-  request names, or the app's relay contract to its host. Every node that holds
+  `Subject` ends a join request or a contract request: the joiner's membership,
+  or the contract to the identity a contract request names. One that names the
+  request and has the request's filer as `Issuer` ends an app registration
+  request: the host's hosted_app contract to the new app. Every node that holds
   the proposal of a membership and both signatures on it assembles the
   membership
   ([user, Two signatures](../protocols/user/README.md#two-signatures)).

@@ -109,7 +109,7 @@ Contents:
     * [External Providers](topics/external-providers.md) - how apps register as searchers, describers, and finders, and what they serve in return
     * [Services](topics/services.md) - how apps advertise services, how other apps discover them on the node and across the swarm, and who may
     * [Messaging](topics/messaging.md) - mailbox use, replies, cursors, and configuration
-    * [Mailbox Hosting](topics/mailbox-hosting.md) - hosting contracts, access, expiry, and deletion
+    * [Mailbox Hosting](topics/mailbox-hosting.md) - the hosting contract a node issues, access, expiry, and deletion
     * [Message Delivery](topics/message-delivery.md) - routing, delivery results, and receipts
     * [MCP Endpoint](topics/mcp-endpoint.md) - authentication, mail tools, declared queries, and configuration
   * Wire mechanics

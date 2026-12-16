@@ -4,8 +4,10 @@
   another (the `Subject`), authorising the `Subject` to represent the `Issuer` on the
   `Astral Network` in some capacity.
 * A [`User`](user.md) signs a `Contract` with a [`Node`](node.md) so the `Node` can act for the
-  `User`; an [`App`](app.md) signs a `Contract` with its host `Node` so the `Node` can route
-  its traffic.
+  `User`; a host `Node` issues each [`App`](app.md) it hosts a `Contract` stating that it hosts
+  the `App` ([App Routing](../topics/app-routing.md#the-contract-a-host-issues)).
+* A `Permit` that no handler answers grants nothing. A `Contract` that carries only such
+  `Permits` states a fact its readers look up, as the hosted_app `Contract` does.
 * A `Contract` carries an `Issuer`, a `Subject`, a list of [`Permits`](permit.md), and an
   expiry time.
 * A `Contract` grants an action when one of its `Permits` matches that action.

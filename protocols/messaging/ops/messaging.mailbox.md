@@ -1,7 +1,7 @@
 # messaging.mailbox
 
 Read a mailbox's identity and alias without credentials. The mailbox index
-is read even when its hosting contract has expired or no longer authorizes.
+is read even when its hosting contract has expired.
 
 Requires
 [`mod.auth.see_node_state_action`](../../auth/types/mod.auth.see_node_state_action.md).
