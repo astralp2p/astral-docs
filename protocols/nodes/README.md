@@ -260,9 +260,9 @@ rows. Every row is dialed; the order never skips one.
 ## SwarmState
 
 The `nodes` module keeps no SwarmState. The `user` module keeps this node's
-copy, checks every entry, and serves the two operations a node pulls it with:
+copy, checks every entry, and answers the two operations a node pulls it with:
 [`user.follow_swarm_state`](../user/ops/user.follow_swarm_state.md) and
-[`user.read_swarm_state_entry`](../user/ops/user.read_swarm_state_entry.md)
+[`vfs.read`](../vfs/ops/vfs.read.md) of the files of SwarmState
 ([user, Synchronisation](../user/README.md#synchronisation)). The `user` module
 also maintains the links to the members and closes the links of a node the user
 banned. The `nodes` module reacts to no event of the `user` module.
