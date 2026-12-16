@@ -10,7 +10,7 @@ The facts about one VFS: its identity, root, usage, limits and evaluator.
 * Quota (uint64) – The byte limit. `0` means no limit.
 * Inodes (uint64) – The number of inodes in use: one per entry. The root uses no inode.
 * InodeLimit (uint64) – The inode limit. `0` means no limit.
-* Evaluator (string8) – The endpoint of the [evaluator](../README.md#evaluator), of the form `astral://<identity-or-alias>:vfs.authorize`, as it was set. Empty when the VFS names no evaluator.
+* Evaluator (string8) – The endpoint of the [evaluator](../README.md#evaluator), of the form `astral://<identity-or-alias>:<op>`, as it was set. Empty when the VFS names no evaluator.
 
 The type reports no free space of the device. `Root`, `Usage` and `Inodes` describe one state of the VFS.
 
