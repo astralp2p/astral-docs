@@ -4,18 +4,23 @@ The permit of ManageUserData: the power of a member node to read the user's
 objects. A [`mod.auth.contract`](../../auth/types/mod.auth.contract.md) from the
 user to a member node carries it beside the member permit, in the node's
 Membership, or in a separate contract the user signs
-([user, Powers](../README.md#powers)). Only the user key issues it. In the
+([user, Powers](../README.md#powers)). The user key issues it, and so does a
+node that holds [ManageSwarm](mod.user.manage_swarm_action.md), in the
+Membership it issues to a node it admits. In the
 contract's signable text the permit shows as the word `manage_user_data`:
 
 ```
 <issuer> grants <subject> manage_user_data depth 0 until 2027-11-25 10:00:00
 ```
 
-Its handler is not node-local and allows the user alone. A node holds
-ManageUserData by the rule of
+Its handler is not node-local and allows the user alone. A second clause
+answers for the issuer of a contract and allows an issuer that holds ManageSwarm
+([`mod.user.manage_swarm_action`](mod.user.manage_swarm_action.md)), so a
+contract that a ManageSwarm holder issues passes the permit on to its subject.
+A node holds ManageUserData by the rule of
 [ManageSwarm](mod.user.manage_swarm_action.md): the auth walk allows the action
-to it through a ManageUserData contract from the user to it that is in force,
-and the veto does not refuse it as expelled. This is the power that the `trusted` tier
+to it through a ManageUserData contract from the user, or from a ManageSwarm
+holder, to it that is in force, and the veto does not refuse it as expelled. This is the power that the `trusted` tier
 gave, which no longer exists. The `privileged` tier included it, and the
 objects that a ManageSwarm holder reads are the same, so the two powers are
 independent: a node holds each of them on its own.

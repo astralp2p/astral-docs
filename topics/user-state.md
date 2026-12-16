@@ -193,7 +193,7 @@ stored ([`mod.user.request_status`](../protocols/user/types/mod.user.request_sta
 ## Where each flow is drawn
 
 * [user, Joins](../protocols/user/README.md#joins) – a join through a carrier,
-  from the caller of `user.join` to the node that signs with the user key.
+  from the caller of `user.join` to the node that signs the Membership.
 * [`user.adopt`](../protocols/user/ops/user.adopt.md#sequence) – the same join,
   started by the carrier.
 * [`user.introduce`](../protocols/user/ops/user.introduce.md#sequence) – two

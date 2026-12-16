@@ -7,12 +7,16 @@ evaluating the request the auth module matches a permit to the action by object
 type.
 
 [`user.answer_request`](../ops/user.answer_request.md) asks for it for the
-signer when it approves a join request. The handler allows the actor only when it is the user.
-Only the user adds nodes: no power permit and no manager holds the action
-through its role. The handler is not node-local, so a contract the user signs
-may pass the permit on. Approving signs the Membership, with the permits the
-request's `Powers` names, with the user key, and writes no
-[`mod.user.approval`](mod.user.approval.md).
+signer when it approves a join request. The handler allows the actor when it is
+the user, and when it is this node and the auth walk allows this node
+[`mod.user.manage_swarm_action`](mod.user.manage_swarm_action.md). The user
+adds a node with the user key, and a manager node adds one with its own key; no
+power permit and no manager role holds the action otherwise. The handler is not
+node-local, so a contract the user signs may pass the permit on. Approving signs
+the Membership, with the permits the request's `Powers` names, with the key of
+the signer, and writes no [`mod.user.approval`](mod.user.approval.md). A signer
+approves only the proposal it issued
+([`user.answer_request`](../ops/user.answer_request.md)).
 
 No request for permits may ask for this action
 ([`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md)).

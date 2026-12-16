@@ -4,8 +4,8 @@ The permit of ManageSwarm: the power of a member node to manage the node's side
 of the swarm. A [`mod.auth.contract`](../../auth/types/mod.auth.contract.md)
 from the user to a member node carries it beside the member permit, in the
 node's Membership, or in a separate contract the user signs
-([user, Powers](../README.md#powers)). Only the user key issues it, and no node
-passes the permit on. In the contract's signable text the permit shows as the
+([user, Powers](../README.md#powers)). Only the user key issues it, with a
+`Delegation` of 0, and no node passes the permit on. In the contract's signable text the permit shows as the
 word `manage_swarm`:
 
 ```
@@ -54,8 +54,11 @@ It holds no
 [`mod.auth.store_objects_action`](../../auth/types/mod.auth.store_objects_action.md),
 though it still writes content through `vfs.write`, and no
 [`mod.auth.admin_objects_action`](../../auth/types/mod.auth.admin_objects_action.md).
-It does not configure the node, manage apps or serve apps, add or expel nodes,
-or act or relay as the user. Only the user adds and expels nodes.
+It does not configure the node, manage apps or serve apps, expel nodes, or act
+or relay as the user. Only the user expels nodes. A holder adds a node with its
+own key only in the scope of
+[`mod.user.approve_join_action`](mod.user.approve_join_action.md): a Membership
+with no power or with ManageUserData alone.
 
 The permit ends with its contract, at the contract's expiry, or when its
 subject is expelled.

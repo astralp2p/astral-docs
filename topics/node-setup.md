@@ -135,8 +135,9 @@ distribution appoints its manager before it starts anything else.
 * Serve operations on the `unclaimed` node, since the default gate admits
   `apphost.bind` and `apphost.register_handler` there.
 
-The manager answers no request by its role. A join is answered by the user,
-and an app registration by the user or a node that holds ManageSwarm, or by the host itself
+The manager answers no request by its role. A join is answered by the user, or
+by a carrier that holds ManageSwarm for a join it issued, and an app
+registration by the user or a node that holds ManageSwarm, or by the host itself
 when `register_self_approve` is on
 ([Node Policies, Answering requests](node-policies.md#answering-requests)).
 
@@ -154,8 +155,9 @@ Claiming makes a user the node's owner. The user signs a contract that says
 * **A key on a signer.** The user's key stays on a hardware signer, such as a
   Coldcard, and signs the claim there.
 * **An existing swarm.** The node asks a member of the swarm to carry it in, and
-  the user approves on a node that can sign with the user key. No words are
-  typed on the new node.
+  the user approves on a node that can sign with the user key, or a carrier that
+  holds ManageSwarm approves with its own key a join for no power or for
+  ManageUserData. No words are typed on the new node.
 
 The first three run as one call,
 [`user.bootstrap`](../protocols/user/ops/user.bootstrap.md), which answers an

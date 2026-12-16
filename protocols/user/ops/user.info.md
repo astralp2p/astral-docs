@@ -18,8 +18,8 @@ On a `claimed` node, the caller must hold `mod.user.see_swarm_action`; the user
 this node belongs to and every node in the same local swarm hold it by default.
 Answers `not permitted` if the caller is not authorized.
 
-The user key issues every Membership, so the issuer of
-`Contract` is the user that `UserAlias` names
+`UserAlias` names the swarm's user, which the claim stored. The issuer of
+`Contract` is that user, or a manager node when it admitted this node
 ([Memberships](../README.md#memberships)).
 
 ## Arguments

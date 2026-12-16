@@ -2,7 +2,7 @@
 
 The permit of a Membership, the contract that makes a node part of the swarm. A
 Membership is a [`mod.auth.contract`](../../auth/types/mod.auth.contract.md)
-from the user to the member that carries this permit, and may carry the node's power
+from the user, or from a manager node, to the member that carries this permit, and may carry the node's power
 permits beside it ([user, Memberships](../README.md#memberships)). A contract
 that carries this permit is a Membership. In the
 contract's signable text the permit shows as the word `member`.
