@@ -1,6 +1,6 @@
 # vfs.authorize
 
-Decide whether the actor of one action may read or write a VFS. This is the op of an [evaluator](../README.md#evaluator): an app serves it for its own VFS, and the node serves it for the node's own VFS ([The node's own VFS](../README.md#the-nodes-own-vfs)). The node puts the question to the evaluator of a VFS when its own rules refuse the caller of a read or write operation.
+Decide whether the actor of one action may read or write a VFS. This is the default op of an [evaluator](../README.md#evaluator): an app serves it for its own VFS, and the node serves it for the node's own VFS ([The node's own VFS](../README.md#the-nodes-own-vfs)). The node puts the question to the evaluator of a VFS when its own rules refuse the caller of a read or write operation.
 
 The node serves this operation to the node alone: a query from any other caller is rejected. It reads one [`mod.vfs.read_action`](../types/mod.vfs.read_action.md) whose `VFSID` is the node and answers `ack` when the user module allows its actor to read its `Path` ([user, SwarmState files](../../user/README.md#swarmstate-files)). It answers an `error_message` reading `not permitted` for any other action, any other VFS and any other path.
 
