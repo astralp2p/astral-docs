@@ -59,8 +59,11 @@ handlers alone:
 * Approving a join or an expel request
   ([`mod.user.approve_join_action`](../user/types/mod.user.approve_join_action.md),
   [`mod.user.approve_expel_action`](../user/types/mod.user.approve_expel_action.md)):
-  each handler allows the actor only when it is the user. Neither handler is
-  node-local, so a contract the user signs delegates either through the walk.
+  the expel handler allows the actor only when it is the user. The join handler
+  allows the user, and this node when the walk allows it
+  [`mod.user.manage_swarm_action`](../user/types/mod.user.manage_swarm_action.md).
+  Neither handler is node-local, so a contract the user signs delegates either
+  through the walk.
 * Acting as the user ([`mod.auth.sudo_action`](types/mod.auth.sudo_action.md)
   with the user as `AsID`): the handler allows the actor only when it is the
   user. The handler is not node-local, so a contract the user signs delegates
@@ -83,19 +86,22 @@ handlers alone:
 **Membership and powers.** The member permit of a Membership makes a node a
 member and grants nothing beyond membership
 ([user, Memberships](../user/README.md#memberships)). The powers beyond it are
-two permits that a Membership carries beside it, which only the user key issues:
+two permits that a Membership carries beside it, which the user key issues:
 [ManageSwarm](../user/types/mod.user.manage_swarm_action.md) and
 [ManageUserData](../user/types/mod.user.manage_user_data_action.md)
 ([user, Powers](../user/README.md#powers)). No
 handler answers the Membership's permit itself. The handler of each power
 action allows the user alone, and the walk grants a node the power through a
-contract from the user that carries the permit. Whether a holder passes
-another action on depends on the registration of that action's handler, as for
-every action. A holder grants no user power: its
+contract from the user that carries the permit. ManageUserData has a second
+clause, which answers for the issuer of a contract and allows an issuer that
+holds ManageSwarm, so a Membership that a manager node issues carries it too.
+Whether a holder passes another action on depends on the registration of that
+action's handler, as for every action. A holder grants no user power: its
 contracts cover neither swarm administration, nor approving a join or an expel
-request, nor acting as the user, nor relaying as the user. Every other action a
-member takes comes from the handlers registered for that action or from a permit
-it carries in a contract.
+request, nor acting as the user, nor relaying as the user. A ManageSwarm holder
+approves a join only with its own key, for a Membership it issued. Every other
+action a member takes comes from the handlers registered for that action or from
+a permit it carries in a contract.
 
 | The actor holds | Actions its handlers allow |
 |-----------------|----------------------------|

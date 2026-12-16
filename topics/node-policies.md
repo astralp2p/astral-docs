@@ -57,7 +57,7 @@ treats:
 | Request | Filed by | Answered by | Action |
 |---------|----------|-------------|--------|
 | [App](../core-definitions/app.md) registration | the node that hosts the app, when an app calls `apphost.register` | the user, every node that holds ManageSwarm, and the host itself while [the switch](#the-switch) is on | [`mod.apphost.approve_app_registration_action`](../protocols/apphost/types/mod.apphost.approve_app_registration_action.md) |
-| Join | the carrier, when a node calls `user.join` | the user alone | [`mod.user.approve_join_action`](../protocols/user/types/mod.user.approve_join_action.md) |
+| Join | the carrier, when a node calls `user.join` | the user, and the carrier when it holds ManageSwarm and issued the proposal | [`mod.user.approve_join_action`](../protocols/user/types/mod.user.approve_join_action.md) |
 
 * [`user.answer_request`](../protocols/user/ops/user.answer_request.md) answers
   a request: `approve` or `decline`, signed with the key that `as` names, `node`
@@ -68,10 +68,12 @@ treats:
   [`user.swarm_requests`](../protocols/user/ops/user.swarm_requests.md)
   lists the requests with their status. An approval is checked against its
   issuer when it is read, and the issuer is the signer.
-* The user answers a join with the user key, on a node that can sign with it:
-  `as=user`. `as=node` on a join is answered `no power`. A manager, a
-  ManageSwarm holder and any other identity hold no power over a join, and the
-  manager holds none over a registration either: a role grants no answer. The
+* The user answers a join it issued with the user key, on a node that can sign
+  with it: `as=user`. A carrier that holds ManageSwarm answers a join it issued,
+  one that asks for no power or for `manage_user_data` alone, with its own key:
+  `as=node`. `as=node` on a node without ManageSwarm is answered `no power`. The
+  manager and any other identity hold no power over a join, and the manager
+  holds none over a registration either: a role grants no answer. The
   manager may call the operation, and its answer is the signer's: `as=user`, or
   `as=node` on a node that holds the power. A contract the user signs that names
   the action hands the right on.
