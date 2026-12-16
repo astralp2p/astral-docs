@@ -20,8 +20,8 @@ contract ID. The assembled contract is then a result of the request it names
 ([`mod.user.request_status`](mod.user.request_status.md)).
 
 [`user.carry_join`](../ops/user.carry_join.md) adds the joiner's signature, and
-[`user.answer_request`](../ops/user.answer_request.md) adds the user's when it
-approves a join request, and returns it. It adds the user's signature as issuer
+[`user.answer_request`](../ops/user.answer_request.md) adds the issuer's, the
+user's or the carrier's, when it approves a join request, and returns it. It adds the user's signature as issuer
 too when it approves a contract request with `as=user`.
 
 ## Fields

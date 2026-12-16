@@ -10,19 +10,23 @@ or propagating it.
 
 [`user.carry_join`](../ops/user.carry_join.md) files it for the node that calls
 it, and the user answers it with
-[`user.answer_request`](../ops/user.answer_request.md). The user's yes is the
-user key's signature on the membership of the proposal that Carrier filed with
+[`user.answer_request`](../ops/user.answer_request.md). The yes is the
+issuer's signature on the membership of the proposal that Carrier filed with
 the request ([`mod.user.signed_contract_proposal`](mod.user.signed_contract_proposal.md)).
 A join request has no [`mod.user.approval`](mod.user.approval.md). The
 [`mod.user.approve_join_action`](mod.user.approve_join_action.md) allows the
-user alone to answer it. Carrier checks no power: the user's answer decides what
-the joiner receives.
+user, and a node that holds ManageSwarm, to answer it. Carrier checks no power
+of the joiner: the issuer's answer decides what the joiner receives. Carrier
+names itself as the issuer of the proposal when it holds ManageSwarm and Powers
+is empty or `manage_user_data`, and the user otherwise; a request for
+`manage_swarm` has the user as issuer, since the user grants ManageSwarm with a
+`Delegation` of 0.
 
-The answer is the user key's signature on the Membership of Joiner. The
+The answer is the issuer's signature on the Membership of Joiner. The
 Membership fulfils the request
 ([`mod.user.request_status`](mod.user.request_status.md)). It is a
 [`mod.auth.signed_contract`](../../auth/types/mod.auth.signed_contract.md) from
-the user to Joiner. It carries the permit
+the user, or from Carrier, to Joiner. It carries the permit
 [`mod.user.member_action`](mod.user.member_action.md) and one permit for each
 power of Powers, [`mod.user.manage_swarm_action`](mod.user.manage_swarm_action.md)
 or [`mod.user.manage_user_data_action`](mod.user.manage_user_data_action.md),
