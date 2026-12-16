@@ -123,18 +123,24 @@ names the member: a node that is not linked to the member dials at once instead
 of waiting out the link's backoff of up to 15 minutes
 ([Endpoint exchange in the local swarm](../nodes/README.md#endpoint-exchange-in-the-local-swarm)).
 
-A node pushes an expulsion to the node it bans, since the expelled node can no
-longer read SwarmState. The node that signs an expulsion with
-[`user.expel`](ops/user.expel.md) pushes it to the expelled node once, and dials
-the expelled node if it must. Every node linked with the expelled node when it
-stores the expulsion pushes it once too. That includes the node that signs an
-expulsion to approve an expel request with
-[`user.answer_request`](ops/user.answer_request.md), which dials no node it is
-not linked with. Each time a node gains a link to a node its user has expelled,
-it pushes that node its own expulsion alone and follows nothing of it. The
+An expulsion voids the node it bans. It also voids each node that the banned
+node admitted with a Membership it issued ([Joins](#joins)) and that no longer
+counts as a member ([Memberships](#memberships)). A node that stores the
+expulsion closes its links with every node it voids. A node pushes an expulsion
+to every node it voids, since a voided node can no longer read SwarmState. The
+node that signs an expulsion with [`user.expel`](ops/user.expel.md) pushes it to
+the expelled node once, and dials the expelled node if it must. Every node
+linked with a voided node when it stores the expulsion pushes it to that node
+once too. That includes the node that signs an expulsion to approve an expel
+request with [`user.answer_request`](ops/user.answer_request.md), which dials no
+node it is not linked with. Each time a node gains a link to a voided node, it
+pushes that node the expulsion that voids it and nothing else, and follows
+nothing of it. A push that a voided node does not answer while it stays linked
+repeats after a delay that starts at 1 second and doubles, up to 1 minute. The
 members learn an expulsion from SwarmState. A node accepts a pushed expulsion
-only when it names the node and its user issued it, and then leaves the swarm:
-it closes its links with the members and clears its active contract.
+only when its user issued it and it names the node or the issuer of the node's
+active contract. A node that stores an expulsion that voids it leaves the
+swarm: it closes its links with the members and clears its active contract.
 
 A node refuses links with a node its user has expelled once the expelled node
 has answered a push of its own expulsion from this node, by accepting it or by
@@ -616,9 +622,12 @@ it holds no active contract, and not in nearby mode Silent. The four steps above
 follow, with the member as the carrier. When the caller of `user.adopt` is the
 user, the member answers the request in the same call as the issuer of its
 proposal: with its own key when it issued the proposal, which is the user's
-approval, else with the user key when it can sign with it. Any other caller, and
-a member that cannot sign as the issuer, leave the request open until the issuer
-answers it with `user.answer_request`. The adopter needs `mod.user.admin_swarm_action` over the node, which the user holds and
+approval, else with the user key when it can sign with it. On a member that
+holds the ManageSwarm permit, the member itself and its
+[manager](../sys/README.md#manager) may call `user.adopt` too. Their call answers the request only when the member issued the
+proposal, with the member's own key, and never with the user key. Every other
+call leaves the request open until the issuer answers it with
+`user.answer_request`. Any other adopter needs `mod.user.admin_swarm_action` over the node, which the user holds and
 passes on only through a contract it signs. The adoption adds no entry type to
 SwarmState: the node signs the proposal and the issuer signs the approval.
 

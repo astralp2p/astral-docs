@@ -9,8 +9,10 @@ to the action by object type.
 acts on as Subject. The handler allows the actor only when it is the user identity. The
 handler is not node-local, so a contract the user signs may pass the permit on
 through the ordinary walk ([auth, Authority in a swarm](../../auth/README.md#authority-in-a-swarm)).
-No power permit carries it: only the user adopts and
-expels nodes.
+No power permit carries it: only the user expels nodes. On a node that holds
+`manage_swarm`, `user.adopt` also admits the node itself and its
+[manager](../../sys/README.md#manager) without this action, and their call
+approves only a Membership that the node issues.
 
 Subject declares the noun a call touches. It is not evaluated. A
 permit carrying constraints is refused, so honouring a narrowed permit would
