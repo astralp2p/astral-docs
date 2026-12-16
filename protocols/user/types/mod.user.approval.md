@@ -4,7 +4,8 @@ The unsigned body of an answer of yes to a stored request. Issuer signs it.
 Wrap it in [`mod.user.signed_approval`](mod.user.signed_approval.md) before
 storing or propagating it.
 
-An approval answers an app registration request or a contract request. A join
+An approval answers an app registration request, a contract request or an app
+request. A join
 request and an expel request have none: the user key's signature on the
 membership ([`mod.user.contract_signature`](mod.user.contract_signature.md))
 answers a join, and the signed expulsion answers an expel request.
@@ -20,9 +21,10 @@ Which identity may approve a request depends on its kind. The answer action of
 the kind decides: for an app registration,
 [`mod.apphost.approve_app_registration_action`](../../apphost/types/mod.apphost.approve_app_registration_action.md),
 and for a contract request,
-[`mod.user.approve_contract_request_action`](mod.user.approve_contract_request_action.md).
+[`mod.user.approve_contract_request_action`](mod.user.approve_contract_request_action.md),
+and for an app request, [`mod.user.manage_swarm_action`](mod.user.manage_swarm_action.md).
 [`user.answer_request`](../ops/user.answer_request.md) signs an approval of an
-app registration or of a contract request with this node's key. It signs none
+app registration, a contract request or an app request with this node's key. It signs none
 for an expel request, which the user's
 [`mod.user.signed_expulsion`](mod.user.signed_expulsion.md) answers.
 
@@ -35,7 +37,8 @@ is read, not when it is admitted.
 * Issuer (identity) – Identity that answers and signs the approval.
 * RequestID (object_id) – Entry ID of the stored signed request it answers, for
   example a
-  [`mod.apphost.signed_register_identity_request`](../../apphost/types/mod.apphost.signed_register_identity_request.md).
+  [`mod.apphost.signed_register_identity_request`](../../apphost/types/mod.apphost.signed_register_identity_request.md)
+  or [`mod.apphost.signed_app_request`](../../apphost/types/mod.apphost.signed_app_request.md).
   It is not the ID of the unsigned request body.
 
 The signable text is one ASCII line:

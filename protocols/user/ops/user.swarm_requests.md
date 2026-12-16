@@ -2,16 +2,17 @@
 
 Stream every request in SwarmState with its status, in the order this node indexed the requests, terminated by `eos`. The caller must hold [`mod.user.see_swarm_action`](../types/mod.user.see_swarm_action.md); the operation answers an `error_message` reading `not permitted` otherwise.
 
-A request is one of four kinds. Each kind has a signed form in SwarmState:
+A request is one of five kinds. Each kind has a signed form in SwarmState:
 
 * a contract request, [`mod.user.signed_contract_request`](../types/mod.user.signed_contract_request.md);
 * an expel request, [`mod.user.signed_expel_request`](../types/mod.user.signed_expel_request.md);
 * a join request, [`mod.user.signed_join_request`](../types/mod.user.signed_join_request.md);
-* an app registration request, `mod.apphost.signed_register_identity_request`.
+* an app registration request, `mod.apphost.signed_register_identity_request`;
+* an app request, `mod.apphost.signed_app_request`.
 
 The status of a request is derived from SwarmState at the time of the call and never stored. It is one of:
 
-* `fulfilled` – SwarmState holds a result of the request. The result of a contract request, a join request or an app registration request is a `mod.auth.signed_contract` that names the request as `RequestID` and has the identity the request is for as `Subject`: the identity of a contract request, the joiner of a join request, the filer of an app registration request. The result of an expel request is a `mod.user.signed_expulsion` that names the request as `RequestID` and has the request's subject as `Subject`.
+* `fulfilled` – SwarmState holds a result of the request. The result of a contract request, a join request or an app registration request is a `mod.auth.signed_contract` that names the request as `RequestID` and has the identity the request is for as `Subject`: the identity of a contract request, the joiner of a join request, the filer of an app registration request. An app request has no result, so it is `open` until its `Timeout` and `expired` after it. The result of an expel request is a `mod.user.signed_expulsion` that names the request as `RequestID` and has the request's subject as `Subject`.
 * `expired` – The request's `Timeout` has passed and SwarmState holds no result.
 * `open` – The request has no result and its `Timeout` has not passed.
 

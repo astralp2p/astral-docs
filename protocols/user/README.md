@@ -66,6 +66,13 @@ key, `reconcile_interval`, `sibling_sync_interval`, `sibling_sync_disabled` or
 [`user.swarm_requests`](ops/user.swarm_requests.md),
 [`user.follow_swarm_state`](ops/user.follow_swarm_state.md) and
 [`user.read_swarm_state_entry`](ops/user.read_swarm_state_entry.md).
+The action carries an optional `EntryID`: nil asks for the whole swarm and set
+for one entry. The follow op authorizes the whole swarm first, and each entry
+only for a hosted app that is refused the whole swarm. The read op authorizes
+the entry it reads by `id`, and the whole swarm for a read without `id`. A
+member and the user ignore `EntryID` and see everything; an app sees the
+requests and answers that concern it ([apphost, App
+requests](../apphost/README.md#app-requests)).
 `user.contract` asks for no action and answers every directly linked caller.
 `mod.user.admin_swarm_action` covers [`user.expel`](ops/user.expel.md),
 [`user.adopt`](ops/user.adopt.md) and
@@ -174,6 +181,7 @@ one folder per kind, named by the entry's object type. These are the entries:
 | [`mod.user.signed_join_request`](types/mod.user.signed_join_request.md) | the carrier |
 | [`mod.user.signed_expel_request`](types/mod.user.signed_expel_request.md) | the filing member |
 | [`mod.apphost.signed_register_identity_request`](../apphost/types/mod.apphost.signed_register_identity_request.md) | the app's host |
+| [`mod.apphost.signed_app_request`](../apphost/types/mod.apphost.signed_app_request.md) | the app, with the key its host minted |
 | [`mod.user.signed_approval`](types/mod.user.signed_approval.md) | the answering member or the user key |
 | [`mod.user.signed_decline`](types/mod.user.signed_decline.md) | the answering member or the user key |
 | [`mod.user.signed_contract_proposal`](types/mod.user.signed_contract_proposal.md) | the proposing member |
@@ -221,6 +229,10 @@ kind:
   It has no approval ([Joins](#joins)).
 * An expel request is approved by the user alone, with a
   `mod.user.signed_expulsion` that names the request.
+* An app request is answered by the user, or by a node that auth allows
+  `mod.user.manage_swarm_action`, with a `mod.user.signed_approval` or a
+  `mod.user.signed_decline`. The app reads its outcome from the answers it may
+  see ([apphost, App requests](../apphost/README.md#app-requests)).
 * Any request may be closed by a decline.
 
 A decline is a trace and grants nothing: it ends the automatic answer of the node
@@ -275,8 +287,11 @@ node keeps the same set whatever order the entries arrive in.
   subject, the user or a member.
 * An expulsion rests on the user key as its issuer, and its subject is not the
   user.
-* A request rests on its signer, the filer or the carrier of a join request, as
-  a member. An approval or a decline rests on its signer, the user or a member.
+* An app request rests on the app's registration contract: a
+  `mod.nodes.relay_for_action` contract that its signer, the app, issued to a
+  member ([`mod.apphost.app_request`](../apphost/types/mod.apphost.app_request.md#admission)).
+* Any other request rests on its signer, the filer or the carrier of a join
+  request, as a member. An approval or a decline rests on its signer, the user or a member.
   A proposal rests on its proposer, a member.
 * A signature rests on its proposal, which the set must hold. Its signer is the
   issuer or the subject of the proposal's contract, and it verifies against that

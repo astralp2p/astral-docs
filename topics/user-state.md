@@ -81,14 +81,14 @@ or the event that moves the node.
 
 ## SwarmState entries
 
-SwarmState holds four kinds of request and the entries that answer them. Each
+SwarmState holds five kinds of request and the entries that answer them. Each
 arrow points from an entry to the entry it names, and its label is the field
 that names it. A result names the request with two fields: its `RequestID`,
 and its `Subject`, which is the request's subject.
 
 ```text
       ┌────────────────────────────────────────────────────────────┐
-      │ request: a contract, join, expel or app registration       │
+      │ request: a contract, join, expel, app registration or app  │
       │ request, signed by its filer                               │
       └────────────────────────────────────────────────────────────┘
               ▲                     ▲                     ▲
@@ -116,12 +116,15 @@ and its `Subject`, which is the request's subject.
   [`mod.apphost.signed_register_identity_request`](../protocols/apphost/types/mod.apphost.signed_register_identity_request.md)
   by an app's host, for itself. Each carries one signature, its filer's, and a
   `Timeout` at most 1 hour after its `FiledAt`. SwarmState admits it once its
-  filer is a member.
+  filer is a member. A
+  [`mod.apphost.signed_app_request`](../protocols/apphost/types/mod.apphost.signed_app_request.md)
+  is signed by the app itself, for the identity it names, and is admitted once
+  the set holds the app's registration contract.
 * **Answers.**
   [`mod.user.signed_approval`](../protocols/user/types/mod.user.signed_approval.md)
   and [`mod.user.signed_decline`](../protocols/user/types/mod.user.signed_decline.md)
-  name the request in `RequestID`. An approval answers an app registration or a
-  contract request only; a decline answers any kind. A
+  name the request in `RequestID`. An approval answers an app registration, a
+  contract request or an app request only; a decline answers any kind. A
   [`mod.user.signed_contract_proposal`](../protocols/user/types/mod.user.signed_contract_proposal.md)
   puts up a contract whose `RequestID` names the request, and a
   [`mod.user.contract_signature`](../protocols/user/types/mod.user.contract_signature.md)
