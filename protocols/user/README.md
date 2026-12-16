@@ -529,12 +529,11 @@ ManageSwarm with a `Delegation` of 0, so a node cannot pass it on.
 
 1. The carrier sends its own membership. When a manager node issued it, the
    carrier sends first the Membership of that issuer from the user, which
-   carries ManageSwarm. The user of the swarm is the issuer of the first
-   membership, or the issuer of the second when two are sent. The carrier files
-   in SwarmState a join request for the joiner with the powers the joiner asked
-   for, and a proposal of the joiner's Membership: one contract from the issuer
-   to the joiner that carries the member permit and one permit for each power it
-   asked for.
+   carries ManageSwarm. The user of the swarm is the issuer of the membership
+   sent first. The carrier files in SwarmState a join request for the joiner
+   with the powers the joiner asked for, and a proposal of the joiner's
+   Membership: one contract from the issuer to the joiner that carries the
+   member permit and one permit for each power it asked for.
 2. The joiner checks that the issuer is the user it joins or the carrier, the
    subject is this node and the `RequestID` is the request the carrier sent. It
    checks no permit. It signs the contract as subject and sends the signature
