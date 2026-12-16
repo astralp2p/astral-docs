@@ -7,7 +7,8 @@ evaluating the request the auth module matches a permit to the action by object
 type.
 
 [`user.answer_request`](../ops/user.answer_request.md) asks for it for the
-caller when it answers a contract request, `approve` or `decline`. A node that
+signer, the node or the user that `as` names, when it answers a contract
+request, `approve` or `decline`. A node that
 holds [ManageSwarm](mod.user.manage_swarm_action.md) asks for it for itself when
 it answers a request on its own. The handler allows the user and every node
 that holds ManageSwarm, when all of these hold:

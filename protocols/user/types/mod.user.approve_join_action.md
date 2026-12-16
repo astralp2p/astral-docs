@@ -6,8 +6,8 @@ for the actor to approve a
 evaluating the request the auth module matches a permit to the action by object
 type.
 
-[`user.answer_request`](../ops/user.answer_request.md) asks for it when it
-approves a join request. The handler allows the actor only when it is the user.
+[`user.answer_request`](../ops/user.answer_request.md) asks for it for the
+signer when it approves a join request. The handler allows the actor only when it is the user.
 Only the user adds nodes: no power permit and no manager holds the action
 through its role. The handler is not node-local, so a contract the user signs
 may pass the permit on. Approving signs the Membership, with the permits the

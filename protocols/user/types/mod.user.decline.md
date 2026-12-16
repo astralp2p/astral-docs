@@ -14,10 +14,11 @@ authority. A decline does not end a
 waits for the request's result. A contract is taken back only by expelling a
 party in its chain, or when it expires.
 
-[`user.answer_request`](../ops/user.answer_request.md) signs a decline with this
-node's key once auth allows the caller the approve action of the request's kind,
-as for an approval: this node's decline ends its automatic answer to the
-request.
+[`user.answer_request`](../ops/user.answer_request.md) signs a decline with the
+key that `as` names, this node's or the user's, once auth allows the signer the
+approve action of the request's kind, as for an approval. A decline of this node
+ends its automatic answer to the request, and a decline of the swarm user ends
+the automatic answer of every node.
 
 SwarmState admits a decline whose issuer is the user or a member of the swarm.
 

@@ -252,13 +252,15 @@ $ astral-query user.swarm_requests -out json
 {"Type":"mod.user.request_status","Object":"open"}
 {"Type":"mod.user.signed_join_request","Object":{...}}
 {"Type":"eos","Object":""}
-$ astral-query user.answer_request -id data1rqceqtcaboxix35pcbnc56b14xkr7q4y8khzkrns88fan85m6suet -answer approve -out json
+$ astral-query user.answer_request -id data1rqceqtcaboxix35pcbnc56b14xkr7q4y8khzkrns88fan85m6suet -answer approve -as user -out json
 {"Type":"mod.user.contract_signature","Object":{...}}
 ```
 
-* Only the user answers a join. A manager, a node's own token and a ManageSwarm
-  holder hold no power to approve one, and `user.answer_request` answers `no
-  power`. It refuses a query of origin `network`.
+* Only the user key approves a join, with `-as user`. The caller may be the
+  user, the node or the manager. A ManageSwarm holder holds no power to approve
+  one, and `user.answer_request` answers `no power` for `-as node`. It answers
+  `not permitted` to a query over a link, to a query from an MCP agent and to a
+  caller other than the node, the user and the manager.
 * The user's `approve` needs the new node's signature on the proposal of its
   Membership. Before it, the answer is `joiner has not signed its membership`.
 * The user's `approve` refuses a new node that holds a Membership in force,
@@ -455,7 +457,8 @@ A node updated across several of these changes at once is claimed again once.
 | `user.join`: `route not found` | The new node knows no route to the carrier, and found none through `nearby` within 3 seconds. | Open a link from the carrier with `nodes.new_link` ([The route between the nodes](#the-route-between-the-nodes)). |
 | `user.join`: `request expired` | The user did not answer within the hour. | Call `user.join` again. |
 | `user.join`: `caller is already a swarm member`, `identity expelled from swarm` or `too many open join requests` | The carrier refuses the join. | Join through another member, or ask the user. |
-| `user.answer_request`: `no power` | The caller may not approve the request. | Answer a join with the user's token. |
+| `user.answer_request`: `no power` | The signer that `as` names may not approve the request. | Answer a join with `-as user`. |
+| `user.answer_request`: `not permitted` | The query came over a link or from an MCP agent, or its caller is not the node, the user or the manager. | Call it on the node, as the user or the manager. |
 | `user.answer_request`: `joiner has not signed its membership` | The new node has not signed the proposal of its Membership, yet. | Wait for the new node, or have it call `user.join` again. |
 | `user.answer_request`: `node is already a swarm member` | The new node holds a Membership in force, and a join never changes its powers while it does. | Decline the request. The node can join again with other powers once its Membership expires, 365 days after its join request was filed. An expelled node never joins again. |
 | `user.answer_request`: `request expired` | The request's hour has passed. | The new node calls `user.join` again. |

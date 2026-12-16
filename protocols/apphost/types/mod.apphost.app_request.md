@@ -11,7 +11,8 @@ storing or propagating it.
 the app that calls. The user, or a node that auth allows
 [`mod.user.manage_swarm_action`](../../user/types/mod.user.manage_swarm_action.md),
 answers it with
-[`user.answer_request`](../../user/ops/user.answer_request.md): a
+[`user.answer_request`](../../user/ops/user.answer_request.md), signing as that
+node or as the user: a
 [`mod.user.signed_approval`](../../user/types/mod.user.signed_approval.md) or a
 [`mod.user.signed_decline`](../../user/types/mod.user.signed_decline.md). The
 app reads its outcome from those answers ([apphost, App
