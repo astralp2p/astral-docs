@@ -11,9 +11,9 @@ One action gates every read op in the `user` protocol except `user.contract`,
 [`user.derive_identity`](../ops/user.derive_identity.md) — `user.info`,
 `user.list_siblings`, `user.swarm_status`, `user.list_expelled`,
 [`user.swarm_requests`](../ops/user.swarm_requests.md),
-[`user.follow_swarm_state`](../ops/user.follow_swarm_state.md) and
-[`user.read_swarm_state_entry`](../ops/user.read_swarm_state_entry.md) — and
-`apphost.hosts`. Between them they answer one question: who belongs to this
+[`user.follow_swarm_state`](../ops/user.follow_swarm_state.md), a read of the
+files of SwarmState ([user, SwarmState files](../README.md#swarmstate-files)) —
+and `apphost.hosts`. Between them they answer one question: who belongs to this
 swarm and what its state holds. [`user.contract`](../ops/user.contract.md) asks
 for no action: it answers the active contract to every caller that holds a
 direct link to the node.
@@ -30,10 +30,12 @@ Both handlers ignore `EntryID`, so a member and the user see every entry. A
 third handler, registered by the `apphost` module, allows an app to see one
 entry: an
 [`mod.apphost.signed_app_request`](../../apphost/types/mod.apphost.signed_app_request.md)
-whose `FiledBy` or `Subject` is the app, or an answer that names such a request
+whose `FiledBy` or `Subject` is the app, an answer that names such a request
 and whose issuer is the swarm user or passes
 [ManageSwarm](mod.user.manage_swarm_action.md) through the auth walk, which
-refuses an expelled node ([apphost, App
+refuses an expelled node, or a
+[`mod.auth.signed_contract`](../../auth/types/mod.auth.signed_contract.md) whose
+`Issuer` or `Subject` is the app ([apphost, App
 requests](../../apphost/README.md#app-requests)). It allows an action whose
 `EntryID` is nil to no app.
 
@@ -45,7 +47,7 @@ This action replaces `mod.user.info_action`.
 ## Fields
 
 * Action ([`mod.auth.action`](../../auth/types/mod.auth.action.md)) – The embedded base action carrying the Nonce and ActorID.
-* EntryID (object_id, optional) – The SwarmState entry the actor asks to see. Nil asks for the whole swarm; set asks for that one entry. It is the ID of the stored signed entry, as [`user.follow_swarm_state`](../ops/user.follow_swarm_state.md) streams it.
+* EntryID (object_id, optional) – The SwarmState entry the actor asks to see. Nil asks for the whole swarm; set asks for that one entry. It is the ID of the stored signed entry, as [`user.follow_swarm_state`](../ops/user.follow_swarm_state.md) streams it in a [`mod.user.swarm_state_ref`](mod.user.swarm_state_ref.md).
 
 In JSON the embedded action's fields appear directly in the `Object` value, not
 under an `Action` key. A nil `EntryID` is `null`.
