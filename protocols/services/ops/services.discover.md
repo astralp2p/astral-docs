@@ -36,9 +36,9 @@ enters the caller's stream. A result of provider `P` for service `S` on node
 A swarm caller is the user, or an app hosted on this node or on a node of the
 user's [Local Swarm](../../../core-definitions/local-swarm.md) that holds
 [ManageSwarm](../../user/types/mod.user.manage_swarm_action.md). An app is hosted on a
-node when it issued an active
-[`mod.nodes.relay_for_action`](../../nodes/types/mod.nodes.relay_for_action.md)
-contract whose subject is that node, and the node is a member of this node's
+node when that node issued it an active
+[`mod.apphost.hosted_app_action`](../../apphost/types/mod.apphost.hosted_app_action.md)
+contract, and the node is a member of this node's
 Local Swarm. On a node with no Local Swarm, such as an `unclaimed` node, no app
 is a swarm caller.
 
@@ -95,7 +95,7 @@ one-shot discovery keeps the authority it was admitted with.
 A hosting node carries a `reach=swarm` discovery to each other member: it
 queries the member as itself, with `for` naming the app and `tagged` set. For
 the user it names itself in `for`, because no node relays as the user. The
-member reads the app's relay contract from its own index: the contract reaches
+member reads the app's hosted_app contract from its own index: the contract reaches
 every member through the
 [SwarmState sync](../../user/README.md#synchronisation), and the hosting node
 sends it nothing. The member admits the query only when:
@@ -105,11 +105,10 @@ sends it nothing. The member admits the query only when:
   carried further`;
 * `for` holds a valid identity that is not zero, or it is answered
   `invalid for: "<value>"`;
-* the sending node holds
-  [`mod.nodes.relay_for_action`](../../nodes/types/mod.nodes.relay_for_action.md)
-  for that identity, through the app's relay contract to the sending node or
-  because `for` names the sending node itself, or it is answered `not permitted
-  to discover for this app`;
+* the sending node hosts that identity, as the issuer of an active
+  [`mod.apphost.hosted_app_action`](../../apphost/types/mod.apphost.hosted_app_action.md)
+  contract to it, or `for` names the sending node itself, or it is answered
+  `not permitted to discover for this app`;
 * the sending node holds
   [`mod.services.service_discovery_action`](../types/mod.services.service_discovery_action.md)
   on the member for every service that `services` names, or it is answered

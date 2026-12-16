@@ -68,13 +68,11 @@ handlers alone:
   with the user as `AsID`): the handler allows the actor only when it is the
   user. The handler is not node-local, so a contract the user signs delegates
   it through the walk.
-* Relaying as the user
-  ([`mod.nodes.relay_for_action`](../nodes/types/mod.nodes.relay_for_action.md)
-  with the user as `ForID`): the handler allows the actor when it relays for
-  its own identity, so it allows the user, and is not node-local, so a contract
-  the user signs delegates it through the walk. A node relays as the user only
-  through such a relay contract; no membership grants it, and no node-local
-  handler allows it.
+* Relaying as the user: no node does. A node relays a query for a caller only
+  when it issued the caller a
+  [`mod.apphost.hosted_app_action`](../apphost/types/mod.apphost.hosted_app_action.md)
+  contract, and no node indexes one whose subject is the user
+  ([App Routing, Reach](../../topics/app-routing.md#reach)).
 * Administering the swarm
   ([`mod.user.admin_swarm_action`](../user/types/mod.user.admin_swarm_action.md)),
   which [`user.expel`](../user/ops/user.expel.md),
@@ -137,7 +135,7 @@ an operation submits its action before it acts.
 * [`mod.auth.serve_objects_action`](types/mod.auth.serve_objects_action.md) – stand in the node's answer path as a describer, finder, or searcher, or receive repository changes as an indexer
 * [`mod.auth.admin_objects_action`](types/mod.auth.admin_objects_action.md) – change which repositories the node has
 * [`mod.auth.admin_network_action`](types/mod.auth.admin_network_action.md) – read the node's network state, make it do network work, and control its links and listeners
-* [`mod.auth.admin_manage_apps_action`](types/mod.auth.admin_manage_apps_action.md) – issue, list, and delete app access tokens and MCP agents, create and delete messaging participants, withdraw an app's relay contract, and set external authorizers
+* [`mod.auth.admin_manage_apps_action`](types/mod.auth.admin_manage_apps_action.md) – issue, list, and delete app access tokens and MCP agents, create and delete messaging participants, and set external authorizers
 * [`mod.auth.configure_node_state_action`](types/mod.auth.configure_node_state_action.md) – change the node's tree and its identity aliases
 * [`mod.auth.serve_apps_action`](types/mod.auth.serve_apps_action.md) – host an app handler and a service advertisement on the node
 * [`mod.auth.register_signer_action`](types/mod.auth.register_signer_action.md) – claim a key on a [`crypto.register_signer`](../crypto/ops/crypto.register_signer.md) binding
@@ -149,6 +147,7 @@ Twenty-two more are declared by the protocols that own them:
 [`mod.user.see_swarm_action`](../user/types/mod.user.see_swarm_action.md),
 [`mod.user.admin_swarm_action`](../user/types/mod.user.admin_swarm_action.md),
 [`mod.apphost.approve_app_registration_action`](../apphost/types/mod.apphost.approve_app_registration_action.md),
+[`mod.apphost.hosted_app_action`](../apphost/types/mod.apphost.hosted_app_action.md),
 [`mod.user.approve_contract_request_action`](../user/types/mod.user.approve_contract_request_action.md),
 [`mod.user.approve_join_action`](../user/types/mod.user.approve_join_action.md),
 [`mod.user.approve_expel_action`](../user/types/mod.user.approve_expel_action.md),
@@ -158,7 +157,6 @@ Twenty-two more are declared by the protocols that own them:
 [`mod.user.manage_swarm_action`](../user/types/mod.user.manage_swarm_action.md) and
 [`mod.user.manage_user_data_action`](../user/types/mod.user.manage_user_data_action.md)
 in the [`user`](../user/README.md) protocol,
-[`mod.nodes.relay_for_action`](../nodes/types/mod.nodes.relay_for_action.md) and
 [`mod.nodes.connect_action`](../nodes/types/mod.nodes.connect_action.md) in
 [`nodes`](../nodes/README.md),
 [`mod.messaging.send_action`](../messaging/types/mod.messaging.send_action.md),

@@ -20,7 +20,7 @@ signed it ([Authority in a swarm](../README.md#authority-in-a-swarm)).
   [`mod.user.signed_join_request`](../../user/types/mod.user.signed_join_request.md)
   for the membership of a joiner, or a
   [`mod.apphost.signed_register_identity_request`](../../apphost/types/mod.apphost.signed_register_identity_request.md)
-  for the relay contract of a registered app. It is the ID of the signed request
+  for the hosted_app contract of a registered app. It is the ID of the signed request
   as stored, not of the unsigned body. `null` when the contract answers no
   request, for example a membership the user key signs directly. The field
   only links the contract to its request: it adds no authority and never
@@ -41,12 +41,11 @@ issuer and the subject, and only as far as the walk from its issuer reaches a
 handler or the external authority that allows the action ([auth, Authority in a
 swarm](../README.md#authority-in-a-swarm)). The user's own powers are decided by their handlers:
 [`mod.user.admin_swarm_action`](../../user/types/mod.user.admin_swarm_action.md)
-for adding and expelling nodes, [`mod.auth.sudo_action`](mod.auth.sudo_action.md)
-as the user, and
-[`mod.nodes.relay_for_action`](../../nodes/types/mod.nodes.relay_for_action.md)
-for the user. No Membership carries them, and no power permit does
-either. Relaying as the user comes only through a relay
-contract the user key signs. A contract's `RequestID` adds no authority.
+for adding and expelling nodes, and [`mod.auth.sudo_action`](mod.auth.sudo_action.md)
+as the user. No Membership carries them, and no power permit does
+either. No node relays as the user
+([App Routing, Reach](../../../topics/app-routing.md#reach)). A contract's
+`RequestID` adds no authority.
 
 The signable form of a contract is one printable ASCII line of at most 217
 bytes (`MaxContractTextLen`), used when signing with text-only schemes (e.g.

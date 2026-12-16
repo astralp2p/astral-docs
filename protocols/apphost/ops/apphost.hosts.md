@@ -1,8 +1,8 @@
 # apphost.hosts
 
-List the nodes that host an app. A host is the subject of an active
-[`mod.nodes.relay_for_action`](../../nodes/types/mod.nodes.relay_for_action.md)
-contract the app issued; this node is listed when it hosts the app. On a
+List the nodes that host an app. A host is the issuer of an active
+[`mod.apphost.hosted_app_action`](../types/mod.apphost.hosted_app_action.md)
+contract whose subject is the app; this node is listed when it hosts the app. On a
 `claimed` node, only hosts that are current members of its
 [`Local Swarm`](../../../core-definitions/local-swarm.md) are listed: an expelled
 or lapsed former member is left out. A node that is not `claimed` lists every
@@ -14,7 +14,7 @@ The operation answers `not permitted` when the caller is not authorized. The
 operation also answers `origin not allowed: network` to a query that arrived
 over a [`Link`](../../../core-definitions/link.md), whatever the caller holds.
 
-A sibling node's app is known once its relay contract reached this node: at a
+A sibling node's app is known once its hosted_app contract reached this node: at a
 new link to its host or to any other member that holds the contract, when a
 link to one of them closes while another remains, at the
 app's registration, or when the app runs swarm discovery.
@@ -27,7 +27,7 @@ app's registration, or when the app runs swarm discovery.
 ## Returned objects
 
 The operation returns one of:
-* An `error_message` object if the relay contracts could not be read.
+* An `error_message` object if the hosted_app contracts could not be read.
 * An `identity` object for each host, each host listed once.
 * An `eos` object terminating the stream.
 

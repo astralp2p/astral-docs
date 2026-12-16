@@ -89,10 +89,10 @@ handler of each decides who holds it ([auth, Authority in a
 swarm](../auth/README.md#authority-in-a-swarm)): the user holds
 `mod.user.admin_swarm_action`, and passes it on only through a contract it
 signs. Every swarm member holds `mod.user.see_swarm_action`. Expelling, acting as
-the user (`mod.auth.sudo_action` with the user as `AsID`) and relaying as the
-user (`mod.nodes.relay_for_action` with the user as `ForID`) need the user key or
+the user (`mod.auth.sudo_action` with the user as `AsID`) need the user key or
 a contract chain from the user key; no Membership and no power permit
-grants any of them.
+grants either. No node relays as the user
+([App Routing, Reach](../../topics/app-routing.md#reach)).
 
 A node follows the SwarmState of every node it holds a link with, while the
 node has a user and the linked node is not banned
@@ -301,14 +301,15 @@ node keeps the same set whatever order the entries arrive in.
   issued and that carries `mod.user.manage_swarm_action`. A power permit has no
   rule of its own: a separate contract that carries one rests by the rule below
   ([Powers](#powers)).
-* A contract with a `mod.nodes.relay_for_action` permit rests on its subject,
-  the app's host, as a member. Any other contract rests on its issuer or its
-  subject, the user or a member.
+* A contract with a `mod.apphost.hosted_app_action` permit rests on its
+  issuer, the app's host, as a member. It is rejected when its subject is the
+  user or a member. Any other contract rests on its issuer or its subject, the
+  user or a member.
 * An expulsion rests on the user key as its issuer, and its subject is not the
   user.
 * An app request rests on the app's registration contract: a
-  `mod.nodes.relay_for_action` contract that its signer, the app, issued to a
-  member ([`mod.apphost.app_request`](../apphost/types/mod.apphost.app_request.md#admission)).
+  `mod.apphost.hosted_app_action` contract that a member issued to its signer,
+  the app ([`mod.apphost.app_request`](../apphost/types/mod.apphost.app_request.md#admission)).
 * Any other request rests on its signer, the filer or the carrier of a join
   request, as a member. An approval or a decline rests on its signer, the user or a member.
   A proposal rests on its proposer, a member.

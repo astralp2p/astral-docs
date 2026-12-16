@@ -64,7 +64,7 @@ the swarm of its own user is its [`Local Swarm`](../core-definitions/local-swarm
   and
   [`user.read_swarm_state_entry`](../protocols/user/ops/user.read_swarm_state_entry.md).
   A peer answers the user, itself and every node whose membership it holds.
-  Memberships, expulsions and the relay contracts of apps travel in the set and
+  Memberships, expulsions and the hosted_app contracts of apps travel in the set and
   in no other way.
 * One expulsion travels outside the set, because the expelled node can no longer
   read the set. The node that signs it with

@@ -2,7 +2,7 @@
 
 Raise a request for the calling app: ask the swarm for a yes or no about an `intent` for a `subject`. Used by an app that this node hosts. The node builds a [`mod.apphost.app_request`](../types/mod.apphost.app_request.md) with the caller as `FiledBy`, signs it with the key it minted for the app when it registered it, adds the signed request to SwarmState and answers its entry ID. The operation takes no timeout: the request's `Timeout` is 1 hour after its `FiledAt`.
 
-The caller must be an app this node hosts: the issuer of an active relay contract whose subject is this node. Any other caller is answered `not permitted`. Raising needs no permit.
+The caller must be an app this node hosts: the subject of an active [`mod.apphost.hosted_app_action`](../types/mod.apphost.hosted_app_action.md) contract whose issuer is this node. Any other caller is answered `not permitted`. Raising needs no permit.
 
 The operation answers a query of origin `network` with `origin not allowed: network`. A query from a web page, one that carries a web origin, is answered `origin not allowed: <origin>`: an app request records no origin, so its answerer cannot tell a page from the app.
 
@@ -28,7 +28,7 @@ The operation returns one of:
 * An `error_message` if `subject` or `intent` is missing, or `subject` does not parse. Nothing is filed.
 * An `error_message` reading `invalid app request` if `intent` is empty, longer than 64 bytes or holds a byte that is not printable ASCII. Nothing is filed.
 * An `error_message` reading `too many open app requests` if the caller already has 64 open requests. Nothing is filed.
-* An `error_message` if the request cannot be signed or SwarmState refuses it, for example while SwarmState lacks the app's relay contract.
+* An `error_message` if the request cannot be signed or SwarmState refuses it, for example while SwarmState lacks the app's hosted_app contract.
 * An `object_id.sha256` object, the entry ID of the request.
 
 ## Examples

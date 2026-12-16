@@ -5,13 +5,13 @@ Local-only — a query from the network is answered `origin not allowed: network
 
 After accepting the query, the operation reads one
 [`mod.apphost.register_request`](../types/mod.apphost.register_request.md) from
-the channel. The request carries the name the app gives itself, `Name`, and two optional asks, `Vfs` and `Evaluator`. The request asks for no permits: the app holds only its relay contract to this node, and asks for other permits with [`apphost.request_contract`](apphost.request_contract.md).
+the channel. The request carries the name the app gives itself, `Name`, and two optional asks, `Vfs` and `Evaluator`. The request asks for no permits: the app holds only the hosted_app contract this node issues it, and asks for other permits with [`apphost.request_contract`](apphost.request_contract.md).
 
 The operation files a `mod.apphost.signed_register_identity_request` that this node signs. The request names this node as `FiledBy` and holds `Name`, the web origin of the caller (empty for a local IPC caller), the asks, and a `Timeout` 1 hour after the time of filing. The node verifies neither `Name` nor the origin: they are display fields for the approver.
 
 Auth allows the approval of the request ([`user.answer_request`](../../user/ops/user.answer_request.md)) to the user and to every node that holds [ManageSwarm](../../user/types/mod.user.manage_swarm_action.md). It allows this node to approve its own request only while `register_self_approve` is on in the `apphost` module's configuration; the setting is off by default. A node that holds ManageSwarm approves the registrations that reach it on its own, and a node with the setting on approves its own. A decline that this node or the swarm user issued stops that automatic approval. Otherwise the registration waits for an approval with `user.answer_request` on a node that may give it. A decline does not end the wait: the request's `Timeout` does, and the operation then answers `registration declined`.
 
-Once an approval stands, this node mints the app: it generates the keypair of the new identity, signs the app's relay contract to this node, which names the request as `RequestID`, and stores the key and the contract. The contract is the result of the request. The operation then issues an access token of the new identity, valid for 10 years, and answers it.
+Once an approval stands, this node mints the app: it generates the keypair of the new identity, signs the hosted_app contract from this node to the app, which names the request as `RequestID`, and stores the key and the contract. The contract is the result of the request. The operation then issues an access token of the new identity, valid for 10 years, and answers it.
 
 On a node that no user has claimed, the operation files no request. SwarmState admits no entry there. The node mints the app at once when auth allows this node to approve a registration that names no request, which holds on an unclaimed node while `register_self_approve` is on. Otherwise the operation answers `registration declined: this node is unclaimed and register_self_approve is off`. The claim adds the app's contract to SwarmState.
 
