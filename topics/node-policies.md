@@ -126,8 +126,9 @@ register_self_approve: true
   declined: this node is unclaimed and register_self_approve is off`, unless the
   switch is on, and then the node mints the app. A join request cannot be
   carried to it: `user.carry_join` answers `no active contract`.
-* The claim adds the contracts of the apps registered before it to
-  SwarmState.
+* The contracts of the apps registered before the claim stay out of
+  SwarmState after it, so the siblings never learn those apps. An app
+  registered after the claim reaches them.
 
 ## Distribution and test configuration
 

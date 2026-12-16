@@ -35,7 +35,6 @@ The operation returns one of:
 * An `error_message` reading `invalid powers: want manage_swarm or manage_user_data, each once` if `powers` names a word that is not a power, or a power twice.
 * An `error_message` reading `no active contract` if this node has no active contract.
 * An `error_message` reading `identity expelled from swarm` if the user has expelled the caller.
-* An `error_message` reading `caller is already a swarm member` if the caller is a member of the swarm and SwarmState holds no membership of it in force.
 * An `error_message` reading `too many open join requests` if a new request would pass a cap.
 * An `error_message` reading `request expired` if the request's `Timeout` passes before SwarmState holds the caller's Membership.
 * An `error_message` if the request or a proposal cannot be filed, or the caller's signature cannot be added.

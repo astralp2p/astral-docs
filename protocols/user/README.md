@@ -600,9 +600,7 @@ Membership body.
   the issuer: the issuer's answer decides what the joiner receives. The issuer
   signs only the contracts that the request fixes: the Membership, with a power
   permit for each of the request's powers.
-* The carrier refuses a joiner the user has expelled, and a joiner that the
-  auth index counts as a member while SwarmState holds no membership of it in
-  force. It files at most 4 open join requests for one joiner and 64 in all,
+* The carrier refuses a joiner the user has expelled. It files at most 4 open join requests for one joiner and 64 in all,
   and answers `too many open join requests` beyond that.
 * The `RequestID` of the Membership is the join request's entry ID. The Membership fulfils the request. A
   request that its issuer does not answer within its hour expires, and the joiner
