@@ -117,6 +117,9 @@ that name such a request whose issuer is the swarm user or passes
 `mod.user.manage_swarm_action` through the auth walk, and no other entry. A
 `Subject` may be another app, which then sees the request and its answers too
 ([`mod.user.see_swarm_action`](../user/types/mod.user.see_swarm_action.md)).
+The follow stream gives the app the IDs of those entries alone, and only `eos`
+when there are none; an answer that enters before its request follows the
+request. The app reads each entry by its `id`, one per call.
 
 ## Node states and the manager
 

@@ -27,8 +27,8 @@ The app is not a member, so the request is not anchored on a membership.
 SwarmState admits it when all of these hold:
 
 * The signature verifies against `FiledBy`.
-* The body is well formed: a non-nil `Subject`, an `Intent` of at most 64
-  printable ASCII bytes, and a `Timeout` after `FiledAt` and at most 1 hour
+* The body is well formed: a non-nil `FiledBy` and `Subject`, an `Intent` of 1
+  to 64 printable ASCII bytes, and a `Timeout` after `FiledAt` and at most 1 hour
   after it. SwarmState reads no clock, so an expired request is admitted too.
 * The set holds the app's registration contract: a
   [`mod.nodes.relay_for_action`](../../nodes/types/mod.nodes.relay_for_action.md)

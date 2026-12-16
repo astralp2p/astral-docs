@@ -6,16 +6,17 @@ The caller must be an app this node hosts: the issuer of an active relay contrac
 
 The operation answers a query of origin `network` with `origin not allowed: network`. A query from a web page, one that carries a web origin, is answered `origin not allowed: <origin>`: an app request records no origin, so its answerer cannot tell a page from the app.
 
-A node without a user has no SwarmState and answers an `error_message`. The default gate refuses the operation on an `unclaimed` or a `fresh` node first ([Gate](../README.md#gate)).
+A node without a user has no SwarmState and answers `this node has no user`. The default gate refuses the operation on an `unclaimed` or a `fresh` node first ([Gate](../README.md#gate)).
 
-The node caps the open requests of one app at 64: those whose `Timeout` has not passed, answered or not. It sets no cap for the node. A request that would pass the cap is not filed. The count is the one [`apphost.request_contract`](apphost.request_contract.md) uses for its open requests.
+The node caps the open requests of one app at 64: those whose `Timeout` has not passed, answered or not. It sets no cap for the node. A request that would pass the cap is not filed and is answered `too many open app requests`. It counts open requests as [`apphost.request_contract`](apphost.request_contract.md) counts its own.
 
 The operation answers once the request is in SwarmState and does not wait for an answer. The app learns the outcome by following SwarmState, where it sees the entries that concern it and no others ([apphost, App requests](../README.md#app-requests)).
 
 ## Arguments
 
 * subject (string8, required) – The identity the request concerns, given as a hex public key or a name resolved via the directory. It may be another app.
-* intent (string8, required) – What the app asks for, at most 64 printable ASCII bytes. Unverified.
+* intent (string8, required) – What the app asks for, 1 to 64 printable ASCII bytes. Unverified.
+* in (string) – Optional input stream format (e.g. `json`).
 * out (string) – Optional output stream format (e.g. `json`).
 
 ## Returned objects
@@ -24,9 +25,10 @@ The operation returns one of:
 * An `error_message` reading `origin not allowed: network` if the query arrived over a link, or `origin not allowed: <origin>` if it carries a web origin.
 * An `error_message` reading `not permitted` if the caller is not an app this node hosts.
 * An `error_message` reading `this node has no user` if this node has no user, or no user has claimed it.
-* An `error_message` if `subject` does not resolve, or if `intent` is longer than 64 bytes or holds a byte that is not printable ASCII. Nothing is filed.
-* An `error_message` if the caller already has 64 open requests. Nothing is filed.
-* An `error_message` if the request cannot be filed.
+* An `error_message` if `subject` or `intent` is missing, or `subject` does not parse. Nothing is filed.
+* An `error_message` reading `invalid app request` if `intent` is empty, longer than 64 bytes or holds a byte that is not printable ASCII. Nothing is filed.
+* An `error_message` reading `too many open app requests` if the caller already has 64 open requests. Nothing is filed.
+* An `error_message` if the request cannot be signed or SwarmState refuses it, for example while SwarmState lacks the app's relay contract.
 * An `object_id.sha256` object, the entry ID of the request.
 
 ## Examples

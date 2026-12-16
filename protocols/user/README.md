@@ -67,8 +67,9 @@ key, `reconcile_interval`, `sibling_sync_interval`, `sibling_sync_disabled` or
 [`user.follow_swarm_state`](ops/user.follow_swarm_state.md) and
 [`user.read_swarm_state_entry`](ops/user.read_swarm_state_entry.md).
 The action carries an optional `EntryID`: nil asks for the whole swarm and set
-for one entry. The follow op authorizes the whole swarm first and each entry
-only when that is refused, and the read op authorizes the entry it reads. A
+for one entry. The follow op authorizes the whole swarm first, and each entry
+only for a hosted app that is refused the whole swarm. The read op authorizes
+the entry it reads by `id`, and the whole swarm for a read without `id`. A
 member and the user ignore `EntryID` and see everything; an app sees the
 requests and answers that concern it ([apphost, App
 requests](../apphost/README.md#app-requests)).
