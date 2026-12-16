@@ -32,6 +32,10 @@ and has the identity the request is for as its `Subject`:
 | [`mod.apphost.signed_register_identity_request`](../../apphost/types/mod.apphost.signed_register_identity_request.md) | a `mod.auth.signed_contract`, the app's relay contract to its host | `FiledBy` |
 | [`mod.user.signed_expel_request`](mod.user.signed_expel_request.md) | a [`mod.user.signed_expulsion`](mod.user.signed_expulsion.md) | `Subject` |
 
+An [`mod.apphost.signed_app_request`](../../apphost/types/mod.apphost.signed_app_request.md)
+has no result, so it is never `fulfilled`: it stays `open` until its Timeout and
+is then `expired`, whatever its answers say.
+
 ## Example
 
 ```json

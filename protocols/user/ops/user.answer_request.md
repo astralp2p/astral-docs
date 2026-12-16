@@ -9,6 +9,7 @@ Both answers need an action that auth allows the caller: the approve action of t
 An `approve` answers by the kind of the request:
 
 * An app registration request, `mod.apphost.signed_register_identity_request`: the action is `mod.apphost.approve_app_registration_action`. The answer is a [`mod.user.signed_approval`](../types/mod.user.signed_approval.md) that this node signs. Auth allows the action to the user, to every node that holds [ManageSwarm](../types/mod.user.manage_swarm_action.md), and to an identity that holds it through a contract chain from either. It allows the action to this node alone, for a request this node filed, while the `register_self_approve` setting of the `apphost` module is on. The setting is off by default. The operation checks this node's own power too, since an approval is checked against its issuer when it is read. A caller that may approve, on a node that may not, is answered `no power`.
+* An app request, `mod.apphost.signed_app_request`: the action is `mod.user.manage_swarm_action`. Auth allows it to the user, and to every node that holds [ManageSwarm](../types/mod.user.manage_swarm_action.md). The answer is a [`mod.user.signed_approval`](../types/mod.user.signed_approval.md) that this node signs. The request is never fulfilled: the app reads its outcome from the answers it may see ([apphost, App requests](../../apphost/README.md#app-requests)).
 * A join request, `mod.user.signed_join_request`: the action is `mod.user.approve_join_action`. Auth allows it to the user, and to an identity that holds it through a contract the user signs. The answer is the user's signature on the Membership that answers the request, with the permits of the request's `Powers`, a `mod.user.contract_signature`. The user key signs the contract of the proposal that the request's carrier filed ([`user.carry_join`](user.carry_join.md)), and nothing else: the Membership, whose issuer, joiner, permits and expiry are the ones the request fixes. A Coldcard signs after the user presses the device. With the joiner's signature on the same proposal, the user's signature completes the contract. Every node that holds both signatures assembles the `mod.auth.signed_contract`. A join request has no `mod.user.signed_approval`. The operation signs nothing for a joiner whose Membership in force SwarmState holds, unless SwarmState already holds the user's signature on the proposal, because a join never changes the powers of a node whose Membership is in force. A joiner whose memberships have all expired may join again. SwarmState never admits a join request whose carrier is its joiner ([`mod.user.join_request`](../types/mod.user.join_request.md)), so the operation answers `swarm state holds no request with this id` for one.
 * A contract request, `mod.user.signed_contract_request`: the action is `mod.user.approve_contract_request_action`. Auth allows it to the user, to every node that holds ManageSwarm, and to an identity that holds it through a contract chain from either, when all of these hold:
   * The caller did not file the request.
@@ -58,7 +59,7 @@ answer
        |    |     this node's contract_signature on it
        |    +-- filed by this node --> signed_approval, and
        |          signed_contract from this node to the app
-       +-- app registration --> signed_approval
+       +-- app registration or app request --> signed_approval
 ```
 
 The entries reach the node that waits on the request, such as the carrier of a join or the filer of an expel request, by the pull of SwarmState ([user, Synchronisation](../README.md#synchronisation)). A decline does not end that wait. [User State, A request's life](../../../topics/user-state.md#a-requests-life) draws the status of the request, which no answer changes, and [Requests and answers](../README.md#requests-and-answers) states the rules.
@@ -76,7 +77,7 @@ The operation returns one of:
 * An `error_message` reading `swarm state holds no request with this id` if `id` names no stored request.
 * An `error_message` reading `request expired` if the request's `Timeout` has passed.
 * An `error_message` reading `request filed in the future` if the request's `FiledAt` is later than the time of the call.
-* An `error_message` reading `request kind not answerable` if the request is of a kind that has no answer action. The four kinds SwarmState stores have one each, so no stored request is answered this way.
+* An `error_message` reading `request kind not answerable` if the request is of a kind that has no answer action. The five kinds SwarmState stores have one each, so no stored request is answered this way.
 * An `error_message` reading `no power` if auth does not allow the caller the answer action of the request's kind, for `approve` and for `decline`. The message also answers an `approve` that auth does not allow this node, for an app registration or a contract request, and a request this node filed that this node may not link. It carries the reason after a colon when this node holds no key of the identity the request names, and when an external authority, not a handler, allows the action and the request asks for a permit that no request may ask for. The handler itself refuses such a request with the bare `no power`.
 * An `error_message` reading `identity expelled from swarm` if the request is a join request and the user has expelled its joiner or its carrier.
 * An `error_message` reading `no proposal of the membership that answers the join request` if the request is a join request and SwarmState holds no proposal of its Membership.
@@ -84,13 +85,13 @@ The operation returns one of:
 * An `error_message` reading `node is already a swarm member` if the request is a join request, SwarmState holds no signature of the user on its proposal, and SwarmState holds a membership of the joiner that is in force.
 * An `error_message` reading `no active contract` or `cannot expel the swarm user` if the request is an expel request and the node has no active contract, or the request's subject is the user.
 * An `error_message` if signing fails or SwarmState refuses the answer.
-* The answer, which SwarmState holds too: for `decline` a `mod.user.signed_decline`; for `approve` of an app registration or a contract request a `mod.user.signed_approval`; for `approve` of a join the `mod.user.contract_signature` on the Membership; for `approve` of an expel request a `mod.user.signed_expulsion`.
+* The answer, which SwarmState holds too: for `decline` a `mod.user.signed_decline`; for `approve` of an app registration, a contract request or an app request a `mod.user.signed_approval`; for `approve` of a join the `mod.user.contract_signature` on the Membership; for `approve` of an expel request a `mod.user.signed_expulsion`.
 
 A `mod.user.signed_approval` and a `mod.user.signed_decline` name the request's entry ID as `RequestID`. A `mod.user.contract_signature` names the proposal's entry ID as `ProposalID`. A `mod.user.signed_expulsion` names the expel request's entry ID as `RequestID`.
 
 ## Examples
 
-Approving an app registration or a contract request:
+Approving an app registration, a contract request or an app request:
 
 ```shellsession
 $ astral-query user.answer_request -id data1... -answer approve -out json

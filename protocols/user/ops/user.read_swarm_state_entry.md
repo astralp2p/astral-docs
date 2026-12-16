@@ -2,7 +2,7 @@
 
 Read entries of this node's SwarmState by ID. With `id`, the operation answers that entry. Without `id`, the operation reads `object_id.sha256` objects from the input stream until `eos` and answers one entry or one `error_message` for each ID, in order, as [`objects.load`](../../objects/ops/objects.load.md) does.
 
-The caller must hold [`mod.user.see_swarm_action`](../types/mod.user.see_swarm_action.md). The operation answers an `error_message` reading `not permitted` if the caller is not authorized.
+The caller must hold [`mod.user.see_swarm_action`](../types/mod.user.see_swarm_action.md), authorized for each entry it reads with `EntryID` set to that entry. A member and the user are allowed every entry. An app is allowed the requests and answers that concern it ([apphost, App requests](../../apphost/README.md#app-requests)) and no other entry. The operation answers an `error_message` reading `not permitted` if the caller is not authorized.
 
 A node that follows a peer with [`user.follow_swarm_state`](user.follow_swarm_state.md) reads the entries the peer lists and the node lacks with this operation, at most 64 in one read. [user, Synchronisation](../README.md#synchronisation) draws that pull as a diagram.
 
@@ -12,7 +12,7 @@ A SwarmState entry is one of these objects:
 
 * a [`mod.auth.signed_contract`](../../auth/types/mod.auth.signed_contract.md);
 * a [`mod.user.signed_expulsion`](../types/mod.user.signed_expulsion.md);
-* a request: `mod.user.signed_contract_request`, `mod.user.signed_expel_request`, `mod.user.signed_join_request` or `mod.apphost.signed_register_identity_request`;
+* a request: `mod.user.signed_contract_request`, `mod.user.signed_expel_request`, `mod.user.signed_join_request`, `mod.apphost.signed_register_identity_request` or `mod.apphost.signed_app_request`;
 * an answer: `mod.user.signed_approval` or `mod.user.signed_decline`;
 * a proposal of a contract, `mod.user.signed_contract_proposal`, or a signature on one, `mod.user.contract_signature`.
 

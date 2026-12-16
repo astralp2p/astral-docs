@@ -45,7 +45,10 @@ contract chain that passes them on:
   [ManageUserData](mod.user.manage_user_data_action.md) adds nothing to it;
 * approving app registrations and contract requests
   ([`mod.apphost.approve_app_registration_action`](../../apphost/types/mod.apphost.approve_app_registration_action.md),
-  [`mod.user.approve_contract_request_action`](mod.user.approve_contract_request_action.md)).
+  [`mod.user.approve_contract_request_action`](mod.user.approve_contract_request_action.md));
+* answering app requests
+  ([`mod.apphost.signed_app_request`](../../apphost/types/mod.apphost.signed_app_request.md)),
+  whose answer action is this action itself.
 
 It holds no
 [`mod.auth.store_objects_action`](../../auth/types/mod.auth.store_objects_action.md),

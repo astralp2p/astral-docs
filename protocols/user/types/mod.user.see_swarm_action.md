@@ -26,6 +26,17 @@ pass the permit on. The other allows every current member of the
 swarm acting as itself. It is node-local, so a member passes the
 permit on to nobody.
 
+Both handlers ignore `EntryID`, so a member and the user see every entry. A
+third handler, registered by the `apphost` module, allows an app to see one
+entry: an
+[`mod.apphost.signed_app_request`](../../apphost/types/mod.apphost.signed_app_request.md)
+whose `FiledBy` or `Subject` is the app, or an answer that names such a request
+and whose issuer is the swarm user or passes
+[ManageSwarm](mod.user.manage_swarm_action.md) through the auth walk, which
+refuses an expelled node ([apphost, App
+requests](../../apphost/README.md#app-requests)). It allows an action whose
+`EntryID` is nil to no app.
+
 A permit carrying constraints is refused. This action evaluates no constraint,
 so honouring a narrowed permit would grant it in full.
 
@@ -34,10 +45,10 @@ This action replaces `mod.user.info_action`.
 ## Fields
 
 * Action ([`mod.auth.action`](../../auth/types/mod.auth.action.md)) – The embedded base action carrying the Nonce and ActorID.
+* EntryID (object_id, optional) – The SwarmState entry the actor asks to see. Nil asks for the whole swarm; set asks for that one entry. It is the ID of the stored signed entry, as [`user.follow_swarm_state`](../ops/user.follow_swarm_state.md) streams it.
 
-This action carries no extra fields of its own beyond the embedded
-`mod.auth.action`. In JSON the embedded action's fields appear directly in the
-`Object` value, not under an `Action` key.
+In JSON the embedded action's fields appear directly in the `Object` value, not
+under an `Action` key. A nil `EntryID` is `null`.
 
 ## Example
 
@@ -46,7 +57,8 @@ This action carries no extra fields of its own beyond the embedded
   "Type": "mod.user.see_swarm_action",
   "Object": {
     "Nonce": "a1b2c3d4e5f60718",
-    "ActorID": "0282fee8775757cdd8fda8b220195f5b8611312cd145c5a1a3aa55df210e779b2c"
+    "ActorID": "0282fee8775757cdd8fda8b220195f5b8611312cd145c5a1a3aa55df210e779b2c",
+    "EntryID": null
   }
 }
 ```
