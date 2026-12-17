@@ -1,7 +1,7 @@
 # user.swarm_status
 
 List all nodes currently in the user's swarm, with their alias and link
-status. A node belongs to the swarm when the auth index holds a membership of it
+status. A node belongs to the swarm when SwarmState holds a membership of it
 in force (a `mod.auth.signed_contract` from the user that is a Membership, or one
 from a manager node whose own Membership from the user carries `manage_swarm`
 and is in force) and the user has not expelled the node or that manager node. This node is listed too.

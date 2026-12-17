@@ -285,11 +285,9 @@ $ astral-query user.answer_request -id data1rqceqtcaboxix35pcbnc56b14xkr7q4y8khz
   never changes the powers of a node whose Membership is in force: a node joins
   again with other powers only after its Membership expires, 365 days after its
   join request was filed. An expelled node never joins again.
-* A carrier refuses a caller that is a swarm member without a membership in
-  force with `caller is already a swarm member`, an expelled node with
-  `identity expelled from swarm`, and a joiner that already has 4 open
-  requests with it, or a carrier that holds 64 in all, with `too many open join
-  requests`.
+* A carrier refuses an expelled node with `identity expelled from swarm`, and
+  a joiner that already has 4 open requests with it, or a carrier that holds 64
+  in all, with `too many open join requests`.
 * The Membership expires 365 days after the
   request was filed.
 
@@ -466,7 +464,7 @@ A node updated across several of these changes at once is claimed again once.
 | `user.join`: `unknown identity`, `zero identity` or `cannot join self` | `node` does not resolve, resolves to the anonymous identity, or names this node. | Name a node of the swarm. |
 | `user.join`: `route not found` | The new node knows no route to the carrier, and found none through `nearby` within 3 seconds. | Open a link from the carrier with `nodes.new_link` ([The route between the nodes](#the-route-between-the-nodes)). |
 | `user.join`: `request expired` | The user did not answer within the hour. | Call `user.join` again. |
-| `user.join`: `caller is already a swarm member`, `identity expelled from swarm` or `too many open join requests` | The carrier refuses the join. | Join through another member, or ask the user. |
+| `user.join`: `identity expelled from swarm` or `too many open join requests` | The carrier refuses the join. | Join through another member, or ask the user. |
 | `user.answer_request`: `no power` | The signer that `as` names may not approve the request. | Answer a user-issued join with `-as user`, and a join that this node issued with `-as node` on a node that holds ManageSwarm. |
 | `user.answer_request`: `not permitted` | The query came over a link or from an MCP agent, or its caller is not the node, the user or the manager. | Call it on the node, as the user or the manager. |
 | `user.answer_request`: `joiner has not signed its membership` | The new node has not signed the proposal of its Membership, yet. | Wait for the new node, or have it call `user.join` again. |
