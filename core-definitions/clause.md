@@ -9,6 +9,6 @@
   has `Delegation` `0`.
 * Only a `Role` and a grantable action may be a `Clause`. Every other action is never in a
   `Contract` ([Kinds of type](../protocols/auth/README.md#kinds-of-type)).
-* When the named action supports constraints, it evaluates them to decide whether the
-  `Clause` applies; an action that does not is allowed unconditionally.
+* Every role and grantable action evaluates constraints to decide whether the `Clause` applies.
+  A type that evaluates none refuses a clause that carries a `Constraints` bundle.
 * See the wire type [`mod.auth.clause`](../protocols/auth/types/mod.auth.clause.md).

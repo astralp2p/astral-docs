@@ -34,7 +34,7 @@
 * The `Contract` is what makes an `App` addressable. An `Identity` no `Contract` names is an
   `Identity` no `Node` relays for, and a `Query` addressed to it resolves to no host.
 * The `hosted_app` `Permit` grants no action: no handler answers it, so the walk of authority
-  never allows it ([auth](../protocols/auth/README.md#authority-in-a-swarm)). A `Node` reads the
+  never allows it ([auth](../protocols/auth/README.md#authority)). A `Node` reads the
   `Contract` only to find who hosts an `App`. An `App` that needs a `Permit` asks the swarm for it
   with [`apphost.request_contract`](../protocols/apphost/ops/apphost.request_contract.md).
 * A messaging participant and an MCP agent hold the same `Contract` from the `Node` that minted

@@ -179,7 +179,8 @@ An operation asks one action before it acts. The tables list every action, with 
 type, its arguments and who passes it. *User* is the node's user, *node* is the node identity,
 *sys manager* is the manager appointed through `sys.register_manager`, and the role names are
 those of [Roles](#roles); a role is also passed by the roles that answer for it. *Local* marks
-a query that originates on this node. *Grantable* marks an action a contract may carry.
+a query that originates on this node; it binds only to the identity written right before it.
+*Grantable* marks an action a contract may carry.
 
 ### auth, shell, crypto
 
@@ -223,7 +224,7 @@ a query that originates on this node. *Grantable* marks an action a contract may
 | `mod.dir.apply_filters_action` | | list identity filters and apply them | user, node, swarm manager |
 | `mod.dir.set_alias_action` | | set an alias | user, node, sys manager |
 | `mod.log.listen_action` | | follow the node log | user, node, swarm manager |
-| `mod.mcp.see_agent_action` | `AgentID` | read one MCP agent | user, node, swarm manager (local) |
+| `mod.mcp.see_agent_action` | `AgentID` | read one MCP agent | user, node, swarm manager; the op refuses a query that is not local |
 | `mod.mcp.manage_agent_action` | `AgentID` | create, list and delete MCP agents | user, node, sys manager (local) |
 
 ### user and swarm
@@ -235,10 +236,10 @@ a query that originates on this node. *Grantable* marks an action a contract may
 | `mod.user.expel_node_action` | `SubjectID` | sign an expulsion from the swarm. Needs the user key | user |
 | `mod.user.introduce_node_action` | `SubjectID` | make this node and another member exchange memberships | user |
 | `mod.user.file_expel_request_action` | `SubjectID` | file a request to expel an identity | user, node, sys manager |
-| [`mod.user.answer_request_action`](../user/types/mod.user.answer_request_action.md) | `RequestID` | answer a pending swarm request on this node | user, node, sys manager (local) |
+| [`mod.user.answer_request_action`](../user/types/mod.user.answer_request_action.md) | `RequestID` | answer a pending swarm request on this node | user (local), node (local), sys manager (local) |
 | [`mod.user.approve_contract_request_action`](../user/types/mod.user.approve_contract_request_action.md) | `RequestID` | approve a contract request of a hosted app. Asked of the signer | swarm manager, when the request is one it may approve |
 | [`mod.user.see_swarm_action`](../user/types/mod.user.see_swarm_action.md) | `EntryID` | read swarm state: info, members, requests, expulsions, siblings, app hosts; follow and sync SwarmState | swarm member |
-| `mod.user.manage_mnemonic_action` | | read and forget the user mnemonic | user, sys manager (local) |
+| `mod.user.manage_mnemonic_action` | | read and forget the user mnemonic | user (local), sys manager (local) |
 
 ### apphost, services, messaging
 
@@ -252,7 +253,7 @@ a query that originates on this node. *Grantable* marks an action a contract may
 | [`mod.apphost.approve_app_registration_action`](../apphost/types/mod.apphost.approve_app_registration_action.md) | `RequestID` | approve an app registration request, so the host mints the app. Asked of the signer | swarm manager; the node for a request it filed while `register_self_approve` is on |
 | `mod.services.advertise_service_action` | `Service` | advertise itself as a provider of a service | user, hosted identity |
 | [`mod.services.discover_service_action`](../services/types/mod.services.discover_service_action.md) | `Service`, `NodeID` | see service offerings that are not open. Grantable | user, swarm manager |
-| `mod.messaging.see_mailbox_action` | `MailboxID` | read the record of one mailbox | user, node, swarm manager (local) |
+| `mod.messaging.see_mailbox_action` | `MailboxID` | read the record of one mailbox | user, node, swarm manager; the op refuses a query that is not local |
 | `mod.messaging.manage_mailbox_action` | `MailboxID` | create and delete mailboxes | user, node, sys manager (local) |
 | `mod.messaging.send_message_action` | `ToID` | send a message to another participant. Asked of the sender | external authority only |
 | `mod.messaging.receive_message_action` | `FromID` | take a message from another participant. Asked of the recipient | external authority only |

@@ -17,8 +17,7 @@ object type allow nothing.
 
 The user identity holds the action for every service on every node. A
 [swarm manager](../../user/types/mod.user.swarm_manager_role.md) holds it for every service on
-every node, also at the head of a contract chain. No other node holds it by default, and this
-node does not hold it for itself.
+every node. No other identity holds it without a contract.
 
 Other identities need a signed contract with a scoped clause. An app asks its
 host for one with

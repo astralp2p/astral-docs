@@ -24,7 +24,7 @@ another, is authorized by its contract chain: a contract from its host, back thr
 approver's contract to the host, to a handler or the external authority that allows the action
 ([user, App grants](../user/README.md#app-grants)). Every contract in the chain
 carries both signatures ([auth, Authority in a
-swarm](../auth/README.md#authority-in-a-swarm)). The node keeps no
+swarm](../auth/README.md#authority)). The node keeps no
 grant table; a node upgraded from a release that kept one drops
 `apphost__grants` at start.
 

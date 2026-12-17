@@ -2,7 +2,7 @@
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to
 act as another identity. It is not a grantable action: no contract carries it, and an app never
-requests it. The shell module's authorizer allows the action only when the actor and `AsID` are
+requests it. The auth module's authorizer allows the action only when the actor and `AsID` are
 the same identity.
 
 The action gates every operation that takes one identity's authority for

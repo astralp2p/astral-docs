@@ -86,7 +86,7 @@ it is ([apphost, App requests](../apphost/README.md#app-requests)).
 the caller and for the approve action of the request's kind for the signer
 ([Requests and answers](#requests-and-answers)). The
 handler of each decides who holds it ([auth, Authority in a
-swarm](../auth/README.md#authority-in-a-swarm)): the user holds
+swarm](../auth/README.md#authority)): the user holds
 `mod.user.admin_swarm_action`, and passes it on only through a contract it
 signs. Every swarm member holds `mod.user.see_swarm_action`. Expelling, acting as
 the user (`mod.auth.sudo_action` with the user as `AsID`) need the user key or
@@ -286,7 +286,7 @@ approves), an app's contract (the host signs as subject), and `user.bootstrap`.
 
 The authority of a contract is walked from the actor through issuers to the
 handler or the external authority that allows the action
-([auth, Authority in a swarm](../auth/README.md#authority-in-a-swarm)).
+([auth, Authority in a swarm](../auth/README.md#authority)).
 A contract's `RequestID` only links it to the request it answers. It never adds
 authority, and it never redirects the walk to the node that answered the
 request.
@@ -392,7 +392,7 @@ clause answers for the issuer of a contract: it allows an issuer that holds
 ManageSwarm, so a contract that a manager node issues passes the power on to its
 subject. The walk's veto refuses an expelled node at every level. Whether a
 holder passes an action on through a contract it signs depends on the handler of that action, as for every action
-([auth, Authority in a swarm](../auth/README.md#authority-in-a-swarm)). Neither
+([auth, Authority in a swarm](../auth/README.md#authority)). Neither
 power grants a power of the user: swarm administration, approving an expel
 request, acting as the user and relaying as the user stay with the user alone. A
 ManageSwarm holder approves a join with its own key only in the scope of
@@ -510,7 +510,7 @@ auth walks: app -> host -> approver -> handler or external authority
   request.
 * **User powers do not pass through an app grant.** The host issues the app's
   contract, so the chain carries none of the four user powers
-  ([auth, Authority in a swarm](../auth/README.md#authority-in-a-swarm)), even
+  ([auth, Authority in a swarm](../auth/README.md#authority)), even
   when the user key approved the request. An app that needs one of them holds a
   contract the user key issues to the app itself. This protocol defines no
   operation that requests such a contract.

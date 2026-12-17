@@ -5,7 +5,7 @@ the subject a set of roles and grantable actions on the issuer's behalf until a 
 expiry time. A contract on its own carries no signatures; once signed by
 the issuer and the subject it becomes a `mod.auth.signed_contract` and can
 be indexed by the `auth` module. A contract carries authority only when both
-signed it ([Authority in a swarm](../README.md#authority-in-a-swarm)).
+signed it ([Authority](../README.md#authority)).
 
 ## Fields
 

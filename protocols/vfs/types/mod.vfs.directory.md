@@ -2,7 +2,7 @@
 
 The canonical form of a folder: its entries in a fixed order and encoding. The `Object ID` of a directory is the `ID` of a folder in a [`mod.vfs.entry`](mod.vfs.entry.md). No `vfs` operation sends or answers it.
 
-The node stores the directory of a folder in the `local` repository group when it computes the folder's `Object ID` (see [storage of directories](../README.md#directories)). After an operation answers the `Object ID` of a folder, [`objects.probe`](../../objects/ops/objects.probe.md) on it answers the type `mod.vfs.directory`, and [`objects.read`](../../objects/ops/objects.read.md) answers the bytes below. A directory is read by `Object ID` under the rule of a file of the VFS: the VFS identity and an actor allowed [`mod.vfs.read_action`](mod.vfs.read_action.md) for the VFS read the current directory of each of its folders (see [`mod.objects.read_object_action`](../../objects/types/mod.objects.read_object_action.md)). The node never reads a directory back: paths, listings and moves work from the entries.
+The node stores the directory of a folder in the `local` repository group when it computes the folder's `Object ID` (see [storage of directories](../README.md#directories)). After an operation answers the `Object ID` of a folder, [`objects.probe`](../../objects/ops/objects.probe.md) on it answers the type `mod.vfs.directory`, and [`objects.read`](../../objects/ops/objects.read.md) answers the bytes below. A directory is read by `Object ID` under the rule of a file of the VFS: the VFS identity reads the current directory of each of its folders (see [`mod.objects.read_object_action`](../../objects/types/mod.objects.read_object_action.md)). The node never reads a directory back: paths, listings and moves work from the entries.
 
 ## Encoding
 
