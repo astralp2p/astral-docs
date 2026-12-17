@@ -31,7 +31,7 @@ as `Issuer` instead, because the app does not exist when the request is filed:
 |---------|--------|-------------|
 | [`mod.user.signed_contract_request`](mod.user.signed_contract_request.md) | a [`mod.auth.signed_contract`](../../auth/types/mod.auth.signed_contract.md) | `Identity` as `Subject` |
 | [`mod.user.signed_join_request`](mod.user.signed_join_request.md) | a `mod.auth.signed_contract`, the joiner's Membership | `Joiner` as `Subject` |
-| [`mod.apphost.signed_register_identity_request`](../../apphost/types/mod.apphost.signed_register_identity_request.md) | a `mod.auth.signed_contract`, the host's hosted_app contract to the app | `FiledBy` as `Issuer` |
+| [`mod.apphost.signed_register_identity_request`](../../apphost/types/mod.apphost.signed_register_identity_request.md) | a `mod.auth.signed_contract`, the host's hosting contract to the app | `FiledBy` as `Issuer` |
 | [`mod.user.signed_expel_request`](mod.user.signed_expel_request.md) | a [`mod.user.signed_expulsion`](mod.user.signed_expulsion.md) | `Subject` as `Subject` |
 
 An [`mod.apphost.signed_app_request`](../../apphost/types/mod.apphost.signed_app_request.md)

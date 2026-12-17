@@ -24,7 +24,7 @@ with its status.
       "FiledBy": "0282fee8775757cdd8fda8b220195f5b8611312cd145c5a1a3aa55df210e779b2c",
       "Identity": "03a7c1f5b9d4e62a8f730ce15d2b4a9c11e8d77c3b5f04a6d92e1b8f72c4d3e5a6",
       "Permits": [
-        { "Action": "mod.auth.serve_apps_action", "Constraints": null, "Delegation": 0 }
+        { "Type": "mod.objects.read_object_action", "Constraints": null, "Delegation": 0 }
       ],
       "FiledAt": "2026-12-09T10:00:00Z",
       "Timeout": "2026-12-09T11:00:00Z"

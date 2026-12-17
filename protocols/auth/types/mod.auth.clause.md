@@ -1,0 +1,44 @@
+# mod.auth.clause
+
+One line of a contract: a role or a grantable action, and optionally a bundle of constraints
+that narrow the grant.
+
+A clause is carried by a [`mod.auth.contract`](mod.auth.contract.md), which is signed and
+portable, or asked for in a
+[`mod.user.contract_request`](../../user/types/mod.user.contract_request.md).
+No node records a node-local grant.
+
+A clause names one of two things, and nothing else:
+
+* a role, at `Delegation` 0, with no constraints;
+* a grantable action: `mod.vfs.read_action`, `mod.vfs.write_action`,
+  `mod.objects.read_object_action`, `mod.objects.search_object_action` or
+  `mod.services.discover_service_action`
+  ([auth, Kinds of type](../README.md#kinds-of-type)).
+
+A contract with any other clause is refused when it is validated and when it is indexed.
+
+## Fields
+
+* Type (string8) – Object type of the role or the action this clause grants
+  (e.g. `mod.user.swarm_member_role`, `mod.vfs.read_action`).
+* Constraints (bundle) – Optional bundle of constraint objects. When the named action
+  evaluates constraints, it reads this bundle to decide whether the clause applies. A role,
+  and an action that evaluates none, refuse a clause that carries a bundle.
+* Delegation (uint8) – Bounds how many further hops a delegated authority
+  chain may have below a link carrying this clause; `0` is non-delegable. A role clause
+  has `0`. In a chain, each link's clause must allow the number of hops below it, and
+  constraints are evaluated at each link, so authority can only narrow.
+
+## Example
+
+```json
+{
+  "Type": "mod.auth.clause",
+  "Object": {
+    "Type": "mod.user.swarm_member_role",
+    "Constraints": null,
+    "Delegation": 0
+  }
+}
+```

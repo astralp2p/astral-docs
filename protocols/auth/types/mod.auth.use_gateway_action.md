@@ -1,9 +1,9 @@
 # mod.auth.use_gateway_action
 
-A [`mod.auth.action`](mod.auth.action.md) requesting permission for the actor to
+A [`mod.auth.check`](mod.auth.check.md) requesting permission for the actor to
 use the node's public gateway service: register as a gateway-reachable node,
 reserve a connection to a registered node, and forward a routed connection
-through the node.
+through the node. It is not a grantable action: no contract carries it.
 
 The action gates `gateway.node_register`, `gateway.node_connect`, and the
 forwarding branch of `gateway.node_route`. Each refuses the query when the
@@ -19,24 +19,20 @@ gateway use: it keeps its link handshake and submits no action.
 `gateway.node_unregister` and `gateway.node_list` submit no action.
 
 Every actor holds this action while the node's gateway is enabled
-(`gateway.enabled` in the gateway module's config). No grant, contract, or swarm
+(`gateway.enabled` in the gateway module's config). No contract, role or swarm
 membership is required. A disabled gateway refuses registration, reservation,
-and forwarding even when a contract, a grant, or an external authority permits
-the action.
+and forwarding even when the external authority permits the action.
 
 Gateway use is service consumption, not network administration. Holding this
-action grants nothing `mod.auth.admin_network_action` governs, and a gateway
-client needs no `mod.auth.admin_network_action`.
-
-A permit for this action carries no constraints. A permit whose `Constraints`
-bundle is non-empty is refused rather than granted in full.
+action grants nothing else.
 
 ## Fields
 
-* Action ([`mod.auth.action`](mod.auth.action.md)) – The embedded base action carrying the Nonce and ActorID.
+* Nonce (nonce64) – Random identifier for this action instance.
+* ActorID (identity) – Identity of the caller performing the action.
 
-In JSON the embedded action's fields appear directly in the `Object` value, not
-under an `Action` key.
+In JSON the fields of the embedded [`mod.auth.check`](mod.auth.check.md) appear directly in
+the `Object` value.
 
 ## Example
 

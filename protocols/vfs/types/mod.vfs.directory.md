@@ -2,7 +2,7 @@
 
 The canonical form of a folder: its entries in a fixed order and encoding. The `Object ID` of a directory is the `ID` of a folder in a [`mod.vfs.entry`](mod.vfs.entry.md). No `vfs` operation sends or answers it.
 
-The node stores the directory of a folder in the `local` repository group when it computes the folder's `Object ID` (see [storage of directories](../README.md#directories)). After an operation answers the `Object ID` of a folder, [`objects.probe`](../../objects/ops/objects.probe.md) on it answers the type `mod.vfs.directory`, and [`objects.read`](../../objects/ops/objects.read.md) answers the bytes below. A directory is read by `Object ID` under the rule of a file of the VFS: the VFS identity and an actor allowed [`mod.vfs.read_action`](mod.vfs.read_action.md) for the VFS read the current directory of each of its folders (see [`mod.auth.see_objects_action`](../../auth/types/mod.auth.see_objects_action.md)). The node never reads a directory back: paths, listings and moves work from the entries.
+The node stores the directory of a folder in the `local` repository group when it computes the folder's `Object ID` (see [storage of directories](../README.md#directories)). After an operation answers the `Object ID` of a folder, [`objects.probe`](../../objects/ops/objects.probe.md) on it answers the type `mod.vfs.directory`, and [`objects.read`](../../objects/ops/objects.read.md) answers the bytes below. A directory is read by `Object ID` under the rule of a file of the VFS: the VFS identity and an actor allowed [`mod.vfs.read_action`](mod.vfs.read_action.md) for the VFS read the current directory of each of its folders (see [`mod.objects.read_object_action`](../../objects/types/mod.objects.read_object_action.md)). The node never reads a directory back: paths, listings and moves work from the entries.
 
 ## Encoding
 
@@ -27,7 +27,7 @@ An entry is 59 bytes plus the bytes of its name. It carries no type header and n
 * The `ID` of a file in a directory is the `Object ID` of its content. The `ID` of a sub-folder is the `Object ID` of its directory.
 * Each state of a folder has exactly one directory. All empty folders have the directory with a count of 0 and share one `Object ID`.
 * A directory with entries out of order, a repeated name, an invalid name, or a flag bit other than bit 0 set is invalid.
-* The flags, the modification times and the creation times of the entries are part of the hashed bytes, so a change of any of them changes the `Object ID` of the root. Two folders with the same files have different `Object ID`s when their entries were created at different times. The VFS identity, the limits, the usage, the permits and the modification time of the root itself are not hashed.
+* The flags, the modification times and the creation times of the entries are part of the hashed bytes, so a change of any of them changes the `Object ID` of the root. Two folders with the same files have different `Object ID`s when their entries were created at different times. The VFS identity, the limits, the usage, the clauses and the modification time of the root itself are not hashed.
 
 ## Examples
 

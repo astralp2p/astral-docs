@@ -2,7 +2,7 @@
 
 A `mod.auth.contract` signed by its issuer and subject. Both signatures
 must verify against the corresponding identities before the auth module will
-index the contract or consult it when authorizing actions.
+index the contract or consult it when authorizing roles and actions.
 
 A contract with only the issuer's signature, `SubjectSig` absent, is not
 complete: it grants nothing, and SwarmState admits only a contract whose both
@@ -31,8 +31,8 @@ human-readable signable text).
     "Contract": {
       "Issuer": "0282fee8775757cdd8fda8b220195f5b8611312cd145c5a1a3aa55df210e779b2c",
       "Subject": "03a7c1f5b9d4e62a8f730ce15d2b4a9c11e8d77c3b5f04a6d92e1b8f72c4d3e5a6",
-      "Permits": [
-        { "Action": "mod.user.see_swarm_action" }
+      "Clauses": [
+        { "Type": "mod.user.swarm_member_role", "Delegation": 0 }
       ],
       "ExpiresAt": "2027-05-27T12:00:00+02:00"
     },

@@ -2,7 +2,7 @@
 
 One entry in the swarm membership listing returned by `user.swarm_status`. It
 describes a single node that holds an active Membership
-([`mod.user.member_action`](mod.user.member_action.md)) from the user.
+([`mod.user.swarm_member_role`](mod.user.swarm_member_role.md)) from the user.
 
 ## Fields
 

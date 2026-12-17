@@ -61,7 +61,7 @@ lists the peers it hears and emits no `mod.nearby.peer_seen`.
   status.
 * A node linked to this node reads its active contract with
   [`user.contract`](../../user/ops/user.contract.md). The contract names the
-  user. Its permits show whether the node is a management node
+  user. Its clauses show whether the node is a management node
   ([user](../../user/README.md)). Its expiry, by default 365 days after the
   contract was made, shows when the user claimed or adopted the node.
 * An observer on the local network sees UDP traffic on the ether port (`8822`

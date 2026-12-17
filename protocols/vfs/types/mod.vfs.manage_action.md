@@ -1,16 +1,17 @@
 # mod.vfs.manage_action
 
-A [`mod.auth.action`](../../auth/types/mod.auth.action.md) requesting permission for the actor to administer the VFSes of the node. [`vfs.volumes`](../ops/vfs.volumes.md), [`vfs.create`](../ops/vfs.create.md), [`vfs.set_quota`](../ops/vfs.set_quota.md) and [`vfs.set_evaluator`](../ops/vfs.set_evaluator.md) submit this action. `vfs.set_evaluator` also allows the VFS identity without it. An operation answers `not permitted` when the action is denied.
+A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to administer VFSes of the node. [`vfs.volumes`](../ops/vfs.volumes.md), [`vfs.create`](../ops/vfs.create.md), [`vfs.set_quota`](../ops/vfs.set_quota.md) and [`vfs.set_evaluator`](../ops/vfs.set_evaluator.md) submit this action. `vfs.set_evaluator` also allows the VFS identity without it. An operation answers `not permitted` when the action is denied.
 
-The action names no VFS, and the node never asks a VFS's [evaluator](../README.md#evaluator) about it. The operations that submit it act on every VFS of the node, so a query that arrives from the network is answered `not permitted` whatever the caller holds.
+`VFSID` names the VFS the operation acts on, and is nil for an operation over the whole set of VFSes. The node never asks a VFS's [evaluator](../README.md#evaluator) about this action, so a query that arrives from the network is answered `not permitted` whatever the caller holds.
 
-The node's user, the node and the node's [manager](../../sys/README.md#manager) hold this action by default. On a node without a user, the node and the manager hold it. The manager holds it in every node state, on this node alone: a contract the manager signs passes nothing through this rule. Any other identity holds it through a node-local grant or a signed contract. A permit for this action carries no constraints. A permit whose `Constraints` bundle is non-empty is refused rather than granted in full, so it grants nothing.
+The node's user, the node and the node's [manager](../../sys/README.md#manager) hold this action. On a node without a user, the node and the manager hold it. The manager holds it in every node state, on this node alone. It is not a grantable action, so no contract carries it.
 
 ## Fields
 
-* Action ([`mod.auth.action`](../../auth/types/mod.auth.action.md)) – The embedded base action carrying the Nonce and ActorID.
+* Check ([`mod.auth.check`](../../auth/types/mod.auth.check.md)) – The embedded base check carrying the Nonce and ActorID.
+* VFSID (identity) – The VFS the operation acts on; nil for an operation over every VFS.
 
-In JSON the embedded action's fields appear directly in the `Object` value.
+In JSON the embedded check's fields appear directly in the `Object` value, beside `VFSID`.
 
 ## Example
 
@@ -19,7 +20,8 @@ In JSON the embedded action's fields appear directly in the `Object` value.
   "Type": "mod.vfs.manage_action",
   "Object": {
     "Nonce": "a1b2c3d4e5f60718",
-    "ActorID": "0282fee8775757cdd8fda8b220195f5b8611312cd145c5a1a3aa55df210e779b2c"
+    "ActorID": "0282fee8775757cdd8fda8b220195f5b8611312cd145c5a1a3aa55df210e779b2c",
+    "VFSID": "02bef8840eb35ef2ae3c83c07cb5779278904f99cb4103f71e37cc69931ae5e15f"
   }
 }
 ```

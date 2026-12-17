@@ -1,37 +1,31 @@
 # mod.user.approve_contract_request_action
 
-A [`mod.auth.action`](../../auth/types/mod.auth.action.md) requesting permission
+A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission
 for the actor to approve a
-[`mod.user.signed_contract_request`](mod.user.signed_contract_request.md). When
-evaluating the request the auth module matches a permit to the action by object
-type.
+[`mod.user.signed_contract_request`](mod.user.signed_contract_request.md). It is not a
+grantable action: no contract carries it.
 
 [`user.answer_request`](../ops/user.answer_request.md) asks for it for the
 signer, the node or the user that `as` names, when it answers a contract
-request, `approve` or `decline`. A node that
-holds [ManageSwarm](mod.user.manage_swarm_action.md) asks for it for itself when
-it answers a request on its own. The handler allows the user and every node
-that holds ManageSwarm, when all of these hold:
+request, `approve` or `decline`. A swarm manager node asks for it for itself when
+it answers a request on its own. The user module's authorizer passes the user and every node
+that holds the [swarm manager](mod.user.swarm_manager_role.md) role, when all of these hold:
 
 * The actor did not file the request.
 * The request's filer holds an active membership.
-* Each permit of the request is one that a request may ask for
+* Each clause of the request is one that a request may ask for, a
+  [grantable action](../../auth/README.md#kinds-of-type)
   ([`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md)),
-  and the actor or this node may issue its action, as the issuer of a contract
+  and the actor or this node may issue it, as the issuer of a contract
   link.
-
-The handler is not node-local, so the user or a ManageSwarm holder may pass the
-permit on with a contract that names the action.
-
-A permit carrying constraints is refused. This action evaluates no constraint.
 
 ## Fields
 
-* Action ([`mod.auth.action`](../../auth/types/mod.auth.action.md)) – The embedded base action carrying the Nonce and ActorID.
+* Check ([`mod.auth.check`](../../auth/types/mod.auth.check.md)) – The embedded base check carrying the Nonce and ActorID.
 * RequestID (object_id) – Entry ID of the stored request to approve.
 
-In JSON the embedded action's fields appear directly in the `Object` value, not
-under an `Action` key.
+In JSON the embedded check's fields appear directly in the `Object` value, not
+under a `Check` key.
 
 ## Example
 

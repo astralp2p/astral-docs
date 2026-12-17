@@ -15,8 +15,8 @@
 ## The contract a host issues
 
 * A host `Node` issues each `App` it hosts a `Contract` carrying a
-  [`Permit`](../core-definitions/permit.md) for
-  [`mod.apphost.hosted_app_action`](../protocols/apphost/types/mod.apphost.hosted_app_action.md),
+  [`Clause`](../core-definitions/clause.md) for the role
+  [`mod.apphost.hosted_identity_role`](../protocols/apphost/types/mod.apphost.hosted_identity_role.md),
   with `Delegation` 0 and no constraints. The `Node` is the `Issuer` and the `App` is the
   `Subject`: the `Node` states that it hosts the `App`. The host of an `App` is the `Issuer` of
   this `Contract`.

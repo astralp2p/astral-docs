@@ -3,7 +3,7 @@
 A [`mod.apphost.register_identity_request`](mod.apphost.register_identity_request.md)
 body paired with the host's signature. It is the stored and propagated form of
 an app registration request, a SwarmState entry. Its entry ID is the `RequestID`
-that the answers and the host's hosted_app contract to the app name.
+that the answers and the host's hosting contract to the app name.
 
 [`apphost.register`](../ops/apphost.register.md) files it, and
 [`user.swarm_requests`](../../user/ops/user.swarm_requests.md) streams it with its
