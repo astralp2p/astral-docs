@@ -14,7 +14,7 @@ The operation refuses the query in these cases, in this order:
 * `identity` names the swarm's user: answered `cannot expel the swarm user`.
 * This node cannot sign with the user key: answered `no signing scheme available for key <user key>: ...`, and nothing enters SwarmState. A member without the key files the expulsion with [`user.file_expel_request`](user.file_expel_request.md) instead.
 
-After the expulsion enters SwarmState, every node that holds it bans the node: the node closes its links with it, and auth refuses the node whatever its contracts permit. The node that adds the expulsion, and every node that was linked with the expelled node when it stored the expulsion, pushes the expulsion to the expelled node once, with [`objects.push`](../../objects/ops/objects.push.md). The expelled node cannot read SwarmState any more, so the push is how it learns of its ban. It accepts only an expulsion that names it and that its user issued. When it accepts, it leaves the swarm: it closes its links with the members and clears its active contract. A push that the expelled node does not answer is repeated each time this node gains a new link with it.
+After the expulsion enters SwarmState, every node that holds it bans the node: the node closes its links with it, and auth refuses the node whatever its contracts permit. The node that adds the expulsion, and every node that was linked with the expelled node when it stored the expulsion, pushes the expulsion to the expelled node once, with [`objects.push`](../../objects/ops/objects.push.md). The expelled node cannot read SwarmState any more, so the push is how it learns of its ban. It accepts only an expulsion that names it and that its user issued. When it accepts, it leaves the swarm: it closes its links with the members and clears its active contract. A push that the expelled node does not answer is repeated each time this node gains a new link with it, and after a backoff while the expelled node stays linked. When X is a manager node, the expulsion also voids each node X admitted that no longer counts as a member, and those nodes get the push and leave the swarm too ([user](../README.md)).
 
 The ban is identity-level and irreversible. The expulsion does not revoke the node's memberships.
 
@@ -47,7 +47,7 @@ Caller         Node, user key           X, expelled         Other members
   |                 |                       |<-- push ----------|
 ```
 
-The node answers the caller once the expulsion is in SwarmState; the push to X runs aside. A node refuses X's links once X has answered a push from it, by accepting or by refusing it. When X does not answer, the push repeats the next time the node gains a link with X. X accepts only an expulsion that names it and that its user issued, and is `unclaimed` after it ([User State](../../../topics/user-state.md#a-node-and-its-user)). [`user.file_expel_request`](user.file_expel_request.md#sequence) draws the path through a request.
+The node answers the caller once the expulsion is in SwarmState; the push to X runs aside. A node refuses X's links once X has answered a push from it, by accepting or by refusing it. When X does not answer, the push repeats the next time the node gains a link with X, and after a backoff while X stays linked. X accepts only an expulsion that names it and that its user issued, and is `unclaimed` after it ([User State](../../../topics/user-state.md#a-node-and-its-user)). [`user.file_expel_request`](user.file_expel_request.md#sequence) draws the path through a request.
 
 ## Arguments
 
