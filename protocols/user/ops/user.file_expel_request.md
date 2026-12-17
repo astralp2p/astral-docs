@@ -1,17 +1,17 @@
 # user.file_expel_request
 
-Ask the user to expel the named node, by filing an expel request in SwarmState, and wait for the outcome. The request is a [`mod.user.signed_expel_request`](../types/mod.user.signed_expel_request.md) that this node signs, with a `Timeout` 1 hour after its `FiledAt`. SwarmState admits it only while this node is a member of the swarm. The user answers it with [`user.answer_request`](user.answer_request.md): only the user approves, and the answer is the [`mod.user.signed_expulsion`](../types/mod.user.signed_expulsion.md) that the user key signs ([`mod.user.approve_expel_action`](../types/mod.user.approve_expel_action.md)). The operation is not guarded by an action: the caller is the node or its manager, and the user's answer decides.
+Ask the user to expel the named node, by filing an expel request in SwarmState, and wait for the outcome. The request is a [`mod.user.signed_expel_request`](../types/mod.user.signed_expel_request.md) that this node signs, with a `Timeout` 1 hour after its `FiledAt`. SwarmState admits it only while this node is a member of the swarm. The user answers it with [`user.answer_request`](user.answer_request.md): only the user approves, and the answer is the [`mod.user.signed_expulsion`](../types/mod.user.signed_expulsion.md) that the user key signs ([`mod.user.expel_node_action`](../types/mod.user.expel_node_action.md)). The caller must hold [`mod.user.file_expel_request_action`](../types/mod.user.file_expel_request_action.md) for `identity`, which is passed for the swarm user, this node and the node's [manager](../../sys/README.md#manager). The action grants no expulsion: the user's answer decides.
 
 The operation answers only a query that did not arrive over a link: a query of origin `network` is answered `origin not allowed: network`. The request carries this node's signature, so a node that relays the query as this node could otherwise file one.
 
 The operation refuses the query in these cases, in this order:
 
 * The origin is `network`: answered `origin not allowed: network`.
-* The caller is neither the node nor the node's [manager](../../sys/README.md#manager): answered `not permitted`.
 * The node has no active contract: answered `no active contract`. The operation waits until the node has loaded SwarmState first.
 * `identity` does not resolve: answered `unknown identity`.
 * `identity` resolves to the anonymous identity: answered `zero identity`.
 * `identity` names the swarm's user: answered `cannot expel the swarm user`.
+* The caller is not authorized: answered `not permitted`. `identity` is resolved before the caller is authorized.
 
 `identity` may name this node: a node may file a request to expel itself, and the user's approval bans it as any other.
 
@@ -60,7 +60,7 @@ When the request's `Timeout` passes before the expulsion reaches this node, the 
 
 The operation returns one of:
 * An `error_message` reading `origin not allowed: network` if the query arrived over a link.
-* An `error_message` reading `not permitted` if the caller is neither the node nor its manager.
+* An `error_message` reading `not permitted` if the caller is not authorized.
 * An `error_message` reading `no active contract` if the node has no active contract.
 * An `error_message` reading `unknown identity` if `identity` does not resolve.
 * An `error_message` reading `zero identity` if `identity` resolves to the anonymous identity.

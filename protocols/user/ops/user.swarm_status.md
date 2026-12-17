@@ -3,10 +3,10 @@
 List all nodes currently in the user's swarm, with their alias and link
 status. A node belongs to the swarm when SwarmState holds a membership of it
 in force (a `mod.auth.signed_contract` from the user that is a Membership, or one
-from a manager node whose own Membership from the user carries `manage_swarm`
-and is in force) and the user has not expelled the node or that manager node. This node is listed too.
+from a manager node whose own Membership from the user carries the
+[swarm manager](../types/mod.user.swarm_manager_role.md) role and is in force) and the user has not expelled the node or that manager node. This node is listed too.
 
-The caller must hold `mod.user.see_swarm_action`. Answers an `error_message` reading `no active contract` if
+The caller must hold [`mod.user.see_swarm_action`](../types/mod.user.see_swarm_action.md): the user, this node and every member of the swarm pass it. Answers an `error_message` reading `no active contract` if
 this node has no active contract. Answers `not permitted` if the caller is not
 authorized.
 

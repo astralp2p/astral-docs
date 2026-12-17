@@ -41,8 +41,10 @@
   providers, `virtual` permits virtual providers, and `network` permits other `Nodes`. `dv` keeps
   the call on this `Node`; `dvn` also reaches its swarm.
 * The `Zone` filters the scope; it grants no access. Authorization is
-  [`mod.auth.see_objects_action`](../protocols/auth/types/mod.auth.see_objects_action.md), decided
-  before the fan-out.
+  [`mod.objects.search_object_action`](../protocols/objects/types/mod.objects.search_object_action.md)
+  for `objects.find`, `objects.describe`, `objects.search`, and
+  [`mod.objects.read_object_action`](../protocols/objects/types/mod.objects.read_object_action.md)
+  for `objects.read`, decided before the fan-out.
 
 ## Swarm
 
@@ -53,8 +55,8 @@
   * `sources` names `Nodes` the caller chooses, on `objects.search` and `objects.describe`.
     `sources_only` asks them alone, without the registered providers; without it they are asked on
     top of the providers.
-* The `Node` authorizes its caller, then asks other `Nodes` as itself. A swarm member holds
-  `mod.auth.see_objects_action` and trusts that authorization.
+* The `Node` authorizes its caller, then asks other `Nodes` as itself. A swarm trusted member (and so a swarm manager) holds
+  `mod.objects.read_object_action` and `mod.objects.search_object_action`, and trusts that authorization.
 * A query arriving from another `Node` runs without the `network` zone, so the receiving `Node`
   answers from its own providers and never asks back.
 

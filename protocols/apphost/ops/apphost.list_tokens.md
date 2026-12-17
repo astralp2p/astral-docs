@@ -4,9 +4,10 @@ List access tokens, optionally filtered by identity. Local-only — a query from
 the network is answered `origin not allowed: network`.
 
 The caller must hold
-[`mod.auth.admin_manage_apps_action`](../../auth/types/mod.auth.admin_manage_apps_action.md).
-The operation answers an `error_message` reading `not permitted` before any
-token is read when the caller is not authorized.
+[`mod.apphost.manage_token_action`](../types/mod.apphost.manage_token_action.md), which names
+the `identity` filter, or no identity when the call lists every token. The node's user, the node and the node's [manager](../../sys/README.md#manager) hold it, the
+manager only for a query that originates on this node. No app holds it. The operation answers an
+`error_message` reading `not permitted` before any token is read when the caller is not authorized.
 
 ## Arguments
 

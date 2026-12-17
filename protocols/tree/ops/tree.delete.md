@@ -2,8 +2,9 @@
 
 Delete the value at a path.
 
-The caller must hold
-[`mod.auth.configure_node_state_action`](../../auth/types/mod.auth.configure_node_state_action.md).
+The caller must hold [`mod.tree.write_action`](../types/mod.tree.write_action.md) for the path.
+The node's user, the node and the node's [manager](../../sys/README.md#manager) hold it, for
+every path. A node that holds the swarm manager role does not.
 The operation answers an `error_message` reading `not permitted` before any
 node is looked up when the caller is not authorized, with or without
 `recursive`.

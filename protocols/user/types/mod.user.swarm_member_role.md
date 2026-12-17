@@ -6,9 +6,9 @@ contract that makes a node part of the swarm, carries this role as its clause
 [`mod.auth.contract`](../../auth/types/mod.auth.contract.md) from the user, or from a manager
 node, to the member.
 
-The role backs connectivity and shared state: `mod.user.see_swarm_action`,
-`mod.nodes.resolve_endpoints_action`, `mod.nodes.migrate_session_action`,
-`mod.nat.traverse_action` and `mod.kcp.manage_endpoint_port_action`. It reads no objects and
+The role backs connectivity and shared state: [`mod.user.see_swarm_action`](mod.user.see_swarm_action.md),
+[`mod.nodes.resolve_endpoints_action`](../../nodes/types/mod.nodes.resolve_endpoints_action.md), [`mod.nodes.migrate_session_action`](../../nodes/types/mod.nodes.migrate_session_action.md),
+[`mod.nat.traverse_action`](../../nat/types/mod.nat.traverse_action.md) and [`mod.kcp.manage_endpoint_port_action`](../../kcp/types/mod.kcp.manage_endpoint_port_action.md). It reads no objects and
 changes nothing on the node.
 
 It is held without a contract by the user, the node, a

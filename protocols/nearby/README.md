@@ -34,4 +34,4 @@ The [`user`](../user/README.md) module acts on a `mod.nearby.peer_seen` only whe
 
 nearby needs roughly synchronised clocks. The other nodes drop the statuses of a node whose clock is more than 5 minutes off. A device with no battery-backed clock and no time server cannot be found through nearby. Such a device is adopted by its node identity.
 
-Three ops are exposed, each gated by [`mod.auth.admin_network_action`](../auth/types/mod.auth.admin_network_action.md): `nearby.broadcast` broadcasts the node's status now, `nearby.scan` asks the local network for statuses, and `nearby.list` streams the cache.
+Three ops are exposed. `nearby.broadcast` broadcasts the node's status now, and `nearby.scan` asks the local network for statuses. Both ask [`mod.nearby.broadcast_action`](types/mod.nearby.broadcast_action.md), which the node's user and the node pass. `nearby.list` streams the cache and asks [`mod.nearby.see_nearby_action`](types/mod.nearby.see_nearby_action.md), which a holder of the [swarm manager](../user/types/mod.user.swarm_manager_role.md) role passes as well.

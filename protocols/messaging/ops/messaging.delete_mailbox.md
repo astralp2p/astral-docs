@@ -4,10 +4,14 @@ Remove a mailbox: revoke all its apphost tokens and local grants, unset its
 alias, and delete its index entry and owned mail, including archived mail.
 Correspondents' copies and signed contracts remain.
 
-Requires
-[`mod.auth.admin_manage_apps_action`](../../auth/types/mod.auth.admin_manage_apps_action.md).
+The caller must hold
+[`mod.messaging.manage_mailbox_action`](../types/mod.messaging.manage_mailbox_action.md) for the
+mailbox. The node's user, the node and the node's [manager](../../sys/README.md#manager) hold it,
+for every mailbox and the manager for a query that originates on this node only; a node that
+holds the swarm manager role does not hold it.
 A `network` or `mcp` query is answered `origin not allowed: <origin>` before
-authorization; a denied caller is answered `not permitted`. [Deletion and retry
+authorization; a denied caller is answered `not permitted`, also for a name that does not
+resolve, so `unknown identity` reaches an authorized caller only. [Deletion and retry
 behavior](../../../topics/mailbox-hosting.md#expiry-and-deletion) defines
 partial failures and in-flight sends. An MCP agent is removed through
 [`mcp.delete_agent`](../../mcp/ops/mcp.delete_agent.md), which also deletes its

@@ -2,7 +2,9 @@
 
 Open an interactive shell session on the node. The connection carries a line-oriented text protocol over the raw byte stream.
 
-The caller must hold [`mod.shell.shell_action`](../types/mod.shell.shell_action.md). The query is rejected before it is accepted when the caller is not authorized, and a refused caller receives no bytes. The `as` argument is gated by the `mod.auth.sudo_action` action: the caller must be authorized to act as the target identity.
+The caller must hold [`mod.shell.open_shell_action`](../types/mod.shell.open_shell_action.md). The node's user and the node hold it; a swarm manager and the node's manager do not. The query is rejected with the generic `Reject Code` `1` before it is accepted when the caller is not authorized, and a refused caller receives no bytes.
+
+The `as` argument is gated by [`mod.shell.sudo_action`](../types/mod.shell.sudo_action.md) for the identity it names. The node allows the action to an identity for itself alone, so `as` may name the caller and no other identity. A name that does not resolve, or an identity the caller may not act as, ends the query before it is accepted: it is rejected with `Reject Code` `4` (internal error).
 
 ## Arguments
 

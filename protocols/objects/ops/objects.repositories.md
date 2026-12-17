@@ -2,10 +2,7 @@
 
 List repositories registered with the module (network zone excluded).
 
-The caller must hold
-[`mod.auth.see_objects_action`](../../auth/types/mod.auth.see_objects_action.md).
-The operation answers an `error_message` reading `not permitted` before any
-repository is opened when the caller is not authorized.
+The caller must hold [`mod.objects.list_repositories_action`](../types/mod.objects.list_repositories_action.md). The node's user and the node pass it. No role backs it and no contract carries it. The operation answers an `error_message` reading `not permitted` before any repository is opened when the caller is not authorized.
 
 ## Arguments
 

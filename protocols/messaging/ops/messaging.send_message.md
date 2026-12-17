@@ -3,12 +3,17 @@
 Send a message as the caller. The node writes the outbox before delivery and
 answers when the recipient's node acknowledges storage or delivery fails.
 
-A `network` or `mcp` query is answered `origin not allowed: <origin>`. A caller
-without a [hosted mailbox](../../../topics/mailbox-hosting.md#hosting) is
-answered `not permitted`. Both answers come before the request is read. Sending
-also requires
-[`mod.messaging.send_action`](../types/mod.messaging.send_action.md) for the
-recipient. Denial returns `unknown recipient: <to>` and writes nothing.
+A `network` or `mcp` query is answered `origin not allowed: <origin>`. The caller
+must hold [`mod.messaging.hosted_mailbox_role`](../types/mod.messaging.hosted_mailbox_role.md): this node hosts its
+[mailbox](../../../topics/mailbox-hosting.md#hosting) under an active hosting
+contract. A caller without the role is answered `not permitted`. Both answers come
+before the request is read. Sending also requires
+[`mod.messaging.send_message_action`](../types/mod.messaging.send_message_action.md) for the
+recipient. No module of the node passes that action, so the external authority decides it;
+a node without one refuses every send. Denial returns `unknown recipient: <to>` and writes
+nothing. The recipient's node asks the other half,
+[`mod.messaging.receive_message_action`](../types/mod.messaging.receive_message_action.md),
+when the message arrives.
 
 After accepting the request, the node checks hosting, recipient, body size,
 and parent before writing. [Message Delivery](../../../topics/message-delivery.md)

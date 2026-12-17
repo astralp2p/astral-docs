@@ -4,10 +4,13 @@ List a mailbox's envelopes without bodies or read effects. The default mailbox
 is the caller's own; `mailbox` can select an authorized delegated read.
 
 A `network` or `mcp` query is answered `origin not allowed: <origin>` first.
-The node must host the selected mailbox. A delegated read checks the caller,
-hosting, and
+The node must host the selected mailbox. The caller reads its own mailbox when it
+holds [`mod.messaging.hosted_mailbox_role`](../types/mod.messaging.hosted_mailbox_role.md); this node hosts it
+under an active hosting contract. A delegated read checks the caller (neither the
+zero identity nor the node), hosting, and
 [`mod.messaging.read_mailbox_action`](../types/mod.messaging.read_mailbox_action.md)
-in that order. A failed admission or an unresolved `mailbox` is answered with
+in that order. No module of the node passes that action, so the external authority
+decides it. A failed admission or an unresolved `mailbox` is answered with
 an `error_message` reading `not permitted`; see
 [Delegated read](../../../topics/mailbox-hosting.md#delegated-read).
 

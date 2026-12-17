@@ -2,6 +2,8 @@
 
 Generate a new secp256k1 private key and return it to the caller.
 
+The operation asks no action: the node keeps no copy of the key.
+
 ## Arguments
 
 No arguments.

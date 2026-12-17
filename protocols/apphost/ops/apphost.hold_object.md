@@ -5,7 +5,11 @@ purged for the hold's duration. Local-only — a query from the network is
 answered `origin not allowed: network`.
 
 The caller must hold
-[`mod.auth.store_objects_action`](../../auth/types/mod.auth.store_objects_action.md).
+[`mod.apphost.hold_object_action`](../types/mod.apphost.hold_object_action.md), which names
+the `id` of a single call and no object in batch mode. The node's user and the node hold it.
+No app holds it: the operation holds objects for the node's own callers, and an app this node
+hosts is answered `not permitted`. Whether apps may hold objects is not decided; this page
+describes what the node does now.
 The operation answers an `error_message` reading `not permitted` when the caller
 is not authorized, before it reads any input, in single and batch mode. It places
 no hold. The action names no repository and no type.

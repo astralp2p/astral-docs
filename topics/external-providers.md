@@ -23,6 +23,14 @@
   `objects.register_finder`. Beyond `in` and `out` each takes only a requested `duration` — the
   `Node` takes the registrant from the caller's
   [`Identity`](../core-definitions/identity.md), so an `App` cannot register anybody but itself.
+* Each of the three asks its own action: [`mod.objects.register_searcher_action`](../protocols/objects/types/mod.objects.register_searcher_action.md),
+  [`mod.objects.register_describer_action`](../protocols/objects/types/mod.objects.register_describer_action.md) or
+  [`mod.objects.register_finder_action`](../protocols/objects/types/mod.objects.register_finder_action.md).
+  The node's user passes it, and no role or contract passes an app the node hosts, so such an
+  app is answered `not permitted` unless an external authority allows it. Whether hosted apps
+  may register is not settled: the operator decides it, and this page describes what the node
+  does now. The node asks the action again for the provider on every routed call and drops a
+  registration that no longer passes.
 * Registration is node-local. A [`Query`](../core-definitions/query.md) arriving over the network is
   rejected: an `App` may extend the `Node` hosting it, never a remote one. The `Node` also refuses a
   missing or zero caller `Identity`, and refuses to register itself.

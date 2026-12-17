@@ -17,9 +17,13 @@ contributing member. `follow` requires `services`; a `follow` without
 `services` is refused with `error_message`. Invalid names or `reach` values also
 return `error_message`.
 
-Admission refuses no caller for lack of permission. A direct query over a link
-with `reach=local` is evaluated for the sending identity.
-[Visibility](#visibility) decides which offerings reach the caller.
+The stream asks no role or action of the caller, so admission refuses no caller for lack of
+authority. A direct query over a link with `reach=local` is evaluated for the sending identity.
+[Visibility](#visibility) decides which offerings reach the caller: it asks
+[`mod.services.discover_service_action`](../types/mod.services.discover_service_action.md) for
+each service and node, and the [swarm manager](../../user/types/mod.user.swarm_manager_role.md)
+role when a node carries a discovery that names no service
+([Discovery in an app's name](#discovery-in-an-apps-name)).
 
 ## Visibility
 
@@ -30,23 +34,23 @@ enters the caller's stream. A result of provider `P` for service `S` on node
 
 * `P` is open on `N` and the caller is a swarm caller, or
 * the caller holds
-  [`mod.services.service_discovery_action`](../types/mod.services.service_discovery_action.md)
+  [`mod.services.discover_service_action`](../types/mod.services.discover_service_action.md)
   for `S` on `N`.
 
 A swarm caller is the user, or an app hosted on this node or on a node of the
-user's [Local Swarm](../../../core-definitions/local-swarm.md) that holds
-[ManageSwarm](../../user/types/mod.user.manage_swarm_action.md). An app is hosted on a
-node when that node issued it an active
-[`mod.apphost.hosted_app_action`](../../apphost/types/mod.apphost.hosted_app_action.md)
-contract, and the node is a member of this node's
+user's [Local Swarm](../../../core-definitions/local-swarm.md) that holds the
+[swarm manager](../../user/types/mod.user.swarm_manager_role.md) role. An app is hosted on a
+node when that node issued it an active hosting contract, one that gives it the
+[hosted identity](../../apphost/types/mod.apphost.hosted_identity_role.md) role, and the node is a member of this node's
 Local Swarm. On a node with no Local Swarm, such as an `unclaimed` node, no app
 is a swarm caller.
 
 A node is never a swarm caller, this node and its siblings included: a node
-sees what its
-[`mod.services.service_discovery_action`](../types/mod.services.service_discovery_action.md)
-permits allow. The zero identity is never a swarm caller. Other identities, a
-friend's app or node included, see only the offerings their permits allow.
+sees what
+[`mod.services.discover_service_action`](../types/mod.services.discover_service_action.md)
+allows it. The user and a swarm manager pass that action for every service on every
+node, and any other identity needs a contract clause that carries it. The zero identity is never a swarm caller. Other identities, a
+friend's app or node included, see only the offerings their clauses allow.
 
 `P` is open on `N` when its binding advertised `open: true` and no entry of
 `N`'s [private list](../types/mod.services.private_list.md) covers it. A native
@@ -59,9 +63,9 @@ visible again arrives as a [`services.update`](../types/services.update.md).
 
 When `services` is given, the stream starts with one
 [`services.not_granted`](../types/services.not_granted.md) listing each
-requested service the caller holds no discovery permit for on at least one
+requested service the caller does not hold the discovery action for on at least one
 contributing node. Without such a service, or without `services`, no
-`services.not_granted` is sent. The list depends only on the caller's permits,
+`services.not_granted` is sent. The list depends only on what the caller holds,
 never on providers.
 
 ### Authority changes
@@ -76,7 +80,7 @@ recorded:
   event, which re-checks every follow.
 
 The re-check runs after the change is recorded, never inside the operation that
-records it. It answers the swarm caller question and every permit question
+records it. It answers the swarm caller question and every discovery action question
 again. An offering the caller may no longer see is removed with
 `services.removed`, cause `hidden`, and later results of that provider are
 filtered. An offering of a hosted provider the caller may now see is evaluated
@@ -86,7 +90,7 @@ before and after the restart stays shown without a removal.
 
 A re-check that changes the `services.not_granted` list sends a new
 `services.not_granted` with the current list. An empty list means the caller
-holds a permit for every requested service on every contributing node. A
+holds the discovery action for every requested service on every contributing node. A
 one-shot discovery keeps the authority it was admitted with.
 
 ## Discovery in an app's name
@@ -94,7 +98,7 @@ one-shot discovery keeps the authority it was admitted with.
 A hosting node carries a `reach=swarm` discovery to each other member: it
 queries the member as itself, with `for` naming the app and `tagged` set. For
 the user it names itself in `for`, because no node relays as the user. The
-member reads the app's hosted_app contract from its own index: the contract reaches
+member reads the app's hosting contract from its own index: the contract reaches
 every member through the
 [SwarmState sync](../../user/README.md#synchronisation), and the hosting node
 sends it nothing. The member admits the query only when:
@@ -105,16 +109,16 @@ sends it nothing. The member admits the query only when:
 * `for` holds a valid identity that is not zero, or it is answered
   `invalid for: "<value>"`;
 * the sending node hosts that identity, as the issuer of an active
-  [`mod.apphost.hosted_app_action`](../../apphost/types/mod.apphost.hosted_app_action.md)
-  contract to it, or `for` names the sending node itself, or it is answered
+  hosting contract to it, one that gives it the
+  [hosted identity](../../apphost/types/mod.apphost.hosted_identity_role.md) role, or `for` names the sending node itself, or it is answered
   `not permitted to discover for this app`;
 * the sending node holds
-  [`mod.services.service_discovery_action`](../types/mod.services.service_discovery_action.md)
+  [`mod.services.discover_service_action`](../types/mod.services.discover_service_action.md)
   on the member for every service that `services` names, or it is answered
   `not permitted to discover "<service>"`. A query that names no service
-  needs a sending node that holds ManageSwarm and is other than the member, or
-  it is answered `a discovery for an app without services requires a Privileged
-  node`. The text keeps the name of the former `privileged` tier.
+  needs a sending node that holds the
+  [swarm manager](../../user/types/mod.user.swarm_manager_role.md) role and is other than the member, or
+  it is answered `a discovery for an app without services requires a swarm manager`.
 
 Providers evaluate the identity in `for`. The member does not filter the
 stream: it sends every offering its providers make for that identity, and the
@@ -130,7 +134,7 @@ answered `tagged is accepted only with for`.
 
 The member re-checks an open stream with `for` after the same changes as a
 follow, recorded for the identity in `for` or for the sending node. When the
-sending node no longer holds the relay right for that identity or discovery of
+sending node no longer hosts that identity or no longer holds the discovery action for
 every named service, or is no longer a member of the local swarm, the member
 closes the stream without an error object.
 A sending node that leaves the local swarm has its streams with `for` closed
@@ -237,7 +241,7 @@ $ astral-query services.discover -services player -out json
 {"Type":"eos","Object":null}
 ```
 
-A swarm app without a permit for `player` sees open players only:
+A swarm app that does not hold the discovery action for `player` sees open players only:
 
 ```shellsession
 $ astral-query services.discover -services player -out json

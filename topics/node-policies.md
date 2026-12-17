@@ -56,8 +56,8 @@ treats:
 
 | Request | Filed by | Answered by | Action |
 |---------|----------|-------------|--------|
-| [App](../core-definitions/app.md) registration | the node that hosts the app, when an app calls `apphost.register` | the user, every node that holds ManageSwarm, and the host itself while [the switch](#the-switch) is on | [`mod.apphost.approve_app_registration_action`](../protocols/apphost/types/mod.apphost.approve_app_registration_action.md) |
-| Join | the carrier, when a node calls `user.join` | the user, and the carrier when it holds ManageSwarm and issued the proposal | [`mod.user.approve_join_action`](../protocols/user/types/mod.user.approve_join_action.md) |
+| [App](../core-definitions/app.md) registration | the node that hosts the app, when an app calls `apphost.register` | the user, every node that holds the swarm manager role, and the host itself while [the switch](#the-switch) is on | [`mod.apphost.approve_app_registration_action`](../protocols/apphost/types/mod.apphost.approve_app_registration_action.md) |
+| Join | the carrier, when a node calls `user.join` | the user, and the carrier when it holds the swarm manager role and issued the proposal | [`mod.user.adopt_node_action`](../protocols/user/types/mod.user.adopt_node_action.md) |
 
 * [`user.answer_request`](../protocols/user/ops/user.answer_request.md) answers
   a request: `approve` or `decline`, signed with the key that `as` names, `node`
@@ -69,18 +69,18 @@ treats:
   lists the requests with their status. An approval is checked against its
   issuer when it is read, and the issuer is the signer.
 * The user answers a join it issued with the user key, on a node that can sign
-  with it: `as=user`. A carrier that holds ManageSwarm answers a join it issued,
+  with it: `as=user`. A carrier that holds the swarm manager role answers a join it issued,
   one that asks for no power or for `manage_user_data` alone, with its own key:
-  `as=node`. `as=node` on a node without ManageSwarm is answered `no power`. The
+  `as=node`. `as=node` on a node without the swarm manager role is answered `no power`. The
   manager and any other identity hold no power over a join, and the manager
   holds none over a registration either: a role grants no answer. The
   manager may call the operation, and its answer is the signer's: `as=user`, or
-  `as=node` on a node that holds the power. A contract the user signs that names
-  the action hands the right on.
-* A node that holds ManageSwarm approves an app registration on its own, when
+  `as=node` on a node that holds the role. No contract hands the right on: the
+  approve actions are not grantable.
+* A node that holds the swarm manager role approves an app registration on its own, when
   the request reaches it, so a node that holds it itself, such as a node a claim
-  made, approves its own apps at once. A host without ManageSwarm waits for a
-  ManageSwarm holder or the user. The user approves it with
+  made, approves its own apps at once. A host without the role waits for a
+  holder of the role or the user. The user approves it with
   `user.answer_request` on a node that may approve, for example the node that
   holds the user key.
 * An answer is information. An approval or a decline leaves the request's
@@ -170,7 +170,7 @@ gate:
   token.
 * The `unclaimed` and `claimed` lists keep their defaults, and the switch stays
   off. A test whose node registers an app while unclaimed, or as a node with a
-  Membership alone that no ManageSwarm holder answers, turns `register_self_approve` on for that node
+  Membership alone that no holder of the swarm manager role answers, turns `register_self_approve` on for that node
   alone, in its own configuration.
 * A `tokenless` list that names `user.bootstrap` and `user.join` lets any local
   program, or any page open in a local browser, claim a `fresh` node. This

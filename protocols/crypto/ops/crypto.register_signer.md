@@ -23,17 +23,17 @@ The caller is the signer. Each refusal below is answered with an
    [supported pairs](#supported-pairs). The node's own key is answered `cannot
    sign with the node's key`.
 5. The caller holds
-   [`mod.auth.register_signer_action`](../../auth/types/mod.auth.register_signer_action.md)
+   [`mod.crypto.register_signer_action`](../types/mod.crypto.register_signer_action.md)
    for every distinct key, or is answered `not permitted`.
 6. Admission claims every pair or none. A pair held by a live binding refuses
    the entire set with `key already claimed by a signer` and leaves the existing
    binding untouched.
 
-The manager holds the action while the node is `unclaimed`. After the claim, an
-app holds it through a contract its host signed, which it asks for with
-[`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md);
-the [action's page](../../auth/types/mod.auth.register_signer_action.md) lists
-the holders.
+The manager holds the action while the node is `unclaimed`. After the claim, the
+node's user and the external authority hold it. The action is not grantable, so no contract
+carries it, and [`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md)
+refuses a request for it. The [action's page](../types/mod.crypto.register_signer_action.md)
+lists the holders.
 
 ### Supported pairs
 

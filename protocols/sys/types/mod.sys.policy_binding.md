@@ -19,7 +19,7 @@ names one `policies are removed: send no Policies`.
   "Type": "mod.sys.policy_binding",
   "Object": {
     "Policy": "swarm_join",
-    "Operation": "cp.approve_join",
+    "Operation": "cp.decide_join",
     "Timeout": 60000000000
   }
 }

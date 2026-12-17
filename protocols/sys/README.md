@@ -38,41 +38,54 @@ moves the node to `unclaimed`. The node stores the manager at
 record at `/mod/apphost/manager`, where earlier nodes stored it. No operation
 removes the manager. A claim keeps it.
 
+The manager holds its powers by appointment, not by contract: no contract chain extends them
+and no request may ask for them. It is not a holder of the
+[swarm manager](../user/types/mod.user.swarm_manager_role.md) role, which is a different thing:
+the user grants that role to a swarm member. The node's authorizers pass it for these actions, in every node state, `claimed` included, unless a
+row says otherwise. A row marked *local* passes the manager only for a query that originates on
+this node; a query over a link or from an MCP agent does not pass it.
+
 The manager:
 
-* holds
-  [`mod.auth.configure_node_state_action`](../auth/types/mod.auth.configure_node_state_action.md)
-  in every node state, `claimed` included, so it may call
-  [`tree.set`](../tree/ops/tree.set.md),
-  [`tree.delete`](../tree/ops/tree.delete.md) and
+* holds [`mod.tree.write_action`](../tree/types/mod.tree.write_action.md) and
+  [`mod.dir.set_alias_action`](../dir/types/mod.dir.set_alias_action.md), so it may call
+  [`tree.set`](../tree/ops/tree.set.md), [`tree.delete`](../tree/ops/tree.delete.md) and
   [`dir.set_alias`](../dir/ops/dir.set_alias.md);
 * holds [`mod.vfs.manage_action`](../vfs/types/mod.vfs.manage_action.md) and
   [`mod.vfs.read_action`](../vfs/types/mod.vfs.read_action.md) for every VFS of
-  the node in every node state, so it lists, creates and limits every VFS, sets
+  the node, so it lists, creates and limits every VFS, sets
   its [evaluator](../vfs/README.md#evaluator) and reads its content; it holds no
   [`mod.vfs.write_action`](../vfs/types/mod.vfs.write_action.md) by this rule,
   and the apphost [gate](../apphost/README.md#gate) admits the `vfs` operations
-  only in the states whose list names them, by default `claimed` alone;
-* holds
-  [`mod.auth.admin_manage_apps_action`](../auth/types/mod.auth.admin_manage_apps_action.md)
-  in every node state, `claimed` included, for a query that originates on the
-  node, so it issues, lists and deletes the node's access tokens, the user's
-  included; a query over a link or from an MCP agent does not admit it. It
-  holds the action by appointment, not by contract: no contract chain extends
-  it, and no request may ask for it;
-* holds
-  [`mod.user.answer_request_action`](../user/types/mod.user.answer_request_action.md)
-  for a query that originates on the node, so it may call
-  [`user.answer_request`](../user/ops/user.answer_request.md), with `as` set to
-  `node` or `user`. The power that decides an answer is the signer's, not the
-  manager's. It holds the action by appointment, not by contract: no contract
-  chain extends it, and no request may ask for it;
-* holds
-  [`mod.auth.register_signer_action`](../auth/types/mod.auth.register_signer_action.md)
-  for any key while the node is `unclaimed`, so a binding of the user's key
-  can sign the claim;
-* may claim the node with [`user.bootstrap`](../user/ops/user.bootstrap.md) or
-  [`user.join`](../user/ops/user.join.md) under its App token.
+  only in the states whose list names them, by default `claimed` alone. That the manager reads
+  the content of every VFS is not settled: the operator decides it, and this is what the node
+  does now;
+* holds, *local*, [`mod.apphost.manage_token_action`](../apphost/types/mod.apphost.manage_token_action.md),
+  [`mod.apphost.manage_handler_action`](../apphost/types/mod.apphost.manage_handler_action.md) and
+  [`mod.apphost.cancel_query_action`](../apphost/types/mod.apphost.cancel_query_action.md), so it
+  issues, lists and deletes the node's access tokens, the user's included, removes the handlers
+  of any session and cancels any query;
+* holds, *local*, [`mod.mcp.manage_agent_action`](../mcp/types/mod.mcp.manage_agent_action.md),
+  [`mod.messaging.manage_mailbox_action`](../messaging/types/mod.messaging.manage_mailbox_action.md)
+  and [`mod.auth.manage_authorizer_action`](../auth/types/mod.auth.manage_authorizer_action.md);
+* holds, *local*,
+  [`mod.user.answer_request_action`](../user/types/mod.user.answer_request_action.md), so it may
+  call [`user.answer_request`](../user/ops/user.answer_request.md), with `as` set to `node` or
+  `user`. The power that decides an answer is the signer's, not the manager's;
+* holds, *local*, [`mod.user.claim_node_action`](../user/types/mod.user.claim_node_action.md) and
+  [`mod.user.manage_mnemonic_action`](../user/types/mod.user.manage_mnemonic_action.md), and
+  holds [`mod.user.file_expel_request_action`](../user/types/mod.user.file_expel_request_action.md),
+  so it may claim the node with [`user.bootstrap`](../user/ops/user.bootstrap.md) or
+  [`user.join`](../user/ops/user.join.md) under its App token;
+* holds [`mod.crypto.register_signer_action`](../crypto/types/mod.crypto.register_signer_action.md)
+  for any key while the node is `unclaimed`, so a binding of the user's key can sign the claim;
+* holds the [hosted identity](../apphost/types/mod.apphost.hosted_identity_role.md) role like
+  every app the node hosts, through its hosting contract, so it registers handlers, advertises
+  services and reads and registers blueprints as itself.
+
+The manager acts as itself only: [`mod.shell.sudo_action`](../shell/types/mod.shell.sudo_action.md)
+passes an actor for its own identity, and no clause of its contract carries it. Whether the
+manager may act as the node is not settled: the operator decides it.
 
 [`user.info`](../user/ops/user.info.md) reports the manager in `Manager`.
 

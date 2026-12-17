@@ -2,10 +2,9 @@
 
 Find identities that can provide a given object.
 
-The caller must hold
-[`mod.auth.see_objects_action`](../../auth/types/mod.auth.see_objects_action.md).
-The operation answers an `error_message` reading `not permitted` before any
-repository is opened when the caller is not authorized.
+The caller must hold [`mod.objects.search_object_action`](../types/mod.objects.search_object_action.md) for the object named by `id`; the action names no repository. The node's user, the node and a holder of the [swarm trusted member](../../user/types/mod.user.swarm_trusted_member_role.md) role, which a [swarm manager](../../user/types/mod.user.swarm_manager_role.md) also holds, pass it. A VFS identity passes it for an object its VFS holds. Any other identity passes it only through a signed contract that carries the action. The operation answers an `error_message` reading `not permitted` before any repository is opened when the caller is not authorized.
+
+The node also asks [`mod.objects.register_finder_action`](../types/mod.objects.register_finder_action.md) for each external finder, as the finder, before it routes the call to it. A finder that does not pass is removed and is not asked.
 
 ## Arguments
 

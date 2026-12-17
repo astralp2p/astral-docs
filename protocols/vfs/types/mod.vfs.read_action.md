@@ -10,7 +10,7 @@ The `Constraints` bundle of a clause holds `identity` objects, and the clause co
 
 * Check ([`mod.auth.check`](../../auth/types/mod.auth.check.md)) – The embedded base check carrying the Nonce and ActorID.
 * VFSID (identity) – The VFS identity the actor asks to read.
-* Path (string16) – The path the operation names in the VFS, as sent. [`vfs.ls`](../ops/vfs.ls.md) names `/` when it is given no path. The path is empty for [`vfs.statfs`](../ops/vfs.statfs.md) and for a read by `Object ID`. A clause does not read it; an [evaluator](../README.md#evaluator) may.
+* Path (string16) – The path the operation names in the VFS, as sent. [`vfs.ls`](../ops/vfs.ls.md) names `/` when it is given no path. The path is empty for [`vfs.statfs`](../ops/vfs.statfs.md). A clause does not read it; an [evaluator](../README.md#evaluator) may.
 
 In JSON the embedded check's fields appear directly in the `Object` value, beside `VFSID` and `Path`, not under a `Check` key.
 

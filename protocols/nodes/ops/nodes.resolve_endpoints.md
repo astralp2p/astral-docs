@@ -3,24 +3,25 @@
 Resolve all known endpoints for an identity by querying every registered endpoint resolver.
 
 The caller must hold
-[`mod.nodes.connect_action`](../types/mod.nodes.connect_action.md). A caller
+[`mod.nodes.resolve_endpoints_action`](../types/mod.nodes.resolve_endpoints_action.md), which a
+holder of the [swarm member](../../user/types/mod.user.swarm_member_role.md) role passes. A caller
 that does not hold it gets an `error_message` reading `not permitted` before the
 identity is resolved.
 
 ## Swarm only
 
 The endpoints a node advertises, and the endpoints it stores for other nodes,
-are private to its user's swarm. The holders of `mod.nodes.connect_action` are
-the user identity, the node itself, every current member of the swarm acting as
-itself, every caller that holds `mod.auth.admin_network_action`, and an identity
-that a contract from the user or the node delegates the action to
-([Holders](../types/mod.nodes.connect_action.md#holders)). The operation does
+are private to its user's swarm. The holders of the action are the user
+identity, the node itself, and every current member of the swarm acting as
+itself, a trusted member and a manager among them
+([swarm member](../../user/types/mod.user.swarm_member_role.md)). No contract
+gives the action to another identity. The operation does
 not check the identity it is asked about, so a member reads the endpoints this
 node resolves for any identity. Expelled nodes are not members. A node of
-another user, a gateway the user never adopted, a hosting node and any other
-linked peer outside the swarm receive `not permitted`, unless a delegation gives
-them the action. A link with such a peer stores no endpoints on either side: a
-node pulls endpoints when a link forms only from a member of its own swarm.
+another user, a gateway the user never adopted, a hosting node, an app and any
+other linked peer outside the swarm receive `not permitted`. A link with such a
+peer stores no endpoints on either side: a node pulls endpoints when a link
+forms only from a member of its own swarm.
 [Node Exposure, Endpoint exchange](../../../topics/node-exposure.md#endpoint-exchange)
 lists the operator paths that make a node outside the swarm reachable.
 
@@ -64,7 +65,7 @@ $ astral-query nodes.resolve_endpoints -identity 037f990e61acee8a7697966afd29dd8
 {"Type":"eos","Object":null}
 ```
 
-A caller outside the swarm that holds no delegation of the action is refused:
+A caller outside the swarm is refused:
 
 ```shellsession
 $ astral-query nodes.resolve_endpoints -identity 037f990e61acee8a7697966afd29dd88f3b1f8a7b14d625c4f8742bd952003a590 -out json

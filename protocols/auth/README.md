@@ -128,7 +128,7 @@ pass them.
 
 **External authority.** An external authorizer is assigned to one action type, for one actor
 or for every actor
-([`mod.auth.manage_authorizer_action`](#auth-shell-crypto)). It is asked last at each hop.
+([`mod.auth.manage_authorizer_action`](types/mod.auth.manage_authorizer_action.md)). It is asked last at each hop.
 Actions that no module answers, such as `mod.messaging.send_message_action`, are decided by it
 alone.
 
@@ -136,7 +136,7 @@ alone.
 
 A node is a swarm member through a **Membership**: a contract from the user to the node that
 carries the clause [`mod.user.swarm_member_role`](../user/types/mod.user.swarm_member_role.md),
-and one more clause for each power the user gives the node. A power is a role that answers for
+and one more clause for the highest power the user gives the node; the lower roles follow from it. A power is a role that answers for
 the member role: `mod.user.swarm_trusted_member_role` or `mod.user.swarm_manager_role`
 ([user, Memberships](../user/README.md#memberships)). Every clause has `Delegation` 0 and no
 constraints. A swarm manager adopts nodes, but never with `mod.user.swarm_manager_role` among
@@ -146,7 +146,7 @@ the `Powers`: only the user makes a manager.
 
 An app holds [`mod.apphost.hosted_identity_role`](../apphost/types/mod.apphost.hosted_identity_role.md)
 through the contract its host issues when it mints the app. The contract carries that role
-clause and nothing else, and the host is its issuer. A messaging participant holds
+clause and nothing else, apart from the manager's, which also carries the clauses of its ContractPermits, and the host is its issuer. A messaging participant holds
 [`mod.messaging.hosted_mailbox_role`](../messaging/types/mod.messaging.hosted_mailbox_role.md)
 through the contract the host issues for its mailbox.
 
@@ -186,10 +186,10 @@ a query that originates on this node; it binds only to the identity written righ
 
 | Object type | Arguments | Allows the identity to | Passed by |
 |-------------|-----------|------------------------|-----------|
-| `mod.auth.manage_authorizer_action` | `Action`, `TargetID` | set, list and remove external authorizers. `TargetID` is the actor an authorizer answers for; nil is every actor | user, node, sys manager (local) |
+| [`mod.auth.manage_authorizer_action`](types/mod.auth.manage_authorizer_action.md) | `Action`, `TargetID` | set, list and remove external authorizers. `TargetID` is the actor an authorizer answers for; nil is every actor | user, node, sys manager (local) |
 | [`mod.crypto.register_signer_action`](../crypto/types/mod.crypto.register_signer_action.md) | `Key` | claim a key on a [`crypto.register_signer`](../crypto/ops/crypto.register_signer.md) binding | user, node, sys manager while the node is unclaimed |
 | [`mod.auth.use_gateway_action`](types/mod.auth.use_gateway_action.md) | | use the node's gateway service | every actor while the gateway is enabled |
-| `mod.shell.open_shell_action` | | open a shell session that reaches every op | user, node |
+| [`mod.shell.open_shell_action`](../shell/types/mod.shell.open_shell_action.md) | | open a shell session that reaches every op | user, node |
 | [`mod.shell.sudo_action`](../shell/types/mod.shell.sudo_action.md) | `AsID` | act as `AsID`: shell with `as`, sign with its key, sign a contract as issuer or subject | `AsID` itself |
 
 ### objects, indexing, fs, vfs
@@ -198,18 +198,18 @@ a query that originates on this node; it binds only to the identity written righ
 |-------------|-----------|------------------------|-----------|
 | [`mod.objects.read_object_action`](../objects/types/mod.objects.read_object_action.md) | `ObjectID`, `Repo` | read, load and probe an object. Grantable | user, node, swarm trusted member, a VFS identity for an object its VFS holds |
 | [`mod.objects.search_object_action`](../objects/types/mod.objects.search_object_action.md) | `ObjectID`, `Repo` | learn where objects are: contains, find, describe, search, scan. Grantable | as `read_object_action` |
-| `mod.objects.list_repositories_action` | | list repositories | user, node |
-| `mod.objects.store_object_action` | `Repo` | create and store objects | user, node |
-| `mod.objects.delete_object_action` | `ObjectID`, `Repo` | delete an object and purge a repository | user, node |
-| `mod.objects.manage_repository_action` | `Repo` | add a memory repository and remove a repository | user, node |
-| `mod.objects.read_blueprint_action` | `Type` | list and get blueprints | user, node, hosted identity |
-| `mod.objects.register_blueprint_action` | | register a blueprint | user, node, hosted identity |
-| `mod.objects.register_describer_action` | | register a describer | user, node |
-| `mod.objects.register_finder_action` | | register a finder | user, node |
-| `mod.objects.register_searcher_action` | | register a searcher | user, node |
-| `mod.indexing.register_indexer_action` | | register an indexer and subscribe to it | user, node |
-| `mod.indexing.manage_indexing_action` | `Repo` | enable indexing of a repository and unregister another identity's indexer | user, node |
-| `mod.fs.attach_path_action` | `Repo`, `Path` | expose a host path as a repository or a watch | user, node |
+| [`mod.objects.list_repositories_action`](../objects/types/mod.objects.list_repositories_action.md) | | list repositories | user, node |
+| [`mod.objects.store_object_action`](../objects/types/mod.objects.store_object_action.md) | `Repo` | create and store objects | user, node |
+| [`mod.objects.delete_object_action`](../objects/types/mod.objects.delete_object_action.md) | `ObjectID`, `Repo` | delete an object and purge a repository | user, node |
+| [`mod.objects.manage_repository_action`](../objects/types/mod.objects.manage_repository_action.md) | `Repo` | add a memory repository and remove a repository | user, node |
+| [`mod.objects.read_blueprint_action`](../objects/types/mod.objects.read_blueprint_action.md) | `Type` | list and get blueprints | user, node, hosted identity |
+| [`mod.objects.register_blueprint_action`](../objects/types/mod.objects.register_blueprint_action.md) | | register a blueprint | user, node, hosted identity |
+| [`mod.objects.register_describer_action`](../objects/types/mod.objects.register_describer_action.md) | | register a describer | user, node |
+| [`mod.objects.register_finder_action`](../objects/types/mod.objects.register_finder_action.md) | | register a finder | user, node |
+| [`mod.objects.register_searcher_action`](../objects/types/mod.objects.register_searcher_action.md) | | register a searcher | user, node |
+| [`mod.indexing.register_indexer_action`](../indexing/types/mod.indexing.register_indexer_action.md) | | register an indexer and subscribe to it | user, node |
+| [`mod.indexing.manage_indexing_action`](../indexing/types/mod.indexing.manage_indexing_action.md) | `Repo` | enable indexing of a repository and unregister another identity's indexer | user, node |
+| [`mod.fs.attach_path_action`](../fs/types/mod.fs.attach_path_action.md) | `Repo`, `Path` | expose a host path as a repository or a watch | user, node |
 | [`mod.vfs.read_action`](../vfs/types/mod.vfs.read_action.md) | `VFSID`, `Path` | list, stat and read on a VFS. Grantable | user, node, sys manager, the VFS identity itself, swarm trusted member |
 | [`mod.vfs.write_action`](../vfs/types/mod.vfs.write_action.md) | `VFSID`, `Path` | write, mkdir, move, remove and touch on a VFS. Grantable | user, node, the VFS identity itself |
 | [`mod.vfs.manage_action`](../vfs/types/mod.vfs.manage_action.md) | `VFSID` | list volumes, create a VFS, set its quota and its evaluator | user, node, sys manager |
@@ -218,65 +218,65 @@ a query that originates on this node; it binds only to the identity written righ
 
 | Object type | Arguments | Allows the identity to | Passed by |
 |-------------|-----------|------------------------|-----------|
-| `mod.tree.read_action` | `Path` | get and list config tree nodes | user, node, swarm manager |
-| `mod.tree.write_action` | `Path` | set and delete config tree nodes | user, node, sys manager |
-| `mod.dir.list_aliases_action` | | read the whole alias map | user, node, swarm manager |
-| `mod.dir.apply_filters_action` | | list identity filters and apply them | user, node, swarm manager |
-| `mod.dir.set_alias_action` | | set an alias | user, node, sys manager |
-| `mod.log.listen_action` | | follow the node log | user, node, swarm manager |
-| `mod.mcp.see_agent_action` | `AgentID` | read one MCP agent | user, node, swarm manager; the op refuses a query that is not local |
-| `mod.mcp.manage_agent_action` | `AgentID` | create, list and delete MCP agents | user, node, sys manager (local) |
+| [`mod.tree.read_action`](../tree/types/mod.tree.read_action.md) | `Path` | get and list config tree nodes | user, node, swarm manager |
+| [`mod.tree.write_action`](../tree/types/mod.tree.write_action.md) | `Path` | set and delete config tree nodes | user, node, sys manager |
+| [`mod.dir.list_aliases_action`](../dir/types/mod.dir.list_aliases_action.md) | | read the whole alias map | user, node, swarm manager |
+| [`mod.dir.apply_filters_action`](../dir/types/mod.dir.apply_filters_action.md) | | list identity filters and apply them | user, node, swarm manager |
+| [`mod.dir.set_alias_action`](../dir/types/mod.dir.set_alias_action.md) | | set an alias | user, node, sys manager |
+| [`mod.log.listen_action`](../log/types/mod.log.listen_action.md) | | follow the node log | user, node, swarm manager |
+| [`mod.mcp.see_agent_action`](../mcp/types/mod.mcp.see_agent_action.md) | `AgentID` | read one MCP agent | user, node, swarm manager; the op refuses a query over a link |
+| [`mod.mcp.manage_agent_action`](../mcp/types/mod.mcp.manage_agent_action.md) | `AgentID` | create, list and delete MCP agents | user, node, sys manager (local) |
 
 ### user and swarm
 
 | Object type | Arguments | Allows the identity to | Passed by |
 |-------------|-----------|------------------------|-----------|
-| `mod.user.claim_node_action` | | give an unclaimed node its user: bootstrap, local join | node, sys manager (local) |
-| `mod.user.adopt_node_action` | `NodeID`, `Powers` | sign a swarm membership contract with a node. `Powers` lists role types | user, swarm manager, never with `mod.user.swarm_manager_role` among the `Powers` |
-| `mod.user.expel_node_action` | `SubjectID` | sign an expulsion from the swarm. Needs the user key | user |
-| `mod.user.introduce_node_action` | `SubjectID` | make this node and another member exchange memberships | user |
-| `mod.user.file_expel_request_action` | `SubjectID` | file a request to expel an identity | user, node, sys manager |
+| [`mod.user.claim_node_action`](../user/types/mod.user.claim_node_action.md) | | give an unclaimed node its user: bootstrap, local join | node, sys manager (local) |
+| [`mod.user.adopt_node_action`](../user/types/mod.user.adopt_node_action.md) | `NodeID`, `Powers` | sign a swarm membership contract with a node. `Powers` lists role types | user, swarm manager, never with `mod.user.swarm_manager_role` among the `Powers` |
+| [`mod.user.expel_node_action`](../user/types/mod.user.expel_node_action.md) | `SubjectID` | sign an expulsion from the swarm. Needs the user key | user |
+| [`mod.user.introduce_node_action`](../user/types/mod.user.introduce_node_action.md) | `SubjectID` | make this node and another member exchange memberships | user |
+| [`mod.user.file_expel_request_action`](../user/types/mod.user.file_expel_request_action.md) | `SubjectID` | file a request to expel an identity | user, node, sys manager |
 | [`mod.user.answer_request_action`](../user/types/mod.user.answer_request_action.md) | `RequestID` | answer a pending swarm request on this node | user (local), node (local), sys manager (local) |
 | [`mod.user.approve_contract_request_action`](../user/types/mod.user.approve_contract_request_action.md) | `RequestID` | approve a contract request of a hosted app. Asked of the signer | swarm manager, when the request is one it may approve |
 | [`mod.user.see_swarm_action`](../user/types/mod.user.see_swarm_action.md) | `EntryID` | read swarm state: info, members, requests, expulsions, siblings, app hosts; follow and sync SwarmState | swarm member |
-| `mod.user.manage_mnemonic_action` | | read and forget the user mnemonic | user (local), sys manager (local) |
+| [`mod.user.manage_mnemonic_action`](../user/types/mod.user.manage_mnemonic_action.md) | | read and forget the user mnemonic | user (local), sys manager (local) |
 
 ### apphost, services, messaging
 
 | Object type | Arguments | Allows the identity to | Passed by |
 |-------------|-----------|------------------------|-----------|
-| `mod.apphost.register_handler_action` | | register a handler for queries addressed to itself | user, hosted identity |
-| `mod.apphost.manage_handler_action` | | bind a handler of another identity | user, node, sys manager (local) |
-| `mod.apphost.cancel_query_action` | `QueryID` | cancel a query of another identity | user, node, sys manager (local) |
-| `mod.apphost.manage_token_action` | `IdentityID` | create, list and delete access tokens of any identity | user, node, sys manager (local) |
-| `mod.apphost.hold_object_action` | `ObjectID` | pin an object against removal | user, node |
+| [`mod.apphost.register_handler_action`](../apphost/types/mod.apphost.register_handler_action.md) | | register a handler for queries addressed to itself | user, hosted identity |
+| [`mod.apphost.manage_handler_action`](../apphost/types/mod.apphost.manage_handler_action.md) | | bind a handler of another identity | user, node, sys manager (local) |
+| [`mod.apphost.cancel_query_action`](../apphost/types/mod.apphost.cancel_query_action.md) | `QueryID` | cancel a query of another identity | user, node, sys manager (local) |
+| [`mod.apphost.manage_token_action`](../apphost/types/mod.apphost.manage_token_action.md) | `IdentityID` | create, list and delete access tokens of any identity | user, node, sys manager (local) |
+| [`mod.apphost.hold_object_action`](../apphost/types/mod.apphost.hold_object_action.md) | `ObjectID` | pin an object against removal | user, node |
 | [`mod.apphost.approve_app_registration_action`](../apphost/types/mod.apphost.approve_app_registration_action.md) | `RequestID` | approve an app registration request, so the host mints the app. Asked of the signer | swarm manager; the node for a request it filed while `register_self_approve` is on |
-| `mod.services.advertise_service_action` | `Service` | advertise itself as a provider of a service | user, hosted identity |
+| [`mod.services.advertise_service_action`](../services/types/mod.services.advertise_service_action.md) | `Service` | advertise itself as a provider of a service | user, hosted identity |
 | [`mod.services.discover_service_action`](../services/types/mod.services.discover_service_action.md) | `Service`, `NodeID` | see service offerings that are not open. Grantable | user, swarm manager |
-| `mod.messaging.see_mailbox_action` | `MailboxID` | read the record of one mailbox | user, node, swarm manager; the op refuses a query that is not local |
-| `mod.messaging.manage_mailbox_action` | `MailboxID` | create and delete mailboxes | user, node, sys manager (local) |
-| `mod.messaging.send_message_action` | `ToID` | send a message to another participant. Asked of the sender | external authority only |
-| `mod.messaging.receive_message_action` | `FromID` | take a message from another participant. Asked of the recipient | external authority only |
-| `mod.messaging.read_mailbox_action` | `MailboxID` | list and read the mailbox of another identity | external authority only |
+| [`mod.messaging.see_mailbox_action`](../messaging/types/mod.messaging.see_mailbox_action.md) | `MailboxID` | read the record of one mailbox | user, node, swarm manager; the op refuses a query over a link and a query from an MCP agent |
+| [`mod.messaging.manage_mailbox_action`](../messaging/types/mod.messaging.manage_mailbox_action.md) | `MailboxID` | create and delete mailboxes | user, node, sys manager (local) |
+| [`mod.messaging.send_message_action`](../messaging/types/mod.messaging.send_message_action.md) | `ToID` | send a message to another participant. Asked of the sender | external authority only |
+| [`mod.messaging.receive_message_action`](../messaging/types/mod.messaging.receive_message_action.md) | `FromID` | take a message from another participant. Asked of the recipient | external authority only |
+| [`mod.messaging.read_mailbox_action`](../messaging/types/mod.messaging.read_mailbox_action.md) | `MailboxID` | list and read the mailbox of another identity | external authority only |
 
 ### nodes, nat, kcp, tcp, ip, nearby
 
 | Object type | Arguments | Allows the identity to | Passed by |
 |-------------|-----------|------------------------|-----------|
-| `mod.nodes.resolve_endpoints_action` | | resolve this node's endpoints | swarm member |
-| `mod.nodes.manage_endpoints_action` | | add an endpoint of a node | user, node |
-| `mod.nodes.see_links_action` | | list links | user, node, swarm manager |
-| `mod.nodes.manage_links_action` | | open and close links | user, node |
-| `mod.nodes.see_sessions_action` | | list sessions | user, node, swarm manager |
-| `mod.nodes.manage_sessions_action` | | start a session migration | user, node |
-| `mod.nodes.migrate_session_action` | | answer a session migration its peer started | swarm member |
-| `mod.nat.traverse_action` | | take part in NAT traversal with this node: punch, reflect UDP, consume a hole as responder | swarm member |
-| `mod.nat.punch_action` | | make this node punch a hole to a peer and consume it as initiator | user, node |
-| `mod.nat.see_holes_action` | | list holes | user, node, swarm manager |
-| `mod.nat.configure_nat_action` | | enable and disable NAT traversal | user, node |
-| `mod.kcp.manage_endpoint_port_action` | | open and close ephemeral KCP listeners and map endpoint ports during traversal | swarm member |
-| `mod.kcp.see_endpoint_ports_action` | | list endpoint port mappings | user, node, swarm manager |
-| `mod.tcp.manage_listener_action` | | open and close ephemeral TCP listeners | user, node |
-| `mod.ip.see_addresses_action` | | see local addresses, the default gateway and public IP candidates | user, node, swarm manager |
-| `mod.nearby.see_nearby_action` | | list nodes seen nearby | user, node, swarm manager |
-| `mod.nearby.broadcast_action` | | make this node scan and broadcast its presence | user, node |
+| [`mod.nodes.resolve_endpoints_action`](../nodes/types/mod.nodes.resolve_endpoints_action.md) | | resolve this node's endpoints | swarm member |
+| [`mod.nodes.manage_endpoints_action`](../nodes/types/mod.nodes.manage_endpoints_action.md) | | add an endpoint of a node | user, node |
+| [`mod.nodes.see_links_action`](../nodes/types/mod.nodes.see_links_action.md) | | list links | user, node, swarm manager |
+| [`mod.nodes.manage_links_action`](../nodes/types/mod.nodes.manage_links_action.md) | | open and close links | user, node |
+| [`mod.nodes.see_sessions_action`](../nodes/types/mod.nodes.see_sessions_action.md) | | list sessions | user, node, swarm manager |
+| [`mod.nodes.manage_sessions_action`](../nodes/types/mod.nodes.manage_sessions_action.md) | | start a session migration | user, node |
+| [`mod.nodes.migrate_session_action`](../nodes/types/mod.nodes.migrate_session_action.md) | | answer a session migration its peer started | swarm member |
+| [`mod.nat.traverse_action`](../nat/types/mod.nat.traverse_action.md) | | take part in NAT traversal with this node: punch, reflect UDP, consume a hole as responder | swarm member |
+| [`mod.nat.punch_action`](../nat/types/mod.nat.punch_action.md) | | make this node punch a hole to a peer and consume it as initiator | user, node |
+| [`mod.nat.see_holes_action`](../nat/types/mod.nat.see_holes_action.md) | | list holes | user, node, swarm manager |
+| [`mod.nat.configure_nat_action`](../nat/types/mod.nat.configure_nat_action.md) | | enable and disable NAT traversal | user, node |
+| [`mod.kcp.manage_endpoint_port_action`](../kcp/types/mod.kcp.manage_endpoint_port_action.md) | | open and close ephemeral KCP listeners and map endpoint ports during traversal | swarm member |
+| [`mod.kcp.see_endpoint_ports_action`](../kcp/types/mod.kcp.see_endpoint_ports_action.md) | | list endpoint port mappings | user, node, swarm manager |
+| [`mod.tcp.manage_listener_action`](../tcp/types/mod.tcp.manage_listener_action.md) | | open and close ephemeral TCP listeners | user, node |
+| [`mod.ip.see_addresses_action`](../ip/types/mod.ip.see_addresses_action.md) | | see local addresses, the default gateway and public IP candidates | user, node, swarm manager |
+| [`mod.nearby.see_nearby_action`](../nearby/types/mod.nearby.see_nearby_action.md) | | list nodes seen nearby | user, node, swarm manager |
+| [`mod.nearby.broadcast_action`](../nearby/types/mod.nearby.broadcast_action.md) | | make this node scan and broadcast its presence | user, node |

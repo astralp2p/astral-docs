@@ -1,6 +1,6 @@
 # user.exchange_membership
 
-Exchange memberships with this node. The caller sends its own membership, a [`mod.auth.signed_contract`](../../auth/types/mod.auth.signed_contract.md), as the only input object. This node adds it to SwarmState as it adds every entry, by its signatures and its anchor ([user, Admission](../README.md#admission)), when it is a membership whose subject is the caller. This node ignores any other contract, so the exchange carries no other contract into the set. Then this node authorizes the caller under [`mod.user.see_swarm_action`](../types/mod.user.see_swarm_action.md) for the whole swarm, and answers its own membership, its active contract.
+Exchange memberships with this node. The caller sends its own membership, a [`mod.auth.signed_contract`](../../auth/types/mod.auth.signed_contract.md), as the only input object. This node adds it to SwarmState as it adds every entry, by its signatures and its anchor ([user, Admission](../README.md#admission)), when it is a membership whose subject is the caller. This node ignores any other contract, so the exchange carries no other contract into the set. Then this node authorizes the caller under [`mod.user.see_swarm_action`](../types/mod.user.see_swarm_action.md) for the whole swarm, which the user, this node and every member pass, and answers its own membership, its active contract.
 
 [`user.introduce`](user.introduce.md) runs this exchange, so two members that no member links hold each other's membership and follow each other's SwarmState. A membership the set does not admit, such as one of another user, is not stored, and the authorization refuses the caller. A membership that a manager node issued is stored only when this node holds the Membership of that manager node from the user. The exchange is a query the caller makes, and no push.
 
@@ -24,5 +24,5 @@ The operation returns one of:
 
 ```shellsession
 $ astral-query 03b1...:user.exchange_membership -in json -out json < my-membership.json
-{"Type":"mod.auth.signed_contract","Object":{"Contract":{"Issuer":"0282...","Subject":"03b1...","Permits":[...],"ExpiresAt":"2027-12-16T00:00:00Z","RequestID":null},"IssuerSig":{...},"SubjectSig":{...}}}
+{"Type":"mod.auth.signed_contract","Object":{"Contract":{"Issuer":"0282...","Subject":"03b1...","Clauses":[...],"ExpiresAt":"2027-12-16T00:00:00Z","RequestID":null},"IssuerSig":{...},"SubjectSig":{...}}}
 ```

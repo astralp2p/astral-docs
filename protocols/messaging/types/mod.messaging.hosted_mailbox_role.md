@@ -18,7 +18,7 @@ The role backs no action. [`messaging.send_message`](../ops/messaging.send_messa
 [`messaging.wait`](../ops/messaging.wait.md) and
 [`messaging.archive`](../ops/messaging.archive.md) ask it directly, for the caller's own
 mailbox. It grants no relay, and no read of another identity's mailbox
-([`mod.messaging.read_mailbox_action`](../../auth/README.md#apphost-services-messaging) does).
+([`mod.messaging.read_mailbox_action`](mod.messaging.read_mailbox_action.md) does).
 
 ## Fields
 

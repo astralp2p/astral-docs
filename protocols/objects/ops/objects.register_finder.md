@@ -2,10 +2,7 @@
 
 Register the caller as an external finder. The module proxies `objects.find` calls back to the caller's identity until the registration's lease expires. A network-originated query is answered `origin not allowed: network`.
 
-The caller must hold
-[`mod.auth.serve_objects_action`](../../auth/types/mod.auth.serve_objects_action.md)
-for the `finder` role. The operation answers an `error_message` reading
-`not permitted` when the caller is not authorized.
+The caller must hold [`mod.objects.register_finder_action`](../types/mod.objects.register_finder_action.md). The node's user passes it. The node passes it too, and the operation refuses the node as a caller. No role backs it and no contract carries it, so no built-in rule passes an app the node hosts: such an app is answered `not permitted` unless an external authority allows it. The node asks the same action for the finder each time it routes a call to it, and removes a registration whose finder no longer passes. The operation answers an `error_message` reading `not permitted` when the caller is not authorized.
 
 Registration is leased. The node clamps the requested `duration` to its
 configured maximum and answers with the granted

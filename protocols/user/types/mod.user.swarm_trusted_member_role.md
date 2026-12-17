@@ -1,8 +1,8 @@
 # mod.user.swarm_trusted_member_role
 
 A [role](../../../core-definitions/role.md): the swarm member is trusted with reads of the node's
-objects. It backs `mod.objects.read_object_action`, `mod.objects.search_object_action` and
-`mod.vfs.read_action` on any VFS, and nothing that changes state.
+objects. It backs [`mod.objects.read_object_action`](../../objects/types/mod.objects.read_object_action.md), [`mod.objects.search_object_action`](../../objects/types/mod.objects.search_object_action.md) and
+[`mod.vfs.read_action`](../../vfs/types/mod.vfs.read_action.md) on any VFS, and nothing that changes state.
 
 It is held without a contract by the user and by a [swarm manager](mod.user.swarm_manager_role.md).
 A node holds it through a Membership clause the user signs

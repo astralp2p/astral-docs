@@ -3,8 +3,8 @@
 Close an active link by its local id.
 
 The caller must hold
-[`mod.auth.admin_network_action`](../../auth/types/mod.auth.admin_network_action.md).
-The operation answers an `error_message` reading `not permitted` before any link
+[`mod.nodes.manage_links_action`](../types/mod.nodes.manage_links_action.md), which the
+node's user and the node pass. The operation answers an `error_message` reading `not permitted` before any link
 is closed when the caller is not authorized.
 
 ## Arguments

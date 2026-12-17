@@ -36,10 +36,11 @@ whole set. The initial `ack` confirms readiness.
 ### Provider rules
 
 * **Identity and permission:** the caller must be an app identity holding
-  [`mod.auth.serve_apps_action`](../protocols/auth/types/mod.auth.serve_apps_action.md).
-  A node holds it for each app it hosts, from the app's registration with
-  [`apphost.register`](../protocols/apphost/ops/apphost.register.md) on, and no
-  permit carries it. A query over a link is
+  [`mod.services.advertise_service_action`](../protocols/services/types/mod.services.advertise_service_action.md)
+  for each name. The [hosted identity](../protocols/apphost/types/mod.apphost.hosted_identity_role.md)
+  role passes it. The host issues the app its hosting contract with that role when
+  [`apphost.register`](../protocols/apphost/ops/apphost.register.md) mints the app, and no
+  contract can carry the action. A query over a link is
   answered `origin not allowed: network`; the node identity, or a caller that
   does not hold the action, is answered `not permitted`. With default apphost settings, a token-less session is denied
   before routing. See [Session Identity](session-identity.md).
@@ -55,9 +56,9 @@ whole set. The initial `ack` confirms readiness.
   selects callers whose followed services need re-evaluation. The node sends
   new asks; providers do not push unsolicited offerings.
 * **Visibility:** `open` (default true) lets every swarm caller find the
-  binding without a permit. A provider whose existence is sensitive, such as a
-  wallet, advertises with `open: false`; only callers holding a discovery
-  permit then find it. See [Who sees an offering](#who-sees-an-offering).
+  binding with no grant. A provider whose existence is sensitive, such as a
+  wallet, advertises with `open: false`; only callers holding the discovery
+  action then find it. See [Who sees an offering](#who-sees-an-offering).
 
 Closing the binding releases its names and removes its shown offerings.
 Re-advertising starts fresh. The
@@ -117,7 +118,7 @@ for range w.Changed() {
 
 | Signal | Meaning and consumer action |
 |--------|-----------------------------|
-| [`services.not_granted`](../protocols/services/types/services.not_granted.md) | The caller holds no permit for the listed services on some contributing node; private offerings there are filtered, and open ones still arrive only to a [swarm caller](#who-sees-an-offering). Ask for a grant to see more. On a follow, a later one replaces the list after a grant or revoke; an empty list means every requested service is granted. |
+| [`services.not_granted`](../protocols/services/types/services.not_granted.md) | The caller holds no discovery grant for the listed services on some contributing node; private offerings there are filtered, and open ones still arrive only to a [swarm caller](#who-sees-an-offering). Ask for a grant to see more. On a follow, a later one replaces the list after a grant or revoke; an empty list means every requested service is granted. |
 | `services.update`, `Available: true` | Add or replace the offering for `(ProviderID, Name)`. |
 | `services.update`, `Available: false` | The provider withdraws a previously shown offering; remove that key. An initially unavailable offering is not sent. |
 | [`services.removed`](../protocols/services/types/services.removed.md) | The listed keys left the caller's view; remove them. `Cause` says why: `member_lost` (on a follow the node retries the swarm member, and the offerings may return as updates), `member_left`, `member_removed`, `binding_closed`, or `hidden`. |
@@ -137,20 +138,21 @@ after an incomplete initial attempt.
 Every caller may discover; the requesting node filters what reaches it. An
 offering of provider `P` for service `S` on node `N` reaches the caller when
 `P` is open on `N` and the caller is a swarm caller, or when the caller holds
-[`mod.services.service_discovery_action`](../protocols/services/types/mod.services.service_discovery_action.md)
+[`mod.services.discover_service_action`](../protocols/services/types/mod.services.discover_service_action.md)
 for `S` on `N`.
 
 * **Swarm caller:** the user, or an app hosted on this node or on a
-  node of the user's swarm that holds ManageSwarm. A node is never a swarm
+  node of the user's swarm that holds the
+  [swarm manager](../protocols/user/types/mod.user.swarm_manager_role.md) role. A node is never a swarm
   caller, and neither is a friend's app.
 * **Open:** the binding advertised `open: true`, the default, and no entry of
   `N`'s private list covers it.
 
 | Caller | Open `player` | Private `bitcoin-wallet` |
 |--------|---------------|--------------------------|
-| Swarm app without permits | shown | hidden |
-| Swarm app with a permit for `bitcoin-wallet` | shown | shown |
-| Friend's app without permits | hidden | hidden |
+| Swarm app without a grant | shown | hidden |
+| Swarm app with a grant for `bitcoin-wallet` | shown | shown |
+| Friend's app without a grant | hidden | hidden |
 | The user | shown | shown |
 
 Every provider of a discovered service is asked, so a private provider learns
@@ -158,15 +160,15 @@ who asked even when the answer is filtered. Asks always carry the caller
 identity. A consumer that must reach one specific provider pins its
 `ProviderID`.
 
-The user and every node of the swarm that holds
-[ManageSwarm](../protocols/user/types/mod.user.manage_swarm_action.md) hold the
+The user and every node of the swarm that holds the
+[swarm manager](../protocols/user/types/mod.user.swarm_manager_role.md) role hold the
 action for every service. No other node holds it by default, and a node never holds it
 for itself.
 
 The user can hide a provider without changing the app: an entry of the node's
 [`mod.services.private_list`](../protocols/services/types/mod.services.private_list.md)
 at `/mod/services/private` makes the providers it covers private. An entry
-never makes a private provider open; a permit shows a private provider to the
+never makes a private provider open; a grant shows a private provider to the
 app that holds it.
 
 ```shellsession
@@ -174,18 +176,18 @@ $ echo '{"Type":"mod.services.private_list","Object":{"Entries":[{"Service":"pla
     | astral-query tree.set -path /mod/services/private -in json
 ```
 
-An app needs a contract that holds a scoped
-`mod.services.service_discovery_action` to see private providers. A
+An app needs a contract that carries a scoped clause for
+`mod.services.discover_service_action` to see private providers. A
 [`mod.services.discovery_scope`](../protocols/services/types/mod.services.discovery_scope.md)
-pairs services with allowed nodes; an unconstrained permit allows nothing.
+pairs services with allowed nodes; an unconstrained clause allows nothing.
 The app asks its host for the contract with
 [`apphost.request_contract`](../protocols/apphost/ops/apphost.request_contract.md),
-under its access token. The request carries the permit with its scope as the
+under its access token. The request carries the clause with its scope as the
 constraint, then `eos`. A node that may answer approves the request with
 `user.answer_request`, and the host answers the app its contract:
 
 ```shellsession
-$ printf '%s\n' '{"Type":"mod.auth.permit","Object":{"Action":"mod.services.service_discovery_action","Constraints":[{"Type":"mod.services.discovery_scope","Object":{"Rules":[{"Services":["player"],"Nodes":[]}]}}],"Delegation":0}}' '{"Type":"eos","Object":""}' \
+$ printf '%s\n' '{"Type":"mod.auth.clause","Object":{"Type":"mod.services.discover_service_action","Constraints":[{"Type":"mod.services.discovery_scope","Object":{"Rules":[{"Services":["player"],"Nodes":[]}]}}],"Delegation":0}}' '{"Type":"eos","Object":""}' \
     | astral-query apphost.request_contract -in json -out json
 ```
 
@@ -209,20 +211,20 @@ App -- discover(reach=swarm) --> Hosting node
 
 The hosting node queries a member as itself with `for=App`. The member already
 holds the app's
-[`hosted_app`](../protocols/apphost/types/mod.apphost.hosted_app_action.md)
+[hosting](../protocols/apphost/types/mod.apphost.hosted_identity_role.md)
 contract, which reaches every member through the SwarmState sync. The member
 checks that the sending node issued that contract, and checks its
-[`service_discovery_action`](../protocols/services/types/mod.services.service_discovery_action.md)
+[`discover_service_action`](../protocols/services/types/mod.services.discover_service_action.md)
 for every named service, then evaluates all its providers for the app and tags
 each offering with the provider's visibility on the member. The hosting node filters
-the tagged offerings by the app's permits. Forwarding stops there. The
+the tagged offerings by the app's own grants. Forwarding stops there. The
 [discovery reference](../protocols/services/ops/services.discover.md) defines member failure, incomplete results, and follow retries.
 
 ## Using an offering
 
 The consumer addresses an offered operation to `ProviderID`, for example
 `<ProviderID>:player.play`. Local providers are reached directly; remote apps
-are reached through their hosting node under its hosted_app contract. Native node
+are reached through their hosting node under its hosting contract. Native node
 services are addressed to the node identity. [App Routing](app-routing.md)
 defines these routes. Each operation checks permission when invoked.
 

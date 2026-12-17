@@ -30,24 +30,24 @@ The nodes one user owns form that user's swarm. From a node's point of view,
 the swarm of its own user is its [`Local Swarm`](../core-definitions/local-swarm.md).
 
 * A node is a member while it holds a Membership: a contract from the user to
-  the node that both the user key and the node signed, with the one permit
-  [`mod.user.member_action`](../protocols/user/types/mod.user.member_action.md).
+  the node that both the user key and the node signed, with the clause
+  [`mod.user.swarm_member_role`](../protocols/user/types/mod.user.swarm_member_role.md).
   The user key is the issuer of a Membership, and so is a manager node, a node
-  whose own Membership carries ManageSwarm, for a node it admits with no power
-  or with ManageUserData alone. The claim issues one.
-* The member permit gives a node no power beyond membership: it links to the
-  swarm's nodes, and reads and syncs SwarmState. Each power is a permit that
+  whose own Membership carries the swarm manager role, for a node it admits with no power
+  or with the trusted member role alone. The claim issues one.
+* The swarm member role gives a node no power beyond membership: it links to the
+  swarm's nodes, and reads and syncs SwarmState. Each power is a role that
   the Membership carries beside it, which the user key issues, chosen when
   the node joins:
 
-  | Permit | The node |
-  |--------|----------|
-  | [ManageUserData](../protocols/user/types/mod.user.manage_user_data_action.md) | reads objects as itself |
-  | [ManageSwarm](../protocols/user/types/mod.user.manage_swarm_action.md) | administers the node's network and approves app registrations, among other things |
+  | Role | The node |
+  |------|----------|
+  | [Swarm trusted member](../protocols/user/types/mod.user.swarm_trusted_member_role.md) | reads and searches objects as itself, and reads any VFS |
+  | [Swarm manager](../protocols/user/types/mod.user.swarm_manager_role.md) | adopts nodes, approves app registrations and contract requests, and reads the node's network and config state, among other things |
 
-  The claim issues one Membership with ManageSwarm and ManageUserData. A join asks
+  The claim issues one Membership with the swarm manager role. A join asks
   for `powers`, none when it names none, and the issuer approves them or
-  declines. A manager node issues ManageUserData but not ManageSwarm, which the
+  declines. A manager node issues the swarm trusted member role but not the swarm manager role, which the
   user alone issues. [User, Powers](../protocols/user/README.md#powers)
   lists what each power does, and maps the former tiers to Memberships.
 * The swarm shares one record, SwarmState: a grow-only set of signed entries.
@@ -63,7 +63,7 @@ the swarm of its own user is its [`Local Swarm`](../core-definitions/local-swarm
   [`user.follow_swarm_state`](../protocols/user/ops/user.follow_swarm_state.md)
   and [`vfs.read`](../protocols/vfs/ops/vfs.read.md) of each entry's file.
   A peer answers the user, itself and every node whose membership it holds.
-  Memberships, expulsions and the hosted_app contracts of apps travel in the set and
+  Memberships, expulsions and the hosting contracts of apps travel in the set and
   in no other way.
 * One expulsion travels outside the set, because the expelled node can no longer
   read the set. The node that signs it with
@@ -140,8 +140,7 @@ tokens:
 ### One call
 
 [`user.bootstrap`](../protocols/user/ops/user.bootstrap.md) signs the claim
-contract from the user to the node, a Membership with the ManageSwarm and
-ManageUserData permits, activates the Membership and issues an access token for
+contract from the user to the node, a Membership with the swarm manager role, activates the Membership and issues an access token for
 the user. It answers a
 [`mod.user.bootstrap_result`](../protocols/user/types/mod.user.bootstrap_result.md).
 The token authenticates the claiming app as the user, and its holder can ask
@@ -222,8 +221,8 @@ issues the Membership itself when the join asks for no power or for
    [`user.carry_join`](../protocols/user/ops/user.carry_join.md).
 2. The carrier files entries in SwarmState, all signed with its node key: a
    join request, which stays answerable for 1 hour, and a proposal of the
-   Membership that answers it, a contract to the new node that carries the member
-   permit and one permit for each power asked for, issued by the user, or by the
+   Membership that answers it, a contract to the new node that carries the swarm member
+   clause and the clause of the highest power asked for, issued by the user, or by the
    carrier when it is a manager node. The new node reads the carrier's own
    membership first, which names the user (a carrier that a manager node
    admitted sends first the Membership of that manager node), then checks the
@@ -267,7 +266,7 @@ $ astral-query user.answer_request -id data1rqceqtcaboxix35pcbnc56b14xkr7q4y8khz
   approves a node-issued one on the carrier, with `-as node`, and the user
   cannot. A signer that did not issue the proposal finds none and
   `user.answer_request` answers `no proposal of the membership that answers the
-  join request`. A node that holds no ManageSwarm is answered `no power` for
+  join request`. A node that does not hold the swarm manager role is answered `no power` for
   `-as node`. The caller may be the user, the node or the manager. It answers
   `not permitted` to a query over a link, to a query from an MCP agent and to a
   caller other than the node, the user and the manager.
@@ -414,7 +413,7 @@ format, and a swarm made before a change below is made again. Four changes
 break a swarm that came before them.
 
 * **Tiered memberships.** Before them a claim signed a contract that carried a
-  swarm membership permit and no tier permit. A node with such an active
+  swarm membership clause and no tier clause. A node with such an active
   contract finds that it is not a membership, logs `invalid active contract in
   store, clearing` and clears it. The node is `unclaimed`. The node that holds
   the user's words claims again once with `user.bootstrap` and the same words,
@@ -433,8 +432,8 @@ break a swarm that came before them.
   then claims it again with `user.bootstrap -key`. A key that signs the hash,
   such as a software key the node holds, is not affected.
 * **Powers in the Membership instead of tiers.** Before them a claim signed one
-  contract with the permit `privileged`, and a join asked for a tier. The
-  permits `trusted` and `privileged` no longer exist, and nothing converts them:
+  contract with the tier `privileged`, and a join asked for a tier. The
+  tiers `trusted` and `privileged` no longer exist, and nothing converts them:
   a node whose active contract carries one finds that it is not a Membership,
   logs `invalid active contract in store, clearing` and clears it, and a
   SwarmState entry of that kind is left out of the copy. The node is
@@ -442,10 +441,10 @@ break a swarm that came before them.
   `user.bootstrap` and the same words, which signs the Membership with both
   powers, and every other node of the swarm then joins through it
   with `user.join`, naming with `-powers` the powers it needs. The tier
-  `privileged` needed ManageSwarm and ManageUserData together, so ask for both
-  to get a node as it was. A node whose contract carries the old `member`
-  permit holds a Membership and no power: the user signs it a separate
-  contract that carries a power permit, or it asks for the powers when it joins
+  `privileged` needed the swarm manager and trusted member roles together, so ask for
+  `manage_swarm` to get a node as it was. A node whose contract carries the old `member`
+  tier holds a Membership and no power: the user signs it a separate
+  contract that carries a power's clause, or it asks for the powers when it joins
   again once its Membership has expired.
 
 A node updated across several of these changes at once is claimed again once.
@@ -465,7 +464,7 @@ A node updated across several of these changes at once is claimed again once.
 | `user.join`: `route not found` | The new node knows no route to the carrier, and found none through `nearby` within 3 seconds. | Open a link from the carrier with `nodes.new_link` ([The route between the nodes](#the-route-between-the-nodes)). |
 | `user.join`: `request expired` | The user did not answer within the hour. | Call `user.join` again. |
 | `user.join`: `identity expelled from swarm` or `too many open join requests` | The carrier refuses the join. | Join through another member, or ask the user. |
-| `user.answer_request`: `no power` | The signer that `as` names may not approve the request. | Answer a user-issued join with `-as user`, and a join that this node issued with `-as node` on a node that holds ManageSwarm. |
+| `user.answer_request`: `no power` | The signer that `as` names may not approve the request. | Answer a user-issued join with `-as user`, and a join that this node issued with `-as node` on a node that holds the swarm manager role. |
 | `user.answer_request`: `not permitted` | The query came over a link or from an MCP agent, or its caller is not the node, the user or the manager. | Call it on the node, as the user or the manager. |
 | `user.answer_request`: `joiner has not signed its membership` | The new node has not signed the proposal of its Membership, yet. | Wait for the new node, or have it call `user.join` again. |
 | `user.answer_request`: `node is already a swarm member` | The new node holds a Membership in force, and a join never changes its powers while it does. | Decline the request. The node can join again with other powers once its Membership expires, 365 days after its join request was filed. An expelled node never joins again. |

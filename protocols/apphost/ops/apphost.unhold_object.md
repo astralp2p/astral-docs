@@ -3,6 +3,10 @@
 Release the calling app's hold on an object. Local-only — a query from the
 network is answered `origin not allowed: network`.
 
+The operation asks no action: it deletes only the caller's own holds, and a release
+only lowers retention, so a caller that may no longer hold objects still releases the
+holds it has.
+
 ## Arguments
 
 * id (object_id.sha256) – The object whose hold should be released. When omitted the op enters batch mode and reads object IDs from the input stream.

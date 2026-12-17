@@ -5,13 +5,13 @@ Local-only — a query from the network is answered `origin not allowed: network
 
 After accepting the query, the operation reads one
 [`mod.apphost.register_request`](../types/mod.apphost.register_request.md) from
-the channel. The request carries the name the app gives itself, `Name`, and two optional asks, `Vfs` and `Evaluator`. The request asks for no permits: the app holds only the hosted_app contract this node issues it, and asks for other permits with [`apphost.request_contract`](apphost.request_contract.md).
+the channel. The request carries the name the app gives itself, `Name`, and two optional asks, `Vfs` and `Evaluator`. The request asks for no clauses: the app holds only the hosting contract this node issues it, which carries the [`mod.apphost.hosted_identity_role`](../types/mod.apphost.hosted_identity_role.md) role and nothing else, and asks for grantable actions with [`apphost.request_contract`](apphost.request_contract.md).
 
 The operation files a `mod.apphost.signed_register_identity_request` that this node signs. The request names this node as `FiledBy` and holds `Name`, the web origin of the caller (empty for a local IPC caller), the asks, and a `Timeout` 1 hour after the time of filing. The node verifies neither `Name` nor the origin: they are display fields for the approver.
 
-Auth allows the approval of the request ([`user.answer_request`](../../user/ops/user.answer_request.md)) to the user and to every node that holds [ManageSwarm](../../user/types/mod.user.manage_swarm_action.md). It allows this node to approve its own request only while `register_self_approve` is on in the `apphost` module's configuration; the setting is off by default. A node that holds ManageSwarm approves the registrations that reach it on its own, and a node with the setting on approves its own. A decline that this node or the swarm user issued stops that automatic approval. Otherwise the registration waits for an approval with `user.answer_request` on a node that may give it. A decline does not end the wait: the request's `Timeout` does, and the operation then answers `registration declined`.
+The operation asks no action of the caller: an approval decides the registration. Auth allows the approval of the request ([`user.answer_request`](../../user/ops/user.answer_request.md)) by asking [`mod.apphost.approve_app_registration_action`](../types/mod.apphost.approve_app_registration_action.md) of the signer. The node's user and every holder of the [swarm manager](../../user/types/mod.user.swarm_manager_role.md) role pass it. It allows this node to approve its own request only while `register_self_approve` is on in the `apphost` module's configuration; the setting is off by default. A node that holds the swarm manager role approves the registrations that reach it on its own, and a node with the setting on approves its own. A decline that this node or the swarm user issued stops that automatic approval. Otherwise the registration waits for an approval with `user.answer_request` on a node that may give it. A decline does not end the wait: the request's `Timeout` does, and the operation then answers `registration declined`.
 
-Once an approval stands, this node mints the app: it generates the keypair of the new identity, signs the hosted_app contract from this node to the app, which names the request as `RequestID`, and stores the key and the contract. The contract is the result of the request. The operation then issues an access token of the new identity, valid for 10 years, and answers it.
+Once an approval stands, this node mints the app: it generates the keypair of the new identity, signs the hosting contract from this node to the app, which names the request as `RequestID`, and stores the key and the contract. The contract is the result of the request. The operation then issues an access token of the new identity, valid for 10 years, and answers it.
 
 On a node that no user has claimed, the operation files no request. SwarmState admits no entry there. The node mints the app at once when auth allows this node to approve a registration that names no request, which holds on an unclaimed node while `register_self_approve` is on. Otherwise the operation answers `registration declined: this node is unclaimed and register_self_approve is off`. The contract of an app minted before the claim stays out of SwarmState, also once the node is claimed, so the siblings never learn that app. A claimed node adds the contract of every app it mints to SwarmState.
 
@@ -38,7 +38,7 @@ request turn this off, and both are on when absent:
 * `Vfs` false creates no VFS, and `Evaluator` then has no effect.
 * `Evaluator` false creates the VFS with an empty evaluator.
 
-Creating the VFS and naming its evaluator need no permit. A
+Creating the VFS and naming its evaluator ask no action. A
 failure to create the VFS or to name its evaluator answers an `error_message`
 and no token, though the identity, its contract and its token exist by then. An app registered with
 the defaults serves `vfs.authorize`; an app that does not registers with
@@ -52,9 +52,9 @@ manager app without a request and without a VFS.
 * out (string8) – Output format.
 * nonce (string) – Binds the call to its registration request, as described above. At least 128 random bits; a nonce shorter than 26 characters is refused. Without it, the call never re-attaches.
 
-The registration travels as the channel's single input object. The arguments
-`name`, `grant_permits` and `contract_permits` are removed. A query that names
-one is answered `unknown argument: <name>`, and no request is filed.
+The registration travels as the channel's single input object, with the name and the asks in it,
+not in arguments. A query that names an argument other than `in`, `out` and `nonce`, `name`
+among them, is answered `unknown argument: <name>`, and no request is filed.
 
 A channel that closes before the input object arrives receives no answer, and
 no request is filed. `astral-query` keeps the channel open after stdin ends
@@ -68,7 +68,7 @@ The operation returns one of:
 * An `error_message` object reading `nonce shorter than 26 characters` if
   `nonce` is not empty and shorter than 26 characters. No request is filed.
 * An `error_message` object reading `unknown argument: <name>` if the query
-  names `name`, `grant_permits` or `contract_permits`.
+  names an argument other than `in`, `out` and `nonce`.
 * An `error_message` object reading `unexpected object: <type>` if the input
   object is not a `mod.apphost.register_request`, for example
   `unexpected object: eos` for an `eos`.

@@ -76,7 +76,7 @@ link. A linked peer that holds no grant reaches these operations:
   `gateway.node_route` naming the node itself, and
   [`user.contract`](../protocols/user/ops/user.contract.md). On a claimed node
   `user.contract` answers the active contract. The contract names the user.
-  Its permits show whether the node is a management node
+  Its clauses show whether the node is a management node
   ([user](../protocols/user/README.md)). Its expiry, by default 365 days after
   the contract was made, shows when the user claimed or adopted the node.
   Before the claim `user.contract` answers `no active contract`.
@@ -90,7 +90,7 @@ link. A linked peer that holds no grant reaches these operations:
   the membership in SwarmState, at most 4 open requests for one peer and 64 in
   all, and the peer holds a membership only when the user approves the request
   ([User and Swarm, Joining a swarm](user-and-swarm.md#joining-a-swarm)). A swarm member passes the checks that admit the user's nodes, such
-  as [`mod.auth.admin_network_action`](../protocols/auth/types/mod.auth.admin_network_action.md).
+  as [`mod.nodes.resolve_endpoints_action`](../protocols/nodes/types/mod.nodes.resolve_endpoints_action.md).
 
 Every other operation refuses a network caller, or requires an authorization
 that the peer fails under the default config.
@@ -110,19 +110,18 @@ in `nearby.yaml` is `false`.
 ## Endpoint exchange
 
 A node's endpoints, and the endpoints it stores for other nodes, are private
-to its user's swarm. This section is read from astrald source at commit
-`5b64abb0`.
+to its user's swarm.
 [`nodes.resolve_endpoints`](../protocols/nodes/ops/nodes.resolve_endpoints.md)
 answers only a holder of
-[`mod.auth.admin_network_action`](../protocols/auth/types/mod.auth.admin_network_action.md):
-the user identity, the node itself, a current node member of the swarm, or an
-identity the action is delegated to. A node pulls a peer's endpoints when the
+[`mod.nodes.resolve_endpoints_action`](../protocols/nodes/types/mod.nodes.resolve_endpoints_action.md):
+the user identity, the node itself, or a current node member of the swarm.
+No contract delegates the action to an outsider. A node pulls a peer's endpoints when the
 first link with the peer forms only when the peer is a member of its own
 swarm. A link with a node outside the swarm, such as a node of another user, a
 gateway the user never adopted or a hosting node, therefore stores no
 endpoints on either side.
 
-Three operator paths make a node outside the swarm reachable:
+Two operator paths make a node outside the swarm reachable:
 
 * **A manual row.**
   [`nodes.add_endpoint`](../protocols/nodes/ops/nodes.add_endpoint.md), on
@@ -131,17 +130,6 @@ Three operator paths make a node outside the swarm reachable:
   again before it lapses and after the outsider's address changes. The node
   gives no notice before the row lapses, and a lapsed row resolves to no
   endpoint.
-* **A delegated `mod.auth.admin_network_action`.** A contract chain from the
-  user that grants the action to the outsider's identity
-  ([Holders](../protocols/auth/types/mod.auth.admin_network_action.md#holders))
-  admits the outsider to `nodes.resolve_endpoints` on a node that holds the
-  chain. The outsider reads the node's endpoints and stores them on its own
-  side with `nodes.add_endpoint`; nothing pulls them for it.
-  **Warning:** the permit grants every operation the action gates, not only
-  endpoint reads. The outsider can list the node's links and sessions, open
-  and close links, migrate sessions, add endpoints, punch NAT holes, open and
-  close ephemeral listeners, and switch NAT traversal off. A permit for the action
-  carries no constraints that narrow it.
 * **Visible nearby on a shared LAN.** A node in nearby mode `1` (Visible)
   broadcasts its node identity in a public profile. A node of any user on the
   same IPv4 link verifies the status and resolves the node at the status's

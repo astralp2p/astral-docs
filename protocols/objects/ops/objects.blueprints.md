@@ -2,10 +2,7 @@
 
 Stream every registered type name in dependency order: compile-time prototypes first, then runtime blueprints topologically sorted by reference. Each name is sent as a `string8` object; the stream is terminated by an `eos` object.
 
-The caller must hold
-[`mod.auth.use_blueprints_action`](../../auth/types/mod.auth.use_blueprints_action.md).
-The operation answers an `error_message` reading `not permitted` when the caller
-is not authorized.
+The caller must hold [`mod.objects.read_blueprint_action`](../types/mod.objects.read_blueprint_action.md); the action names no type. The node's user, the node and a holder of the [hosted identity](../../apphost/types/mod.apphost.hosted_identity_role.md) role pass it: an app the node hosts, through its hosting contract, and every swarm member. No contract carries it. The operation answers an `error_message` reading `not permitted` when the caller is not authorized.
 
 ## Arguments
 

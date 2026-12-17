@@ -2,10 +2,9 @@
 
 Stream the raw bytes of an object. Unlike most ops, the response body is the object payload itself rather than a stream of typed objects.
 
-The caller must hold
-[`mod.auth.see_objects_action`](../../auth/types/mod.auth.see_objects_action.md).
-The query is rejected before any repository is opened when the caller is not
-authorized, and a refused caller receives no bytes.
+The caller must hold [`mod.objects.read_object_action`](../types/mod.objects.read_object_action.md) for the object named by `id` and the repository named by `repo`. The node's user, the node and a holder of the [swarm trusted member](../../user/types/mod.user.swarm_trusted_member_role.md) role, which a [swarm manager](../../user/types/mod.user.swarm_manager_role.md) also holds, pass it. A VFS identity passes it for an object its VFS holds. Any other identity passes it only through a signed contract that carries the action. The query is rejected before any repository is opened when the caller is not authorized, and a refused caller receives no bytes.
+
+Without `repo`, the node also asks [`mod.objects.register_finder_action`](../types/mod.objects.register_finder_action.md) for each external finder, as the finder, before it routes the read to it. A finder that does not pass is removed and is not asked.
 
 ## Arguments
 

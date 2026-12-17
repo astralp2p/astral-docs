@@ -2,7 +2,7 @@
 
 Answer the entry at a path of a VFS.
 
-The caller must hold [`mod.vfs.read_action`](../types/mod.vfs.read_action.md) for the VFS, unless the caller is the VFS identity, the node's user, the node or the node's [manager](../../sys/README.md#manager). The operation answers an `error_message` reading `not permitted` before it looks up the VFS when the caller is not authorized.
+The caller must hold [`mod.vfs.read_action`](../types/mod.vfs.read_action.md) for the VFS named by `vfs` and the path named by `path`. The VFS identity, the node's user, the node, the node's [manager](../../sys/README.md#manager) and a holder of the [swarm trusted member](../../user/types/mod.user.swarm_trusted_member_role.md) role, which a [swarm manager](../../user/types/mod.user.swarm_manager_role.md) also holds, pass it. Any other caller needs a signed contract whose clause lists the VFS, or a yes from the VFS's [evaluator](../README.md#evaluator). The operation answers an `error_message` reading `not permitted` before it looks up the VFS when the caller is not authorized.
 
 ## Arguments
 

@@ -9,10 +9,12 @@ answered `origin not allowed: <origin>` before a contract is read. A command of 
 [`shell.shell`](../../shell/ops/shell.shell.md) session carries the session's origin,
 with the session's identity as the caller.
 
-Each party of each contract passes the signer rule of
-[`crypto.sign_hash`](../../crypto/ops/crypto.sign_hash.md): the party is the
-caller and is not the node, or the caller is another identity that holds
-[`mod.auth.sudo_action`](../types/mod.auth.sudo_action.md) for the party. The
+The operation asks no action of its own. It asks the signer rule of
+[`crypto.sign_hash`](../../crypto/ops/crypto.sign_hash.md) for each party of each
+contract: the party is the caller and is not the node, or the caller is another identity
+for which [`mod.shell.sudo_action`](../../shell/types/mod.shell.sudo_action.md) is allowed
+for the party. The node allows that action to an identity for itself alone and no contract
+carries it, so only the external authority can allow a caller to sign for another party. The
 issuer is checked first, then the subject. A refused issuer answers
 `authorize issuer: ` followed by the reason. A refused subject answers
 `authorize subject: ` followed by the reason. The reason is
@@ -24,6 +26,11 @@ No contract passes without the signer rule, the node's own session included.
 The node signs the claim contract of [node setup](../../../topics/node-setup.md)
 inside [`user.bootstrap`](../../user/ops/user.bootstrap.md), with the user's key
 and its own, and never through this operation.
+
+The operation signs the clauses as the caller wrote them. A clause is valid only as a role at
+`Delegation` 0 or as a grantable action ([auth, Kinds of type](../README.md#kinds-of-type)); a
+contract with any other clause is refused when the node validates it and when it indexes it, so a
+contract that carries one grants nothing.
 
 An authorized contract is signed as the issuer, then as the subject. The node
 must hold the private keys of both parties. A missing issuer key fails with:
@@ -59,7 +66,7 @@ Otherwise the operation returns, per input, one of:
 ## Examples
 
 ```shellsession
-$ echo '{"Type":"mod.auth.contract","Object":{"Issuer":"...","Subject":"...","Permits":[{"Action":"mod.user.see_swarm_action"}],"ExpiresAt":"2027-05-27T12:00:00+02:00"}}' \
+$ echo '{"Type":"mod.auth.contract","Object":{"Issuer":"...","Subject":"...","Clauses":[{"Type":"mod.objects.read_object_action","Delegation":0}],"ExpiresAt":"2027-05-27T12:00:00+02:00"}}' \
     | astral-query -eos auth.sign_contract -in json -out json
 {"Type":"mod.auth.signed_contract","Object":{...}}
 {"Type":"eos","Object":null}

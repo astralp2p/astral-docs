@@ -4,13 +4,18 @@ Hand a hole out of the local pool through a two-phase lock-then-take handshake. 
 
 When `identity` is omitted, the peer of the hole calls the responder side, and
 the caller must hold
-[`mod.nodes.connect_action`](../../nodes/types/mod.nodes.connect_action.md).
+[`mod.nat.traverse_action`](../types/mod.nat.traverse_action.md), which a holder of the
+[swarm member](../../user/types/mod.user.swarm_member_role.md) role passes.
 When `identity` is set, the node starts the exchange itself, and the caller must
-hold
-[`mod.auth.admin_network_action`](../../auth/types/mod.auth.admin_network_action.md)
-instead. The operation answers an `error_message` reading `not permitted` before
-`identity` is resolved and before any hole leaves the pool when the caller is
-not authorized.
+hold [`mod.nat.punch_action`](../types/mod.nat.punch_action.md) instead, which
+the node's user and the node pass. The operation answers an `error_message`
+reading `not permitted` before `identity` is resolved and before any hole leaves
+the pool when the caller is not authorized.
+
+The responder side admits every swarm member, and only the peer of the hole takes
+it. The node removes the hole named by `pair` from its pool, and when the caller
+is neither the active nor the passive identity of that hole, the operation puts
+the hole back and answers `not permitted`.
 
 ## Arguments
 
@@ -20,7 +25,7 @@ not authorized.
 ## Returned objects
 
 The operation returns one of:
-* An `error_message` object if the hole does not exist, is busy, `identity` cannot be resolved, or the handshake fails.
+* An `error_message` object if the caller is not authorized, the hole does not exist, is busy, `identity` cannot be resolved, or the handshake fails.
 * An `ack` object when `identity` was set and the hole was locked successfully.
 * A single `nat.hole` object when `identity` was omitted and the responder handshake completed. In the responder role the node also exchanges `nat.consume_hole_signal` control messages with the caller over the channel.
 

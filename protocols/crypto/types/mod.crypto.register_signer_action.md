@@ -12,7 +12,8 @@ The node verifies every signature a holder returns.
 The user and the node are allowed any key. The node's
 [manager](../../sys/README.md#manager) is allowed any key while the node is `unclaimed`: in
 key mode of [`user.bootstrap`](../../user/ops/user.bootstrap.md), a binding of the user's
-key signs the claim. The rule ends with the claim. The operation checks the action
+key signs the claim. The rule ends with the claim. After the claim, no app holds the action
+without the external authority: the action is not grantable, so a contract never carries it. The operation checks the action
 at admission only, so a binding opened before the claim serves until its
 channel closes.
 

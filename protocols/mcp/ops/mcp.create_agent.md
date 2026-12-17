@@ -5,8 +5,10 @@ its access token. Mailbox creation follows
 [`messaging.create_mailbox`](../../messaging/ops/messaging.create_mailbox.md).
 [`mcp.list_agents`](mcp.list_agents.md) can recover the token later.
 
-Requires
-[`mod.auth.admin_manage_apps_action`](../../auth/types/mod.auth.admin_manage_apps_action.md).
+The caller must hold [`mod.mcp.manage_agent_action`](../types/mod.mcp.manage_agent_action.md).
+The node's user, the node and the node's [manager](../../sys/README.md#manager) hold it. The
+manager holds it for a query that originates on this node only; a node that holds the swarm
+manager role does not hold it.
 A network query is answered `origin not allowed: network` before authorization;
 a denied caller is answered `not permitted`. If storing the agent record fails,
 the node attempts to delete the new mailbox. Cleanup failure is logged; the

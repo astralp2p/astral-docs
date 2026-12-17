@@ -1,12 +1,17 @@
 # messaging.create_mailbox
 
 Create a mailbox with a fresh identity, optional alias, apphost token, and
-two signed contracts from this node: the identity's hosted_app contract and
-its mailbox hosting contract. The node holds the identity's key. This
+two signed contracts from this node: the identity's hosting contract, which
+carries [`mod.apphost.hosted_identity_role`](../../apphost/types/mod.apphost.hosted_identity_role.md),
+and its mailbox hosting contract, which carries
+[`mod.messaging.hosted_mailbox_role`](../types/mod.messaging.hosted_mailbox_role.md). The node holds the identity's key. This
 creates a messaging participant, not a node user or a node claim.
 
-Requires
-[`mod.auth.admin_manage_apps_action`](../../auth/types/mod.auth.admin_manage_apps_action.md).
+The caller must hold
+[`mod.messaging.manage_mailbox_action`](../types/mod.messaging.manage_mailbox_action.md).
+The node's user, the node and the node's [manager](../../sys/README.md#manager) hold it, the
+manager for a query that originates on this node only; a node that holds the swarm manager
+role does not hold it.
 A `network` or `mcp` query is answered `origin not allowed: <origin>` before
 authorization; a denied caller is answered `not permitted`. [Mailbox
 Hosting](../../../topics/mailbox-hosting.md#hosting) defines the contracts and

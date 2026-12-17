@@ -44,11 +44,11 @@ A receiving node checks in this order:
    the node does not take it as a send path: it is answered
    `origin not allowed: network`, whether the target is hosted here or
    elsewhere. A holder of an app's token on another host therefore cannot
-   deliver mail without `send_action`, as the same token over IPC or
+   deliver mail without `send_message_action`, as the same token over IPC or
    WebSocket cannot.
 3. **Hosting:** an unhosted target returns `route_not_found`.
 4. **Admission:** a receipt needs no action; a message requires
-   [`receive_action`](../protocols/messaging/types/mod.messaging.receive_action.md).
+   [`receive_message_action`](../protocols/messaging/types/mod.messaging.receive_message_action.md).
    Denial answers the delivery with an `error_message` reading `not admitted`.
 
 The node reads the one object a refused query carries before it answers the

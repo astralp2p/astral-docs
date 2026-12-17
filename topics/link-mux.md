@@ -409,8 +409,9 @@ knows on whose behalf it is acting and to whom.
 
 The relaying node **authorizes** the relay before forwarding: unless the wrapped
 `CallerID` is the peer that sent the frame, the peer must host the `CallerID`:
-the node holds an active `mod.apphost.hosted_app_action` contract whose issuer
-is the peer and whose subject is the `CallerID`.
+the node holds an active hosting contract, one that carries a clause for
+`mod.apphost.hosted_identity_role`, whose issuer is the peer and whose subject is
+the `CallerID`.
 A `claimed` node also requires the peer to be a current member of its
 [*Local Swarm*](../core-definitions/local-swarm.md), and checks that first
 ([App Routing](app-routing.md#authorizing-the-relay)).
@@ -419,9 +420,9 @@ authorize yet waits up to 5 s for a contract that permits it, since SwarmState
 can deliver that contract after the frame. A node that is not `claimed` never
 waits, and no node waits when the wrapped `CallerID` is its user, the node
 itself or a member of its Local Swarm: no contract that permits such a relay
-can arrive. No node waits either when it already holds a hosted_app contract
+can arrive. No node waits either when it already holds a hosting contract
 that the peer issued to the wrapped `CallerID`, active or expired: that
-contract already arrived, so a wait would end in the same refusal. A hosted_app
+contract already arrived, so a wait would end in the same refusal. A hosting
 contract that another node issued to the `CallerID` does not end the wait. A node that does not wait still delivers a relay that a
 contract it already holds permits
 ([App Routing](app-routing.md#authorizing-the-relay)).

@@ -2,9 +2,9 @@
 
 Set or remove an alias for an identity.
 
-The caller must hold
-[`mod.auth.configure_node_state_action`](../../auth/types/mod.auth.configure_node_state_action.md),
-for removing an alias as well as setting one. The operation answers an
+The caller must hold [`mod.dir.set_alias_action`](../types/mod.dir.set_alias_action.md), for
+removing an alias as well as setting one. The node's user, the node and the node's
+[manager](../../sys/README.md#manager) hold it. A node that holds the swarm manager role does not. The operation answers an
 `error_message` reading `not permitted` before any alias is written when the
 caller is not authorized.
 

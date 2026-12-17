@@ -2,10 +2,7 @@
 
 Delete an object (or a stream of objects) from a repository.
 
-The caller must hold
-[`mod.auth.admin_objects_action`](../../auth/types/mod.auth.admin_objects_action.md).
-The operation answers an `error_message` reading `not permitted` before the
-repository is looked up when the caller is not authorized.
+The caller must hold [`mod.objects.delete_object_action`](../types/mod.objects.delete_object_action.md) for the object named by `id` and the repository named by `repo`; when the ids are streamed, the action names no object. The node's user and the node pass it. No role backs it and no contract carries it. The operation answers an `error_message` reading `not permitted` before the repository is looked up when the caller is not authorized.
 
 ## Arguments
 

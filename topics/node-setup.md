@@ -94,21 +94,23 @@ The app calls
 [`sys.register_manager`](../protocols/sys/ops/sys.register_manager.md)
 on a `fresh` node, from a local session. It sends one
 [`mod.sys.register_manager_request`](../protocols/sys/types/mod.sys.register_manager_request.md):
-its name, and the permits it asks for in a contract from the node, which pass
-the permit check of [apphost, Permits](../protocols/apphost/README.md#permits).
+its name, and the clauses it asks for in a contract from the node, which pass
+the clause check of [apphost, Clauses](../protocols/apphost/README.md#clauses).
+A clause names a grantable action, so a manager that must act beyond its
+[appointed powers](../protocols/sys/README.md#manager) asks for one of those.
 The request leaves `Policies` empty: the manager answers no question for the
 node, and a request that names one is refused with `policies are removed: send
 no Policies`.
 
 ```shellsession
-$ echo '{"Type":"mod.sys.register_manager_request","Object":{"Name":"setup","ContractPermits":[{"Action":"mod.auth.admin_network_action"}]}}' \
+$ echo '{"Type":"mod.sys.register_manager_request","Object":{"Name":"setup","ContractPermits":[{"Type":"mod.objects.read_object_action"}]}}' \
     | astral-query sys.register_manager -in json -out json
 {"Type":"apphost.access_token","Object":{"Identity":"03864ef0...","Token":"k7m2q5x9r3v4n8p1","ExpiresAt":"2036-05-25T12:00:00+02:00"}}
 ```
 
 The node then:
 
-1. checks the request: valid permits, and an empty `Policies`;
+1. checks the request: valid clauses, and an empty `Policies`;
 2. creates the app identity as `apphost.register` does, with no registration
    request: a fresh node has no user and no swarm to file one in, and is its
    own authority, so it signs the manager's contract itself;
@@ -130,14 +132,15 @@ distribution appoints its manager before it starts anything else.
   open a binding for the user's key, such as a Coldcard's, while the node is
   unclaimed.
 * Change any tree value: the manager holds
-  [`mod.auth.configure_node_state_action`](../protocols/auth/types/mod.auth.configure_node_state_action.md),
-  also after the claim.
+  [`mod.tree.write_action`](../protocols/tree/types/mod.tree.write_action.md),
+  also after the claim, and sets aliases with
+  [`mod.dir.set_alias_action`](../protocols/dir/types/mod.dir.set_alias_action.md).
 * Serve operations on the `unclaimed` node, since the default gate admits
   `apphost.bind` and `apphost.register_handler` there.
 
 The manager answers no request by its role. A join is answered by the user, or
-by a carrier that holds ManageSwarm for a join it issued, and an app
-registration by the user or a node that holds ManageSwarm, or by the host itself
+by a carrier that holds the swarm manager role for a join it issued, and an app
+registration by the user or a node that holds the role, or by the host itself
 when `register_self_approve` is on
 ([Node Policies, Answering requests](node-policies.md#answering-requests)).
 
@@ -156,8 +159,8 @@ Claiming makes a user the node's owner. The user signs a contract that says
   Coldcard, and signs the claim there.
 * **An existing swarm.** The node asks a member of the swarm to carry it in, and
   the user approves on a node that can sign with the user key, or a carrier that
-  holds ManageSwarm approves with its own key a join for no power or for
-  ManageUserData. No words are typed on the new node.
+  holds the swarm manager role approves with its own key a join for no power or for
+  the swarm trusted member role. No words are typed on the new node.
 
 The first three run as one call,
 [`user.bootstrap`](../protocols/user/ops/user.bootstrap.md), which answers an
@@ -203,7 +206,7 @@ configuration chooses between them.
   not have to bring up a manager first. Its configuration opens every
   operation on a `fresh` node and lets a session without a token claim. A test
   whose apps register before the claim, or whose node has a Membership only and no
-  node that holds ManageSwarm answers, sets `register_self_approve` for that node alone.
+  node that holds the swarm manager role answers, sets `register_self_approve` for that node alone.
 
 [Node Policies, Distribution and test configuration](node-policies.md#distribution-and-test-configuration)
 shows both configurations.
@@ -310,7 +313,7 @@ $ astral-query mcp.create_agent -alias agent -out json
 ```
 
 The agent's token reaches `.spec`, `apphost.whoami` and the operations every
-identity may call. A further action is a permit the agent asks the swarm for
+identity may call. A further action is a grantable action the agent asks the swarm for
 with [`apphost.request_contract`](../protocols/apphost/ops/apphost.request_contract.md).
 The agent never needs the user's token, the manager's token or the words.
 

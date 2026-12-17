@@ -4,7 +4,7 @@ Make this node and the node `identity` names meet through SwarmState. The two no
 
 `user.introduce` is for two members of one swarm that no member links yet, such as two nodes that share no peer. A node without an active contract enters through [`user.join`](user.join.md) or [`user.adopt`](user.adopt.md) ([Joins](../README.md#joins)). A node claimed again with the user's words holds an active contract: the user key, which that node holds, signed its new membership. `user.introduce` on that node for a member, or on a member for that node, takes the node into the swarm, because a membership the user key issued rests on the user ([user, Admission](../README.md#admission)).
 
-The caller must hold [`mod.user.admin_swarm_action`](../types/mod.user.admin_swarm_action.md) over `identity`, and the user must not have expelled the caller. The user holds the action, and an identity holds it only through a contract chain from the user (no power permit grants it).
+The caller must hold [`mod.user.introduce_node_action`](../types/mod.user.introduce_node_action.md) for `identity`, and the user must not have expelled the caller. The action is passed for the user alone.
 
 The operation answers only a query that did not arrive over a link: a query of origin `network` is answered `origin not allowed: network`. A swarm member that relays the query as the user could otherwise make this node link and sync with any node.
 
