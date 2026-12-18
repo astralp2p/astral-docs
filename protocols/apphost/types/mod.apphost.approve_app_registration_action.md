@@ -17,13 +17,13 @@ it:
 * The user and every node that holds the
   [swarm manager](../../user/types/mod.user.swarm_manager_role.md) role.
 * The hosting node itself, for a request it filed,
-  while `register_self_approve` is on in its configuration. The setting is off
+  while `register_auto_approve` is on in its configuration. The setting is off
   by default. On a node that no user has claimed, SwarmState holds no request, so
   the action names none, and the node passes while the setting is
   on. This node passes its self-approval on to nobody.
 
 A signer that holds the action approves with `user.answer_request`. Only the
-host approves with no answer: a request it filed, while `register_self_approve`
+host approves with no answer: a request it filed, while `register_auto_approve`
 is on. No other node approves a registration on its own, a holder of the swarm
 manager role included.
 

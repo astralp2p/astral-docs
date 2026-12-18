@@ -77,7 +77,7 @@ page.
 | [`apphost.hold_object`](ops/apphost.hold_object.md) | [`mod.apphost.hold_object_action`](types/mod.apphost.hold_object_action.md) | the user, the node; no app |
 | [`apphost.request_contract`](ops/apphost.request_contract.md), [`apphost.raise_app_request`](ops/apphost.raise_app_request.md) | [`mod.apphost.hosted_identity_role`](types/mod.apphost.hosted_identity_role.md) | the node, a swarm member, an identity its host issued a hosting contract |
 | [`apphost.hosts`](ops/apphost.hosts.md) | [`mod.user.see_swarm_action`](../user/types/mod.user.see_swarm_action.md) | the user, the node, a swarm member |
-| [`apphost.register`](ops/apphost.register.md) | nothing of the caller; the approval asks [`mod.apphost.approve_app_registration_action`](types/mod.apphost.approve_app_registration_action.md) of the signer | the user, a holder of the swarm manager role, the node while `register_self_approve` is on |
+| [`apphost.register`](ops/apphost.register.md) | nothing of the caller; the approval asks [`mod.apphost.approve_app_registration_action`](types/mod.apphost.approve_app_registration_action.md) of the signer | the user, a holder of the swarm manager role, the node while `register_auto_approve` is on |
 | [`apphost.unhold_object`](ops/apphost.unhold_object.md), [`apphost.list_held_objects`](ops/apphost.list_held_objects.md), [`apphost.whoami`](ops/apphost.whoami.md) | nothing: each reads or deletes the caller's own rows | |
 
 ## Contract requests
@@ -98,7 +98,7 @@ never signs for a request another node filed.
 A registration asks for no clauses. [`apphost.register`](ops/apphost.register.md)
 issues the identity and the access token once a registration request is
 approved, and the app asks for actions with `apphost.request_contract`.
-`register_self_approve` in `apphost.yaml` lets the host approve its own apps'
+`register_auto_approve` in `apphost.yaml` lets the host approve its own apps'
 registrations with no `user.answer_request`; it is off by default ([Node Policies](../../topics/node-policies.md#the-switch)).
 No node approves the registration of another host on its own. Every other
 approval is a `user.answer_request` by the user or by a holder of the
