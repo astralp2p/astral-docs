@@ -1,8 +1,7 @@
 # mod.shell.sudo_action
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to
-act as another identity. It is not a grantable action: no contract carries it, and an app never
-requests it. The auth module's authorizer allows the action when the actor and `AsID` are the
+act as another identity. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)). The auth module's authorizer allows the action when the actor and `AsID` are the
 same identity. The sys module adds one row: the node's [manager](../../sys/README.md#manager)
 passes it when `AsID` is this node and the query originates on this node, in every node state.
 The node's other callers, the user included, act as themselves only. A manager that routes a
@@ -21,7 +20,7 @@ own. A signature outlives the node's decision to produce it: it verifies on
 every node for as long as the key lives, so a contract or grant signed under a
 key the caller does not hold is genuine rather than merely accepted.
 
-The authorizer refuses the zero identity as `AsID`. No contract carries the action, so no
+The authorizer refuses the zero identity as `AsID`. No chain root answers the action, so no
 identity acts as another through a grant: the actor acts as itself, and only the manager acts
 as the node, with all the node's authority.
 

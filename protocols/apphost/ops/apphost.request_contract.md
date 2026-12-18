@@ -1,6 +1,6 @@
 # apphost.request_contract
 
-Ask the swarm for clauses for the calling app. Used by an app that this node hosts and that needs a grantable action its hosting contract does not give it. The clauses arrive as a chain of two contracts: one to this node, and one from this node to the app. The operation answers the contract from this node to the app.
+Ask the swarm for clauses for the calling app. Used by an app that this node hosts and that needs an action its hosting contract does not give it. The clauses arrive as a chain of two contracts: one to this node, and one from this node to the app. The operation answers the contract from this node to the app.
 
 The caller must hold the [`mod.apphost.hosted_identity_role`](../types/mod.apphost.hosted_identity_role.md) role, asked for the caller itself: an app holds it through the active hosting contract this node issued. Any other caller, and the node identity, which a local query that carries no identity runs as, is answered `not permitted`. The requester is the identity of the caller. It asks no other action.
 
@@ -10,11 +10,10 @@ A node without a user has no SwarmState and answers an `error_message`. The defa
 
 After accepting the query, the operation reads
 [`mod.auth.clause`](../../auth/types/mod.auth.clause.md) objects from the
-channel until an `eos`. Each clause carries its constraints. The operation sets the `Delegation` of each clause to zero, since the app's contract carries its clauses undelegable. It then checks every clause before it files anything. A clause is valid when it names a [grantable action](../../auth/README.md#kinds-of-type): [`mod.vfs.read_action`](../../vfs/types/mod.vfs.read_action.md), [`mod.vfs.write_action`](../../vfs/types/mod.vfs.write_action.md), [`mod.objects.read_object_action`](../../objects/types/mod.objects.read_object_action.md), [`mod.objects.search_object_action`](../../objects/types/mod.objects.search_object_action.md), [`mod.services.discover_service_action`](../../services/types/mod.services.discover_service_action.md) or [`mod.crypto.register_signer_action`](../../crypto/types/mod.crypto.register_signer_action.md), six in all. The operation refuses a role, since the host issues the roles an app holds, and every action that is not grantable, since no contract carries it.
+channel until an `eos`. Each clause carries its constraints. The operation sets the `Delegation` of each clause to zero, since the app's contract carries its clauses undelegable. It then checks every clause before it files anything. A clause is valid when it names a role or an action the node knows ([auth, Kinds of type](../../auth/README.md#kinds-of-type)). The operation refuses a role, since the host issues the roles an app holds. It does not ask whether an approver can root the clause: only a clause that a [chain root](../../auth/README.md#chain-roots) answers for the approver is ever approved, so an app asks for what the swarm can give it: reads of objects and of any VFS ([`mod.vfs.read_action`](../../vfs/types/mod.vfs.read_action.md), [`mod.objects.read_object_action`](../../objects/types/mod.objects.read_object_action.md), [`mod.objects.search_object_action`](../../objects/types/mod.objects.search_object_action.md)), approved by the user or a swarm manager, and reads and writes of a VFS the approver owns ([`mod.vfs.write_action`](../../vfs/types/mod.vfs.write_action.md)).
 
-* A clause with no type, an unknown type, or constraints that the action refuses is answered `invalid clause: <type>: <detail>`, or `invalid clause: missing type`.
+* A clause with no type, an unknown type, a bare role check, or constraints that the action refuses or does not evaluate is answered `invalid clause: <type>: <detail>`, or `invalid clause: missing type`.
 * A clause for a role is answered `invalid clause: <type>: a role is not requestable`.
-* A clause for an action that is not grantable is answered `invalid clause: <type>: not grantable`.
 
 When a live chain covers the clauses, the operation answers it at once, with no request: a contract from this node to the app that holds each clause and names a request as its `RequestID`, whose parent link is active too. The parent link is a contract to this node, from the user or a swarm member, that names the same request. A node that holds the [swarm manager](../../user/types/mod.user.swarm_manager_role.md) role needs no parent link: it heads the chain of a link it issues.
 
@@ -70,11 +69,11 @@ an `error_message` rather than a rejection.
 
 ## Examples
 
-Discovery of one service, with the chain live:
+Read of one VFS, with the chain live:
 
 ```shellsession
-$ printf '%s\n' '{"Type":"mod.auth.clause","Object":{"Type":"mod.services.discover_service_action","Constraints":[{"Type":"mod.services.discovery_scope","Object":{"Rules":[{"Services":["bitcoin-wallet"],"Nodes":[]}]}}],"Delegation":0}}' '{"Type":"eos","Object":""}' | astral-query apphost.request_contract -in json -out json
-{"Type":"mod.auth.signed_contract","Object":{"Contract":{"Issuer":"0282fee8775757cdd8fda8b220195f5b8611312cd145c5a1a3aa55df210e779b2c","Subject":"03a7c1f5b9d4e62a8f730ce15d2b4a9c11e8d77c3b5f04a6d92e1b8f72c4d3e5a6","Clauses":[{"Type":"mod.services.discover_service_action","Constraints":[{"Type":"mod.services.discovery_scope","Object":{"Rules":[{"Services":["bitcoin-wallet"],"Nodes":[]}]}}],"Delegation":0}],"ExpiresAt":"2027-05-27T12:00:00+02:00","RequestID":"data1..."},"IssuerSig":{"Data":"MEUCIQ...","Scheme":"asn1"},"SubjectSig":{"Data":"MEQCIA...","Scheme":"asn1"}}}
+$ printf '%s\n' '{"Type":"mod.auth.clause","Object":{"Type":"mod.vfs.read_action","Constraints":[{"Type":"identity","Object":"02bef8840eb35ef2ae3c83c07cb5779278904f99cb4103f71e37cc69931ae5e15f"}],"Delegation":0}}' '{"Type":"eos","Object":""}' | astral-query apphost.request_contract -in json -out json
+{"Type":"mod.auth.signed_contract","Object":{"Contract":{"Issuer":"0282fee8775757cdd8fda8b220195f5b8611312cd145c5a1a3aa55df210e779b2c","Subject":"03a7c1f5b9d4e62a8f730ce15d2b4a9c11e8d77c3b5f04a6d92e1b8f72c4d3e5a6","Clauses":[{"Type":"mod.vfs.read_action","Constraints":[{"Type":"identity","Object":"02bef8840eb35ef2ae3c83c07cb5779278904f99cb4103f71e37cc69931ae5e15f"}],"Delegation":0}],"ExpiresAt":"2027-05-27T12:00:00+02:00","RequestID":"data1..."},"IssuerSig":{"Data":"MEUCIQ...","Scheme":"asn1"},"SubjectSig":{"Data":"MEQCIA...","Scheme":"asn1"}}}
 ```
 
 A request that is declined and not answered again:
@@ -86,9 +85,9 @@ $ printf '%s\n' '{"Type":"mod.auth.clause","Object":{"Type":"mod.objects.read_ob
 {"Type":"error_message","Object":"request expired"}
 ```
 
-A clause for an action that is not grantable, here the VFS manager:
+A clause for a role, here the swarm member role:
 
 ```shellsession
-$ printf '%s\n' '{"Type":"mod.auth.clause","Object":{"Type":"mod.vfs.manage_action"}}' '{"Type":"eos","Object":""}' | astral-query apphost.request_contract -in json -out json
-{"Type":"error_message","Object":"invalid clause: mod.vfs.manage_action: not grantable"}
+$ printf '%s\n' '{"Type":"mod.auth.clause","Object":{"Type":"mod.user.swarm_member_role"}}' '{"Type":"eos","Object":""}' | astral-query apphost.request_contract -in json -out json
+{"Type":"error_message","Object":"invalid clause: mod.user.swarm_member_role: a role is not requestable"}
 ```

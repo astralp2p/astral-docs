@@ -1,7 +1,7 @@
 # mod.nearby.see_nearby_action
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to
-list the nodes seen nearby. It is a derived action, not a [grantable action](../../auth/README.md#kinds-of-type): no contract carries it, and a clause that names it is refused when a contract is validated and when it is indexed. An app never requests it.
+list the nodes seen nearby. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
 
 [`nearby.list`](../ops/nearby.list.md) submits it, once, for its caller.
 

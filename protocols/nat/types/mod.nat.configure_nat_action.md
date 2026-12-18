@@ -1,7 +1,7 @@
 # mod.nat.configure_nat_action
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to
-enable and disable NAT traversal on the node. It is a derived action, not a [grantable action](../../auth/README.md#kinds-of-type): no contract carries it, and a clause that names it is refused when a contract is validated and when it is indexed. An app never requests it.
+enable and disable NAT traversal on the node. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
 
 [`nat.set_enabled`](../ops/nat.set_enabled.md) submits it, once, for its caller.
 

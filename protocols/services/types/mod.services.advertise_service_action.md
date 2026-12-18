@@ -1,9 +1,7 @@
 # mod.services.advertise_service_action
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to
-advertise itself as a provider of one service. It is a derived action: it is not a
-[grantable action](../../auth/README.md#kinds-of-type), so no contract carries it and an app never
-requests it.
+advertise itself as a provider of one service. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
 
 [`services.advertise`](../ops/services.advertise.md) asks it once for each name of the binding,
 for the caller. The node asks it again for each name of a binding after the caller's

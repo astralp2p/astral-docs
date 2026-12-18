@@ -1,7 +1,7 @@
 # mod.auth.contract
 
 A grant from one identity (the issuer) to another (the subject), giving
-the subject a set of roles and grantable actions on the issuer's behalf until a given
+the subject a set of roles and actions on the issuer's behalf until a given
 expiry time. A contract on its own carries no signatures; once signed by
 the issuer and the subject it becomes a `mod.auth.signed_contract` and can
 be indexed by the `auth` module. A contract carries authority only when both
@@ -11,7 +11,7 @@ signed it ([Authority](../README.md#authority)).
 
 * Issuer (identity) – Identity granting the clauses.
 * Subject (identity) – Identity receiving the clauses.
-* Clauses ([mod.auth.clause](mod.auth.clause.md)) – List of clauses granted by this contract. A clause names a role, at `Delegation` 0, or a grantable action ([auth, Kinds of type](../README.md#kinds-of-type)).
+* Clauses ([mod.auth.clause](mod.auth.clause.md)) – List of clauses granted by this contract. A clause names a role, at `Delegation` 0, or an action ([auth, Kinds of type](../README.md#kinds-of-type)).
 * ExpiresAt (time) – Time at which the contract stops being active.
 * RequestID (object_id, optional) – Entry ID of the stored request this
   contract answers: a
@@ -37,12 +37,12 @@ grants an action if one of its clauses matches the action's object type and the 
 constraint evaluation (if any) accepts the clause's `Constraints` bundle.
 
 A contract grants only when it has valid signatures of both the issuer and the subject,
-and only as far as the walk from its issuer reaches an authorizer or the external authority
-that allows the role or the action ([auth, Authority](../README.md#authority)). The user's own
+and only as far as the walk from its issuer reaches an authorizer that allows the role, or a
+[chain root](../README.md#chain-roots) that allows the action ([auth, Authority](../README.md#authority)). The user's own
 powers are decided by authorizers of the modules, not by a contract: the user alone expels
 ([`mod.user.expel_node_action`](../README.md#user-and-swarm)) and acts as itself
 ([`mod.shell.sudo_action`](../../shell/types/mod.shell.sudo_action.md)). No contract
-carries either, since neither is a grantable action, and none carries it for the node: the
+carries either, since no chain root answers either, and none carries it for the node: the
 node's manager acts as the node through a row of the sys module. No node relays as the user
 ([App Routing, Reach](../../../topics/app-routing.md#reach)). A contract's
 `RequestID` adds no authority.

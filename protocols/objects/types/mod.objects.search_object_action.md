@@ -1,12 +1,14 @@
 # mod.objects.search_object_action
 
-A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to learn where objects are. It is a [grantable action](../../auth/README.md#kinds-of-type): a contract may carry it, and an app may request it. [`objects.contains`](../ops/objects.contains.md), [`objects.describe`](../ops/objects.describe.md), [`objects.find`](../ops/objects.find.md), [`objects.search`](../ops/objects.search.md) and [`objects.scan`](../ops/objects.scan.md) submit it, once.
+A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to learn where objects are. A contract may carry it, and an app may request it, because the swarm trusted member role is a [chain root](../../auth/README.md#chain-roots) for it. [`objects.contains`](../ops/objects.contains.md), [`objects.describe`](../ops/objects.describe.md), [`objects.find`](../ops/objects.find.md), [`objects.search`](../ops/objects.search.md) and [`objects.scan`](../ops/objects.scan.md) submit it, once.
 
 The action is allowed for the node's user, the node, and a holder of the
 [swarm trusted member](../../user/types/mod.user.swarm_trusted_member_role.md) role, which a
 [swarm manager](../../user/types/mod.user.swarm_manager_role.md) also holds. A VFS identity is
-allowed for an object its VFS holds. Any other identity holds it through a signed
-contract that carries it, issued by an identity that holds it.
+allowed for an object its VFS holds, for itself as the direct caller: it cannot lend the right by a
+contract. Any other identity holds it through a signed contract that carries it, issued by an
+identity that holds it through the swarm trusted member role, such as the user. The node's, the
+user's own and a VFS identity's rows answer for the direct caller alone.
 
 A clause for this action carries no constraints. A clause with a non-empty `Constraints` bundle is
 refused rather than granted in full.

@@ -22,25 +22,25 @@ are removed, and a node answers the requests in SwarmState with
 The operation checks the request before it changes anything:
 
 * Every clause of `ContractPermits` passes the clause check of
-  [Clauses](../../apphost/README.md#clauses): it names one of the six
-  [grantable actions](../../auth/README.md#kinds-of-type), as a clause of
-  [`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md) does. A role and an
-  action that is not grantable are refused.
+  [Clauses](../../apphost/README.md#clauses), as a clause of
+  [`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md) does: it names an
+  action of a registered type. A role is refused.
 * The request binds no policy.
 
 No contract request is filed: the node signs the manager's contracts itself, and the
 manager's hosting contract carries every clause of `ContractPermits` beside the
 [`mod.apphost.hosted_identity_role`](../../apphost/types/mod.apphost.hosted_identity_role.md)
-clause that every hosting contract carries. The node is the issuer, so a clause passes only while
-the node holds the action. The hosted identity role backs the actions the
+clause that every hosting contract carries. The node is the issuer, and its rows answer for the direct caller alone, so the node roots no
+clause ([auth, Chain roots](../../auth/README.md#chain-roots)): every clause of `ContractPermits`
+is accepted and grants nothing. The
+manager's powers come from its appointment. The hosted identity role backs the actions the
 manager takes as itself, as it does for every app the node hosts: registering handlers,
 advertising services, reading and registering blueprints, and registering describers, finders,
 searchers and indexers. By its appointment the manager also passes the actions listed under
 [Manager](../README.md#manager), which no clause of `ContractPermits` may carry. A clause of
 `ContractPermits` for [`mod.crypto.register_signer_action`](../../crypto/types/mod.crypto.register_signer_action.md)
-is accepted and grants nothing: the node holds the action never, so its contract carries none.
-The manager registers signers while the node is `unclaimed` through its own row, and after the claim
-the user grants a hardware-signer app the action by contract. No clause carries
+is accepted and grants nothing, like every other. The manager registers signers while the node is
+`unclaimed` through its own row. No clause carries
 [`mod.shell.sudo_action`](../../shell/types/mod.shell.sudo_action.md) either: the manager acts as
 the node for a local query through a row of the sys module, which names the manager and the node
 alone.
@@ -77,9 +77,8 @@ The operation returns one of:
   `unexpected object: eos` for an `eos`.
 * An `error_message` object reading `invalid clause: <type>: <detail>`, or
   `invalid clause: missing type`, if a clause fails the check.
-* An `error_message` object reading `invalid clause: <type>: a role is not requestable`, or
-  `invalid clause: <type>: not grantable`, if a
-  clause names a role or an action that is not grantable
+* An `error_message` object reading `invalid clause: <type>: a role is not requestable` if a
+  clause names a role
   ([`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md)
   answers the same).
 * An `error_message` object reading `policies are removed: send no Policies` if
@@ -94,7 +93,7 @@ The operation checks the request before it checks the node state.
 ## Examples
 
 ```shellsession
-$ echo '{"Type":"mod.sys.register_manager_request","Object":{"Name":"control-plane","ContractPermits":[{"Type":"mod.objects.read_object_action"}],"Policies":[]}}' | astral-query sys.register_manager -in json -out json
+$ echo '{"Type":"mod.sys.register_manager_request","Object":{"Name":"control-plane","ContractPermits":[],"Policies":[]}}' | astral-query sys.register_manager -in json -out json
 {"Type":"apphost.access_token","Object":{"Identity":"03864ef025fde8fb587d989186ce6a4a186895ee44a926bfc370e2c366597a3f8f","Token":"b9c2e1a3d4f5867a","ExpiresAt":"2036-05-25T12:00:00+02:00"}}
 ```
 

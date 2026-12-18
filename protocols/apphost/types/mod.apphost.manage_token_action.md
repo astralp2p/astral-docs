@@ -1,9 +1,7 @@
 # mod.apphost.manage_token_action
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to
-create, list and delete the access tokens of any identity. It is a derived action: it is not a
-[grantable action](../../auth/README.md#kinds-of-type), so no contract carries it and an app never
-requests it.
+create, list and delete the access tokens of any identity. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
 
 [`apphost.create_token`](../ops/apphost.create_token.md),
 [`apphost.list_tokens`](../ops/apphost.list_tokens.md) and

@@ -1,7 +1,7 @@
 # mod.nat.punch_action
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to
-make this node punch a hole to a peer and consume it as the initiator. It is a derived action, not a [grantable action](../../auth/README.md#kinds-of-type): no contract carries it, and a clause that names it is refused when a contract is validated and when it is indexed. An app never requests it.
+make this node punch a hole to a peer and consume it as the initiator. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
 
 [`nat.punch`](../ops/nat.punch.md) submits it, once, for its caller. [`nat.node_consume_hole`](../ops/nat.node_consume_hole.md) submits it for its caller when it runs with `identity`.
 

@@ -1,7 +1,7 @@
 # mod.user.file_expel_request_action
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to file
-a request to expel an identity from the swarm. It is not a grantable action: no contract carries it.
+a request to expel an identity from the swarm. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
 
 [`user.file_expel_request`](../ops/user.file_expel_request.md) asks for it for the caller.
 

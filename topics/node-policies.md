@@ -76,7 +76,7 @@ treats:
   holds none over a registration either: a role grants no answer. The
   manager may call the operation, and its answer is the signer's: `as=user`, or
   `as=node` on a node that holds the role. No contract hands the right on: the
-  approve actions are not grantable.
+  approve actions have no chain root.
 * A node that holds the swarm manager role approves an app registration on its own, when
   the request reaches it, so a node that holds it itself, such as a node a claim
   made, approves its own apps at once. A host without the role waits for a

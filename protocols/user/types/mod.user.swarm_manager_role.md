@@ -11,6 +11,9 @@ contract requests, reading the node's config tree, aliases, log, agents, mailbox
 sessions, holes, endpoint ports, addresses and nearby nodes, and discovering services. It does
 not expel: only the user does.
 
+The role is not a [chain root](../../auth/README.md#chain-roots): a contract that a manager issues
+passes none of these actions on.
+
 A swarm manager is also a [swarm trusted member](mod.user.swarm_trusted_member_role.md) and a
 [swarm member](mod.user.swarm_member_role.md).
 

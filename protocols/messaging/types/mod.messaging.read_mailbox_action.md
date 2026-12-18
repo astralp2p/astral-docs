@@ -3,7 +3,7 @@
 Permission for `ActorID` to list and read `MailboxID`'s mail without changing
 read or collection stamps. It grants no sending, waiting, or archiving.
 
-It is not a grantable action, so no contract carries it. No authorizer of a module answers
+No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)). No authorizer of a module answers
 it: the external authority must grant it to the reader. It is checked only for a
 [delegated read](../../../topics/mailbox-hosting.md#delegated-read), after
 hosting is checked.

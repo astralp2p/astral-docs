@@ -4,7 +4,7 @@ Permission for `ActorID`, the sender, to send to `ToID`. The sending node
 checks it after hosting, before writing the outbox. Denial returns
 `unknown recipient: <to>` and writes nothing.
 
-Send and receive permissions are separate. It is not a grantable action, so no contract carries it.
+Send and receive permissions are separate. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
 No authorizer of a module answers it: only the external authority does. See [Authorization](../../../topics/mailbox-hosting.md#authorization).
 
 ## Fields

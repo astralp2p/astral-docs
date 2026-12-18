@@ -2,8 +2,7 @@
 
 A [`mod.auth.check`](mod.auth.check.md) requesting permission for the actor to set, list and
 remove external authorizers. An external authorizer is the authority the node asks last, after its
-modules and contracts, about one action type ([auth, Authority](../README.md#authority)). It is a
-derived action: no contract carries it, and an app never requests it. The operations
+modules and contracts, about one action type ([auth, Authority](../README.md#authority)). No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../README.md#chain-roots)). The operations
 `auth.set_authorizer`, `auth.list_authorizers` and `auth.remove_authorizer` submit it, once each,
 before they read or write an assignment.
 

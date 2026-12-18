@@ -1,7 +1,7 @@
 # mod.dir.list_aliases_action
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to
-read the whole alias map. It is a derived action: no contract carries it, and an app never requests it.
+read the whole alias map. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
 [`dir.alias_map`](../ops/dir.alias_map.md) submits it, once, before it reads the alias map.
 
 The action is allowed for the node's user, the node, and a holder of the

@@ -73,7 +73,7 @@ The [Services topic](../../topics/services.md) provides examples and the
 * [`services.incomplete`](types/services.incomplete.md) – the initial attempt did not complete
 * [`services.removed`](types/services.removed.md) – shown offerings that left the caller's view, with the cause
 * [`mod.services.advertise_service_action`](types/mod.services.advertise_service_action.md) – advertise one service; a derived action
-* [`mod.services.discover_service_action`](types/mod.services.discover_service_action.md) – discover one service on one node; a grantable action
+* [`mod.services.discover_service_action`](types/mod.services.discover_service_action.md) – discover one service on one node
 * [`mod.services.discovery_scope`](types/mod.services.discovery_scope.md) – the services and nodes a discovery clause allows
 * [`mod.services.discovery_rule`](types/mod.services.discovery_rule.md) – one rule of a discovery scope
 * [`mod.services.private_list`](types/mod.services.private_list.md) – the node's providers made private by the user

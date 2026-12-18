@@ -32,7 +32,7 @@ that holds the role on its own.
 
 * FiledBy (identity) – Identity of the node that files the request and signs it.
 * Identity (identity) – Identity the requested clauses are for.
-* Permits ([[]mod.auth.clause](../../auth/types/mod.auth.clause.md)) – The clauses requested. Each names a [grantable action](../../auth/README.md#kinds-of-type); a role or any other action is refused. The field keeps its name `Permits`.
+* Permits ([[]mod.auth.clause](../../auth/types/mod.auth.clause.md)) – The clauses requested. Each names an action ([auth, Kinds of type](../../auth/README.md#kinds-of-type)); a role is refused. A clause is approved only when the approver roots it ([auth, Chain roots](../../auth/README.md#chain-roots)). The field keeps its name `Permits`.
 * FiledAt (time) – Time the request was filed.
 * Timeout (time) – Time after which the request can no longer be answered. It
   is after FiledAt and at most 1 hour after it; a new request defaults to

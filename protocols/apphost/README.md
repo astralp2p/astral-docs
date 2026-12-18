@@ -27,18 +27,20 @@ release that kept one drops `apphost__grants` at start. An app holds what its co
   clause. The role backs the actions an app takes as itself: registering a handler, advertising
   a service, reading and registering blueprints, and registering describers, finders, searchers
   and indexers;
-* the grantable actions it asks for with
+* the actions it asks for with
   [`apphost.request_contract`](ops/apphost.request_contract.md): a contract from its host, back
-  through the approver's contract to the host, to an authorizer or the external authority that
-  allows the action ([user, App grants](../user/README.md#app-grants)). Every contract in the
+  through the approver's contract to the host, to a [chain root](../auth/README.md#chain-roots)
+  that allows the action ([user, App grants](../user/README.md#app-grants)). Every contract in the
   chain carries both signatures ([auth, Authority](../auth/README.md#authority)).
 
-A clause names a role or a grantable action, and nothing else
-([auth, Kinds of type](../auth/README.md#kinds-of-type)). A role clause has `Delegation` 0. The
-grantable actions are `mod.vfs.read_action`, `mod.vfs.write_action`,
-`mod.objects.read_object_action`, `mod.objects.search_object_action`,
-`mod.services.discover_service_action` and `mod.crypto.register_signer_action`. An app never asks for a role, since the host issues the
-roles an app holds, and no contract carries any other action.
+A clause names a role or an action, and nothing else
+([auth, Kinds of type](../auth/README.md#kinds-of-type)). A role clause has `Delegation` 0. An
+app never asks for a role, since the host issues the roles an app holds. Any registered action
+type may be a clause, but a clause grants only when the approver roots it: the user and a swarm
+manager approve reads of objects and of any VFS, through the swarm trusted member role, and a VFS
+owner lends reads and writes of its own VFS. No one approves `mod.vfs.write_action` on another
+identity's VFS, `mod.crypto.register_signer_action` or `mod.services.discover_service_action`
+by contract, and the node's own authority roots nothing for the app.
 
 `apphost.request_contract` and
 [`sys.register_manager`](../sys/ops/sys.register_manager.md) check every clause they receive
@@ -54,8 +56,13 @@ before anything is filed or signed. A clause that fails the check refuses the wh
   scope names no service, as `invalid clause: mod.services.discover_service_action: <detail>`;
 * a `mod.crypto.register_signer_action` clause that carries constraints, as
   `invalid clause: mod.crypto.register_signer_action: register_signer_action takes no constraints`;
-* a role, as `invalid clause: <type>: a role is not requestable`;
-* an action that is not grantable, as `invalid clause: <type>: not grantable`.
+* any other action that carries constraints it does not evaluate, as
+  `invalid clause: <type>: <detail>`;
+* a bare `mod.auth.role_check`, as `invalid clause: <type>: a bare role check is not a role`;
+* a role, as `invalid clause: <type>: a role is not requestable`.
+
+The check does not ask whether the clause can be approved. An action that no approver roots is
+filed, and nobody approves it ([user, `user.answer_request`](../user/ops/user.answer_request.md)).
 
 ## What the operations ask
 
@@ -85,13 +92,13 @@ it writes an approval, the proposal of the approver's contract to the host and
 the approver's issuer signature. The approver is the node, or the user when the
 answer is `as=user`, and then the contract's issuer is the user. The host signs that contract as subject and then signs the contract
 to the app, so the app's authority is the chain app, host, approver, and on
-through the approver's issuers to the handler or the external authority that
+through the approver's issuers to the chain root that
 allows the action ([user, App grants](../user/README.md#app-grants)). The host
 never signs for a request another node filed.
 
 A registration asks for no clauses. [`apphost.register`](ops/apphost.register.md)
 issues the identity and the access token once a registration request is
-approved, and the app asks for grantable actions with `apphost.request_contract`.
+approved, and the app asks for actions with `apphost.request_contract`.
 `register_self_approve` in `apphost.yaml` lets the host approve its own apps'
 registrations; it is off by default ([Node Policies](../../topics/node-policies.md#the-switch)).
 

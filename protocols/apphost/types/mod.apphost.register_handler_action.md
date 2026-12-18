@@ -1,9 +1,7 @@
 # mod.apphost.register_handler_action
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to
-register a handler for the queries addressed to the actor itself. It is a derived action: it is
-not a [grantable action](../../auth/README.md#kinds-of-type), so no contract carries it and an app
-never requests it.
+register a handler for the queries addressed to the actor itself. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
 
 [`apphost.register_handler`](../ops/apphost.register_handler.md) asks it for the caller. The
 apphost WebSocket flow asks it for the identity a session registers a service for

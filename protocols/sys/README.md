@@ -38,10 +38,9 @@ moves the node to `unclaimed`. The node stores the manager at
 record at `/mod/apphost/manager`, where earlier nodes stored it. No operation
 removes the manager. A claim keeps it.
 
-The manager holds its powers by appointment, not by contract: no request may ask for them, except
-the grantable actions below. A contract carries only two of the manager's powers: its VFS read, and
-[`mod.crypto.register_signer_action`](../crypto/types/mod.crypto.register_signer_action.md), which the
-manager's row also passes down a contract while the node is `unclaimed`. It is not a holder of the
+The manager holds its powers by appointment, not by contract: no contract passes them on, since
+the manager's rows answer for the direct caller alone, and no
+[chain root](../auth/README.md#chain-roots) answers for it. It is not a holder of the
 [swarm manager](../user/types/mod.user.swarm_manager_role.md) role, which is a different thing:
 the user grants that role to a swarm member. The node's authorizers pass it for these actions, in every node state, `claimed` included, unless a
 row says otherwise. A row marked *local* passes the manager only for a query that originates on
@@ -59,10 +58,9 @@ The manager:
   its [evaluator](../vfs/README.md#evaluator) and reads its content; it holds no
   [`mod.vfs.write_action`](../vfs/types/mod.vfs.write_action.md) by this rule,
   and the apphost [gate](../apphost/README.md#gate) admits the `vfs` operations
-  only in the states whose list names them, by default `claimed` alone. The read is
-  [grantable](../auth/README.md#kinds-of-type): the manager may issue a contract that carries
-  `mod.vfs.read_action` to a subject, as a swarm trusted member may, and the chain stands while
-  the manager's row passes;
+  only in the states whose list names them, by default `claimed` alone. The read is the
+  manager's own: a contract that the manager issues for `mod.vfs.read_action` grants nothing, as
+  the manager's row answers for the direct caller alone;
 * holds, *local*, [`mod.apphost.manage_token_action`](../apphost/types/mod.apphost.manage_token_action.md),
   [`mod.apphost.manage_handler_action`](../apphost/types/mod.apphost.manage_handler_action.md) and
   [`mod.apphost.cancel_query_action`](../apphost/types/mod.apphost.cancel_query_action.md), so it
@@ -83,10 +81,11 @@ The manager:
 * holds [`mod.crypto.register_signer_action`](../crypto/types/mod.crypto.register_signer_action.md)
   for any key while the node is `unclaimed`, so a binding of the user's key can sign the claim.
   The row ends with the claim. A `ContractPermits` clause for the action changes nothing, since the
-  node, which signs the hosting contract, holds the action itself never;
+  node, which signs the hosting contract, holds the action itself never, and no contract passes
+  the manager's row on;
 * holds, *local*, [`mod.shell.sudo_action`](../shell/types/mod.shell.sudo_action.md) for the
   node, in every node state, so a local query of the manager may act as the node. The row names
-  the manager and the node, and no one else; no contract carries the action. The manager signs
+  the manager and the node, and no one else; no contract grants the action. The manager signs
   with the node's key ([`crypto.sign_hash`](../crypto/ops/crypto.sign_hash.md),
   [`crypto.sign_text`](../crypto/ops/crypto.sign_text.md)) and signs a contract as the node
   ([`auth.sign_contract`](../auth/ops/auth.sign_contract.md)). An authenticated manager session

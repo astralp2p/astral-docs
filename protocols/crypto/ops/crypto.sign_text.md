@@ -9,7 +9,7 @@ Signing under the caller's own identity asks no action. Signing under any other 
 identity that key belongs to; without it the operation answers `cannot sign with
 another identity's key`. The node allows that action to an identity for itself, and to the
 node's [manager](../../sys/README.md#manager) for the node, on a query that originates on this node.
-No contract carries it, so for any other key only the external authority can allow a caller to
+No chain root answers it, so no contract grants it, and for any other key only the external authority can allow a caller to
 sign. The node's own key is refused to a caller that
 arrives as the node and answers `cannot sign with the node's key`; the manager, or a caller
 the external authority allows to act as the node, signs under it. The check runs on

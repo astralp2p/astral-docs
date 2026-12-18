@@ -7,7 +7,7 @@ asks [`mod.shell.sudo_action`](../shell/types/mod.shell.sudo_action.md) for the
 identity that key belongs to: an [`Identity`](../../core-definitions/identity.md)
 is a public key, so signing under another party's key is that party acting. The
 node allows the action to an identity for itself, and to the node's
-[manager](../sys/README.md#manager) for the node on a local query. No contract carries it, so
+[manager](../sys/README.md#manager) for the node on a local query. No chain root answers it, so no contract grants it, and
 only the external authority can allow another caller. The
 node's own key is refused to a caller that arrives as the node; the manager, or a caller the
 external authority allows to act as the node, signs under it.

@@ -3,7 +3,7 @@
 A [`mod.auth.check`](mod.auth.check.md) requesting permission for the actor to
 use the node's public gateway service: register as a gateway-reachable node,
 reserve a connection to a registered node, and forward a routed connection
-through the node. It is not a grantable action: no contract carries it.
+through the node. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../README.md#chain-roots)).
 
 The action gates `gateway.node_register`, `gateway.node_connect`, and the
 forwarding branch of `gateway.node_route`. Each refuses the query when the

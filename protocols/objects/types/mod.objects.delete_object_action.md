@@ -1,6 +1,6 @@
 # mod.objects.delete_object_action
 
-A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to delete an object and to purge a repository. It is a derived action, not a [grantable action](../../auth/README.md#kinds-of-type): it never appears in a clause, no contract carries it, and an app never requests it. [`objects.delete`](../ops/objects.delete.md) and [`objects.purge`](../ops/objects.purge.md) submit it, once, before they look up the repository.
+A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to delete an object and to purge a repository. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)). [`objects.delete`](../ops/objects.delete.md) and [`objects.purge`](../ops/objects.purge.md) submit it, once, before they look up the repository.
 
 The action is allowed for the node's user and the node. No role backs it. Any other identity is refused unless an external authority allows it. Writing and deleting are separate: [`mod.objects.store_object_action`](mod.objects.store_object_action.md) does not imply it.
 

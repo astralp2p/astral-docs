@@ -1,8 +1,7 @@
 # mod.messaging.manage_mailbox_action
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to
-create and delete mailboxes. It is a derived action: no contract carries it, and an app never
-requests it. [`messaging.create_mailbox`](../ops/messaging.create_mailbox.md) and
+create and delete mailboxes. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)). [`messaging.create_mailbox`](../ops/messaging.create_mailbox.md) and
 [`messaging.delete_mailbox`](../ops/messaging.delete_mailbox.md) submit it, once each. The [`mcp`](../../mcp/README.md) agent operations create and delete a
 mailbox of their own and ask
 [`mod.mcp.manage_agent_action`](../../mcp/types/mod.mcp.manage_agent_action.md) instead.

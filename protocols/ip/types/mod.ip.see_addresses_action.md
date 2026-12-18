@@ -1,7 +1,7 @@
 # mod.ip.see_addresses_action
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to
-see the node's local addresses, its default gateway and its public IP candidates. It is a derived action, not a [grantable action](../../auth/README.md#kinds-of-type): no contract carries it, and a clause that names it is refused when a contract is validated and when it is indexed. An app never requests it.
+see the node's local addresses, its default gateway and its public IP candidates. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
 
 [`ip.local_addrs`](../ops/ip.local_addrs.md), [`ip.default_gateway`](../ops/ip.default_gateway.md) and [`ip.public_ip_candidates`](../ops/ip.public_ip_candidates.md) submit it, once, for their caller.
 

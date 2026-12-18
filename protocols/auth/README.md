@@ -23,32 +23,24 @@ with [`auth.remove_authorizer`](ops/auth.remove_authorizer.md). All three ask
 ## Kinds of type
 
 Every role and every action embeds [`mod.auth.check`](types/mod.auth.check.md): the nonce of
-the question and the actor it is about. A type is one of three kinds, and the kind decides
-whether a contract may carry it.
+the question and the actor it is about. A type is a role or an action.
 
 | Kind | In a clause | Who passes it |
 |------|-------------|---------------|
 | Role | Yes, at `Delegation` 0 | An authorizer of its module, or a contract that names it |
-| Grantable action | Yes | The authorizers of its module, or a contract that carries it |
-| Every other action | Never | The authorizers of its module: the user, the node, the sys manager, or a holder of a role |
+| Action | Yes | The authorizers of its module for the direct caller, or a contract whose walk reaches a [chain root](#chain-roots) |
 
 * A **role** is a state an identity holds. It names no object it acts on. An app never
   requests a role.
-* A **grantable action** is the only action a contract may carry and an app may request. The
-  set is
-  [`mod.vfs.read_action`](../vfs/types/mod.vfs.read_action.md),
-  [`mod.vfs.write_action`](../vfs/types/mod.vfs.write_action.md),
-  [`mod.objects.read_object_action`](../objects/types/mod.objects.read_object_action.md),
-  [`mod.objects.search_object_action`](../objects/types/mod.objects.search_object_action.md),
-  [`mod.services.discover_service_action`](../services/types/mod.services.discover_service_action.md)
-  and [`mod.crypto.register_signer_action`](../crypto/types/mod.crypto.register_signer_action.md).
-  That makes six.
-* Every other action is asked by an operation and answered by authorizers. No contract
-  carries it.
+* An **action** is asked by an operation and answered by authorizers. Every registered action
+  type may be a clause. A clause grants only when the walk reaches a chain root, so a clause for
+  an action that no chain root answers grants nothing.
 
-A clause that names anything else, or a role at a `Delegation` above 0, is refused when a
+A clause that names a type the node does not know, a bare
+[`mod.auth.role_check`](types/mod.auth.role_check.md), or a role at a `Delegation` above 0 is refused when a
 contract is validated, when it is indexed and when [`auth.sign_contract`](ops/auth.sign_contract.md)
-is asked to sign it.
+is asked to sign it. An app's contract request refuses every role. A clause that carries
+constraints its type does not evaluate is refused too ([Constraints](#constraints)).
 
 ## Roles
 
@@ -63,9 +55,13 @@ grants a role to its subject alone, and its issuer must hold the role itself.
 | [Swarm member](../user/types/mod.user.swarm_member_role.md) | `mod.user.swarm_member_role` | the user; the node; a swarm trusted member |
 | [Hosted identity](../apphost/types/mod.apphost.hosted_identity_role.md) | `mod.apphost.hosted_identity_role` | the node; a swarm member |
 | [Hosted mailbox](../messaging/types/mod.messaging.hosted_mailbox_role.md) | `mod.messaging.hosted_mailbox_role` | the node |
+| [VFS owner](../vfs/types/mod.vfs.owner_role.md) | `mod.vfs.owner_role` | an identity that has a VFS on this node, for the direct caller only |
 
 A role answers for the roles below it: a swarm manager is a swarm trusted member, and a
 swarm trusted member is a swarm member. The user passes all three.
+
+A role is marked a **chain root** or it is not. The swarm trusted member role and the VFS owner
+role are chain roots ([Chain roots](#chain-roots)); no other role is.
 
 A role backs actions. The authorizer of such an action passes an actor that holds the role,
 within an optional limit. It asks the role through a
@@ -74,14 +70,15 @@ within an optional limit. It asks the role through a
 | Role | Backs |
 |------|-------|
 | Swarm manager | `user.adopt_node_action`, never with `mod.user.swarm_manager_role` among its `Powers`<br>`user.approve_contract_request_action`, `apphost.approve_app_registration_action`<br>`services.discover_service_action`<br>`tree.read_action`, `dir.list_aliases_action`, `dir.apply_filters_action`, `log.listen_action`<br>`mcp.see_agent_action`, `messaging.see_mailbox_action`<br>`nodes.see_links_action`, `nodes.see_sessions_action`, `nat.see_holes_action`<br>`kcp.see_endpoint_ports_action`, `ip.see_addresses_action`, `nearby.see_nearby_action` |
-| Swarm trusted member | `objects.read_object_action`, `objects.search_object_action`, `vfs.read_action` on any VFS |
+| Swarm trusted member, a chain root | `objects.read_object_action`, `objects.search_object_action`, `vfs.read_action` on any VFS |
 | Swarm member | `user.see_swarm_action`<br>`nodes.resolve_endpoints_action`, `nodes.migrate_session_action`<br>`nat.traverse_action`, `kcp.manage_endpoint_port_action` |
 | Hosted identity | `apphost.register_handler_action`, `services.advertise_service_action`<br>`objects.read_blueprint_action`, `objects.register_blueprint_action`<br>`objects.register_describer_action`, `objects.register_finder_action`, `objects.register_searcher_action`, `indexing.register_indexer_action`<br>asked directly by [`apphost.request_contract`](../apphost/ops/apphost.request_contract.md) and [`apphost.raise_app_request`](../apphost/ops/apphost.raise_app_request.md) |
 | Hosted mailbox | asked directly by `messaging.send_message`, `messaging.list_messages`, `messaging.read_messages`, `messaging.wait` and `messaging.archive`, for the actor's own mailbox |
+| VFS owner, a chain root | `vfs.read_action` and `vfs.write_action` on the actor's own VFS |
 
-The manager does not expel: only the user does. An identity also reads and writes its own VFS
-and acts as itself; no role is asked for that. The sys manager also acts as the node for a local
-query, through a row of the sys module, and no contract carries that.
+The manager does not expel: only the user does. An identity acts as itself; no role is asked
+for that. The sys manager also acts as the node for a local query, through a row of the sys
+module, and no contract grants that.
 
 ## Authority
 
@@ -93,15 +90,16 @@ Each hop asks, in this order:
 * the authorizers registered for the type;
 * the contracts whose subject is the hop's identity, which continue the walk at
   the contract's issuer;
-* the external authority assigned to the type.
+* the external authority assigned to the type, for the direct caller only.
 
-Every authorizer answers at every hop: for the actor of the action and for each issuer the walk
-reaches. No authorizer is limited to the first hop. A row that binds to a local query tests the
+The walk counts the hops below the identity it asks: 0 for the actor of the question, 1 for the
+first issuer, and so on. Every authorizer sees that count. A question that an authorizer asks of a
+role, to answer an action, starts a new walk at 0. A row that binds to a local query tests the
 origin of the query that started the walk, so it holds at every hop of that walk.
 
-The walk has no root. No identity answers every action: the authorizers registered for a type
-and the external authority assigned to it decide who holds it, and a contract chain only carries
-their answer down to the actor.
+When the asked type is an action, only a [chain root](#chain-roots) answers for an issuer. A
+contract chain carries an action down to the actor from an issuer that holds it through a chain
+root, and from no other.
 
 * The anonymous identity, the zero identity that `anyone` and the empty name resolve to, is
   refused. It is not a party.
@@ -109,31 +107,29 @@ their answer down to the actor.
   signatures, it has not expired, and its clause matches the type and accepts
   its constraints.
 * The walk continues at the contract's **issuer**: the issuer must hold the
-  type in turn, through an authorizer, a contract it received or the external
-  authority. The walk never continues at the node that answered a request. A
+  type in turn, through an authorizer or a contract it received. The walk never continues at the node that answered a request. A
   contract's `RequestID` only links the contract to the request it answers; it
   adds no authority and redirects nothing.
 * Each hop that passes a clause on needs a `Delegation` of at least 1 on the
   contract that gave it, which a further hop reduces by 1. Constraints only
   narrow along the walk.
 * A role clause has `Delegation` 0, so a role comes from the issuer's own authorizer, never
-  from a chain. An action that is not grantable is never in a contract, so its walk ends at
-  an authorizer.
+  from a chain. The rows of the role vouch for it at any hop, as they do for the actor.
+  An action asked of an issuer ends at a chain root, or the clause grants nothing.
 * A walk stops at a party that is vetoed, and at a contract that has expired.
   The expiry of a chain is the earliest expiry in it, and so expelling or
   expiring a party ends everything that passes through it.
 
 An authorizer tests only what its own module knows. A module registers its authorizers when
 it loads, and the auth module collects them. A type with no authorizer is refused unless a
-contract or the external authority passes it.
+contract passes it, or the external authority, for the direct caller.
 
 **Authorizers that ask a role.** The authorizer of a derived action asks the role that backs
 it, for the actor of the action. The authorizers of
 `mod.objects.read_object_action`, `mod.objects.search_object_action` and `mod.vfs.read_action`
-ask a role too: they pass the user and a holder of the swarm trusted member role. A contract
-may therefore carry one of these actions from an issuer that holds the role, and the chain
-ends when the issuer loses the role. The sys manager's row for `mod.vfs.read_action` answers for
-a contract issuer as it does for an actor, so the manager may pass its read down a contract too.
+ask the swarm trusted member role, and those of `mod.vfs.read_action` and `mod.vfs.write_action`
+ask the VFS owner role: both are chain roots, so a contract may carry these actions from an
+issuer that holds the role, and the chain ends when the issuer loses it.
 
 **An unclaimed node** has no user. The node identity and the manager appointed through
 [`sys.register_manager`](../sys/ops/sys.register_manager.md) act, each through its own rows.
@@ -144,9 +140,40 @@ pass them.
 
 **External authority.** An external authorizer is assigned to one action type, for one actor
 or for every actor
-([`mod.auth.manage_authorizer_action`](types/mod.auth.manage_authorizer_action.md)). It is asked last at each hop.
-Actions that no module answers, such as `mod.messaging.send_message_action`, are decided by it
-alone.
+([`mod.auth.manage_authorizer_action`](types/mod.auth.manage_authorizer_action.md)). It is asked
+last, and for the direct caller only: it answers no issuer of a contract, because it is not a
+role. Actions that no module answers, such as `mod.messaging.send_message_action`, are decided by
+it alone.
+
+### Chain roots
+
+A chain root is a role that answers for a contract's issuer when the asked type is an action. Two
+roles are chain roots, and every other row answers for the direct caller alone:
+
+* A `Func` row, such as the user, the node and the sys manager, answers an action at hop 0 only.
+  It answers a role at any hop.
+* A row that asks a role, which passes an actor that holds the role within an optional limit,
+  answers an action at hop 1 or more only when the role is a chain root. The limit runs first, and
+  the role is asked about the issuer. Such a row answers a role at any hop.
+* The external authority answers for the direct caller only. It is not a role.
+
+| Chain root | Roots | Held by |
+|------------|-------|---------|
+| [`mod.user.swarm_trusted_member_role`](../user/types/mod.user.swarm_trusted_member_role.md) | `objects.read_object_action`, `objects.search_object_action`, `vfs.read_action` on any VFS | the user, through its row for the role; a swarm trusted member; a swarm manager |
+| [`mod.vfs.owner_role`](../vfs/types/mod.vfs.owner_role.md) | `vfs.read_action` and `vfs.write_action` on the issuer's own VFS | an identity that has a VFS on this node, asked at hop 0 |
+
+The swarm manager role is not a chain root: a manager's rows pass its own actions and no
+contract passes them on. So the user may root a contract for an object read or a VFS read,
+through the trusted member role, and a VFS owner may lend a read or a write of its own VFS. Nobody
+roots a contract for any other action. The rows of the user, the node, the sys manager, a swarm
+manager, a hosted identity and a swarm member answer for the direct caller alone, so a clause for
+`mod.vfs.write_action` on another identity's VFS, for `mod.crypto.register_signer_action`,
+for `mod.services.discover_service_action`, for `mod.user.adopt_node_action` or for
+`mod.tree.write_action` grants nothing. The clause may stand in a contract, and it has no effect.
+
+Role contracts need no chain root: a swarm Membership, a promotion, an app's hosting contract and
+a mailbox's hosting contract carry a role at `Delegation` 0, and the issuer's own rows for the role
+vouch for it ([Roles](#roles)).
 
 ## Swarm membership
 
@@ -167,29 +194,27 @@ clause and nothing else, apart from the manager's, which also carries the clause
 through the contract the host issues for its mailbox.
 
 An app asks for more with [`apphost.request_contract`](../apphost/ops/apphost.request_contract.md),
-and may ask for a grantable action only. A grant is two contracts: the approver's to the
+and may ask for an action only. A grant is two contracts: the approver's to the
 app's host, whose clauses are the requested clauses, each with a `Delegation` of 1, then the
 host's to the app. The walk from the app passes the host, then the approver, then the
-approver's own issuers until an authorizer or the external authority answers, so the host is in
-every chain ([user, App grants](../user/README.md#app-grants)). The approver is the node that
+approver's own issuers until a chain root answers, so the host is in
+every chain ([user, App grants](../user/README.md#app-grants)). The approver must root every
+clause itself: a clause that no chain root answers for the approver is never approved. The approver is the node that
 answers with its own key, or the user when the answer is `as=user`
 ([`user.answer_request`](../user/ops/user.answer_request.md)): the contract's issuer is then
 the user.
 
 ## Constraints
 
-Only three grantable actions evaluate a clause's `Constraints` bundle:
+Only three action types evaluate a clause's `Constraints` bundle:
 
 * `mod.vfs.read_action` and `mod.vfs.write_action` read a bundle of `identity` objects and
   cover exactly the VFSes it lists. A clause without constraints covers none.
 * `mod.services.discover_service_action` reads exactly one
   [`mod.services.discovery_scope`](../services/types/mod.services.discovery_scope.md).
 
-`mod.objects.read_object_action`, `mod.objects.search_object_action` and
-`mod.crypto.register_signer_action` take no constraints; a `register_signer_action` clause
-covers every key.
-A role clause takes none either. A clause that carries constraints its type does not evaluate
-is refused rather than granted in full.
+Every other action takes no constraints, and so does a role clause. A clause that carries
+constraints its type does not evaluate is refused rather than granted in full.
 
 ## Actions
 
@@ -198,14 +223,15 @@ type, its arguments and who passes it. *User* is the node's user, *node* is the 
 *sys manager* is the manager appointed through `sys.register_manager`, and the role names are
 those of [Roles](#roles); a role is also passed by the roles that answer for it. *Local* marks
 a query that originates on this node; it binds only to the identity written right before it.
-*Grantable* marks an action a contract may carry.
+Every row of *Passed by* answers for the direct caller. Only the rows that name a [chain
+root](#chain-roots) also answer for the issuer of a contract.
 
 ### auth, shell, crypto
 
 | Object type | Arguments | Allows the identity to | Passed by |
 |-------------|-----------|------------------------|-----------|
 | [`mod.auth.manage_authorizer_action`](types/mod.auth.manage_authorizer_action.md) | `Action`, `TargetID` | set, list and remove external authorizers. `TargetID` is the actor an authorizer answers for; nil is every actor | user, node, sys manager (local) |
-| [`mod.crypto.register_signer_action`](../crypto/types/mod.crypto.register_signer_action.md) | `Key` | claim a key on a [`crypto.register_signer`](../crypto/ops/crypto.register_signer.md) binding. Grantable | user; sys manager while the node is unclaimed. The node is refused, so only the user approves a request for it |
+| [`mod.crypto.register_signer_action`](../crypto/types/mod.crypto.register_signer_action.md) | `Key` | claim a key on a [`crypto.register_signer`](../crypto/ops/crypto.register_signer.md) binding | user; sys manager while the node is unclaimed. The node is refused. No chain root answers it, so no contract grants it |
 | [`mod.auth.use_gateway_action`](types/mod.auth.use_gateway_action.md) | | use the node's gateway service | every actor while the gateway is enabled |
 | [`mod.shell.open_shell_action`](../shell/types/mod.shell.open_shell_action.md) | | open a shell session that reaches every op | user, node |
 | [`mod.shell.sudo_action`](../shell/types/mod.shell.sudo_action.md) | `AsID` | act as `AsID`: shell with `as`, sign with its key, sign a contract as issuer or subject | `AsID` itself; sys manager (local) when `AsID` is the node |
@@ -214,8 +240,8 @@ a query that originates on this node; it binds only to the identity written righ
 
 | Object type | Arguments | Allows the identity to | Passed by |
 |-------------|-----------|------------------------|-----------|
-| [`mod.objects.read_object_action`](../objects/types/mod.objects.read_object_action.md) | `ObjectID`, `Repo` | read, load and probe an object. Grantable | user, node, swarm trusted member, a VFS identity for an object its VFS holds |
-| [`mod.objects.search_object_action`](../objects/types/mod.objects.search_object_action.md) | `ObjectID`, `Repo` | learn where objects are: contains, find, describe, search, scan. Grantable | as `read_object_action` |
+| [`mod.objects.read_object_action`](../objects/types/mod.objects.read_object_action.md) | `ObjectID`, `Repo` | read, load and probe an object | user, node, swarm trusted member (chain root), a VFS identity for an object its VFS holds |
+| [`mod.objects.search_object_action`](../objects/types/mod.objects.search_object_action.md) | `ObjectID`, `Repo` | learn where objects are: contains, find, describe, search, scan | as `read_object_action` |
 | [`mod.objects.list_repositories_action`](../objects/types/mod.objects.list_repositories_action.md) | | list repositories | user, node |
 | [`mod.objects.store_object_action`](../objects/types/mod.objects.store_object_action.md) | `Repo` | create and store objects | user, node; no app |
 | [`mod.objects.delete_object_action`](../objects/types/mod.objects.delete_object_action.md) | `ObjectID`, `Repo` | delete an object and purge a repository | user, node |
@@ -228,8 +254,8 @@ a query that originates on this node; it binds only to the identity written righ
 | [`mod.indexing.register_indexer_action`](../indexing/types/mod.indexing.register_indexer_action.md) | | register an indexer and subscribe to it | user, node, hosted identity |
 | [`mod.indexing.manage_indexing_action`](../indexing/types/mod.indexing.manage_indexing_action.md) | `Repo` | enable indexing of a repository and unregister another identity's indexer | user, node |
 | [`mod.fs.attach_path_action`](../fs/types/mod.fs.attach_path_action.md) | `Repo`, `Path` | expose a host path as a repository or a watch | user, node |
-| [`mod.vfs.read_action`](../vfs/types/mod.vfs.read_action.md) | `VFSID`, `Path` | list, stat and read on a VFS. Grantable | user, node, sys manager, the VFS identity itself, swarm trusted member. A contract passes the manager's and a trusted member's read down |
-| [`mod.vfs.write_action`](../vfs/types/mod.vfs.write_action.md) | `VFSID`, `Path` | write, mkdir, move, remove and touch on a VFS. Grantable | user, node, the VFS identity itself |
+| [`mod.vfs.read_action`](../vfs/types/mod.vfs.read_action.md) | `VFSID`, `Path` | list, stat and read on a VFS | user, node, sys manager, VFS owner (chain root; its own VFS), swarm trusted member (chain root; any VFS) |
+| [`mod.vfs.write_action`](../vfs/types/mod.vfs.write_action.md) | `VFSID`, `Path` | write, mkdir, move, remove and touch on a VFS | user, node, VFS owner (chain root; its own VFS) |
 | [`mod.vfs.manage_action`](../vfs/types/mod.vfs.manage_action.md) | `VFSID` | list volumes, create a VFS, set its quota and its evaluator | user, node, sys manager |
 
 ### tree, dir, log, mcp
@@ -270,7 +296,7 @@ a query that originates on this node; it binds only to the identity written righ
 | [`mod.apphost.hold_object_action`](../apphost/types/mod.apphost.hold_object_action.md) | `ObjectID` | pin an object against removal | user, node; no app |
 | [`mod.apphost.approve_app_registration_action`](../apphost/types/mod.apphost.approve_app_registration_action.md) | `RequestID` | approve an app registration request, so the host mints the app. Asked of the signer | swarm manager; the node for a request it filed while `register_self_approve` is on |
 | [`mod.services.advertise_service_action`](../services/types/mod.services.advertise_service_action.md) | `Service` | advertise itself as a provider of a service | user, hosted identity |
-| [`mod.services.discover_service_action`](../services/types/mod.services.discover_service_action.md) | `Service`, `NodeID` | see service offerings that are not open. Grantable | user, swarm manager |
+| [`mod.services.discover_service_action`](../services/types/mod.services.discover_service_action.md) | `Service`, `NodeID` | see service offerings that are not open | user, swarm manager. No chain root answers it, so no contract grants it |
 | [`mod.messaging.see_mailbox_action`](../messaging/types/mod.messaging.see_mailbox_action.md) | `MailboxID` | read the record of one mailbox | user, node, swarm manager; the op refuses a query over a link and a query from an MCP agent |
 | [`mod.messaging.manage_mailbox_action`](../messaging/types/mod.messaging.manage_mailbox_action.md) | `MailboxID` | create and delete mailboxes | user, node, sys manager (local) |
 | [`mod.messaging.send_message_action`](../messaging/types/mod.messaging.send_message_action.md) | `ToID` | send a message to another participant. Asked of the sender | external authority only |

@@ -2,7 +2,7 @@
 
 List the facts of every VFS of the node.
 
-The caller must hold [`mod.vfs.manage_action`](../types/mod.vfs.manage_action.md); the action names no VFS, because the operation covers every VFS. The node's user, the node and the node's [manager](../../sys/README.md#manager) pass it. It is not a grantable action: no contract carries it, and the node asks no [evaluator](../README.md#evaluator) about it. The operation answers an `error_message` reading `not permitted` to a query that arrived over a [`Link`](../../../core-definitions/link.md), whatever the caller holds, and to a caller that is not authorized.
+The caller must hold [`mod.vfs.manage_action`](../types/mod.vfs.manage_action.md); the action names no VFS, because the operation covers every VFS. The node's user, the node and the node's [manager](../../sys/README.md#manager) pass it. No chain root answers it, so a contract that names it grants nothing, and the node asks no [evaluator](../README.md#evaluator) about it. The operation answers an `error_message` reading `not permitted` to a query that arrived over a [`Link`](../../../core-definitions/link.md), whatever the caller holds, and to a caller that is not authorized.
 
 ## Arguments
 

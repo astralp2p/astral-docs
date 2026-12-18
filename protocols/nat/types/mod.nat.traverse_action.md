@@ -1,7 +1,7 @@
 # mod.nat.traverse_action
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to
-take part in NAT traversal with this node: punch as the passive side, reflect a UDP socket, and consume a hole as the responder. It is a derived action, not a [grantable action](../../auth/README.md#kinds-of-type): no contract carries it, and a clause that names it is refused when a contract is validated and when it is indexed. An app never requests it.
+take part in NAT traversal with this node: punch as the passive side, reflect a UDP socket, and consume a hole as the responder. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
 
 [`nat.node_punch`](../ops/nat.node_punch.md) and [`nat.reflect_udp`](../ops/nat.reflect_udp.md) submit it, once, for their caller. [`nat.node_consume_hole`](../ops/nat.node_consume_hole.md) submits it for its caller when it runs without `identity`.
 

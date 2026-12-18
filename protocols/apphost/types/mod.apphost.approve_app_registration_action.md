@@ -3,7 +3,7 @@
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission
 for the actor to approve the registration of an app, which the app's host files
 as a [`mod.apphost.signed_register_identity_request`](mod.apphost.signed_register_identity_request.md).
-It is not a grantable action: no contract carries it.
+No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
 
 [`user.answer_request`](../../user/ops/user.answer_request.md) asks for it for the
 signer, the node or the user that `as` names, when it approves a request of this

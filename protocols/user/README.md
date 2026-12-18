@@ -292,7 +292,7 @@ same contract. Every producer of a contract collects both signatures: a join
 approves), an app's contract (the host signs as subject), and `user.bootstrap`.
 
 The authority of a contract is walked from the actor through issuers to the
-authorizer or the external authority that allows the role or the action
+authorizer that allows the role, or the [chain root](../auth/README.md#chain-roots) that allows the action
 ([auth, Authority](../auth/README.md#authority)).
 A contract's `RequestID` only links it to the request it answers. It never adds
 authority, and it never redirects the walk to the node that answered the
@@ -411,8 +411,8 @@ manager holder approves a join with its own key only in the scope of
 
 * **Shape.** One contract from the user to the node carries the swarm member clause
   and the clause of the highest power, with one expiry. Each clause has `Delegation` 0 and no
-  constraints. A contract is valid only when each clause names a role at `Delegation` 0 or a
-  [grantable action](../auth/README.md#kinds-of-type). Its `RequestID` names the join request it answers, or is
+  constraints. A contract is valid only when each clause names a role at `Delegation` 0 or an
+  action ([auth, Kinds of type](../auth/README.md#kinds-of-type)). Its `RequestID` names the join request it answers, or is
   `null` in the claim.
 * **Who issues.** The user key issues every power. The swarm manager role is not
   passed on: no node issues it. A manager
@@ -456,11 +456,16 @@ trusted member: to make a node privileged as before, ask for `manage_swarm`.
 An app holds [`mod.apphost.hosted_identity_role`](../apphost/types/mod.apphost.hosted_identity_role.md)
 through the hosting contract its host issues when it mints the app, and the contract carries that
 role and nothing else. Any more the app asks for comes from the swarm through the app's host, and
-a request may ask for a [grantable action](../auth/README.md#kinds-of-type) only: no role, and no
-other action ([`apphost.request_contract`](../apphost/ops/apphost.request_contract.md)). The six are
-`mod.vfs.read_action`, `mod.vfs.write_action`, `mod.objects.read_object_action`,
-`mod.objects.search_object_action`, `mod.services.discover_service_action` and
-`mod.crypto.register_signer_action`, the last for a hardware-signer app. The grant
+a request may ask for an action only, never a role
+([`apphost.request_contract`](../apphost/ops/apphost.request_contract.md)). Any registered action
+type may be a clause, and a clause is approved only when the approver roots it: the walk from the
+approver must reach a [chain root](../auth/README.md#chain-roots). The user and a swarm manager root
+`mod.objects.read_object_action`, `mod.objects.search_object_action` and `mod.vfs.read_action`
+on any VFS, through the swarm trusted member role. A VFS owner roots `mod.vfs.read_action` and
+`mod.vfs.write_action` on its own VFS, through the VFS owner role. Nobody roots
+`mod.vfs.write_action` on another identity's VFS, `mod.crypto.register_signer_action` (so a
+hardware-signer app is refused) or `mod.services.discover_service_action` by contract. The node
+fallback is gone: the node's own authority roots nothing for an app. The grant
 is two contracts, each with both signatures:
 
 ```
@@ -469,7 +474,7 @@ approver answers: Approval; proposal of Contract{Issuer: approver, Subject: host
                   Q with Delegation 1, RequestID}; its IssuerSig on that contract
 host signs the proposal as subject                                approver -> host
 host signs Contract{Issuer: host, Subject: app, Q at Delegation 0}; both keys are on the host
-auth walks: app -> host -> approver -> handler or external authority
+auth walks: app -> host -> approver -> chain root
 ```
 
 * **Who approves.** The signer of
@@ -478,8 +483,8 @@ auth walks: app -> host -> approver -> handler or external authority
   [`mod.user.approve_contract_request_action`](types/mod.user.approve_contract_request_action.md).
   Auth allows it to the user and to every holder of the
   [swarm manager](types/mod.user.swarm_manager_role.md) role, for a request of a
-  member that the signer did not file and whose clauses a request may ask for
-  ([`apphost.request_contract`](../apphost/ops/apphost.request_contract.md)). The
+  member that the signer did not file and whose clauses the signer roots: a chain root
+  answers each clause for the signer as issuer. The
   approver is the issuer of the contract, so auth must allow it the action. With
   `as=node` the approver is the approving node. With `as=user` it is the user:
   the approving node proposes the contract with its key, the issuer is the user,
@@ -518,7 +523,7 @@ auth walks: app -> host -> approver -> handler or external authority
   that the host can pass them to identities that act without it, until the host
   is expelled or its contract expires. A swarm accepts this when it approves a
   request.
-* **Roles do not pass through an app grant.** A clause of an app grant is a grantable
+* **Roles do not pass through an app grant.** A clause of an app grant is an
   action, so the chain carries no role, even when the user key approved the request, and
   no swarm manager, trusted member or member role reaches the app
   ([auth, Authority](../auth/README.md#authority)). A contract that carries a role has

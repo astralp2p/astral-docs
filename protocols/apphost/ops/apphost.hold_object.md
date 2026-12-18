@@ -7,7 +7,7 @@ answered `origin not allowed: network`.
 The caller must hold
 [`mod.apphost.hold_object_action`](../types/mod.apphost.hold_object_action.md), which names
 the `id` of a single call and no object in batch mode. The node's user and the node hold it.
-No role backs it and no contract carries it, so an app this node hosts is refused and
+No role backs it and no chain root answers it, so an app this node hosts is refused and
 answered `not permitted`. An app keeps its files in its own [VFS](../../vfs/README.md) and
 holds no raw object.
 The operation answers an `error_message` reading `not permitted` when the caller

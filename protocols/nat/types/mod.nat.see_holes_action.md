@@ -1,7 +1,7 @@
 # mod.nat.see_holes_action
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to
-list the holes in the node's pool. It is a derived action, not a [grantable action](../../auth/README.md#kinds-of-type): no contract carries it, and a clause that names it is refused when a contract is validated and when it is indexed. An app never requests it.
+list the holes in the node's pool. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
 
 [`nat.list_holes`](../ops/nat.list_holes.md) submits it, once, for its caller.
 

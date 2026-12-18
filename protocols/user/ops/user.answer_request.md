@@ -16,7 +16,7 @@ An `approve` answers by the kind of the request:
 * A contract request, `mod.user.signed_contract_request`: the action is `mod.user.approve_contract_request_action`. Auth allows it to the user and to every holder of the swarm manager role, when all of these hold:
   * The signer did not file the request.
   * The filer holds an active membership.
-  * Each clause of the request is a [grantable action](../../auth/README.md#kinds-of-type), the only kind a request may ask for ([`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md)), and the signer or this node may issue it, as the issuer of a contract link.
+  * Each clause of the request is an action ([`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md) refuses a role) that the signer roots: a [chain root](../../auth/README.md#chain-roots) answers it for the signer as issuer of the contract link. The signer's own rows root nothing, and neither does this node's authority: the user and a swarm manager root reads of objects and of any VFS through the swarm trusted member role, and a signer that owns a VFS roots reads and writes of it. A clause that the signer does not root is answered `no power`, with the signer as the user or a swarm manager alike, so nobody approves `mod.vfs.write_action` on another identity's VFS, `mod.crypto.register_signer_action` or `mod.services.discover_service_action`.
 
   A node that auth does not allow the action, such as a node that does not hold the swarm manager role, answers `no power` for `as=node`, whoever calls. So does the node that filed the request: it answers its own request with `as=user` alone, and never with its own key.
 

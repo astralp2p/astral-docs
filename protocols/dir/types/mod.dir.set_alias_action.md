@@ -1,7 +1,7 @@
 # mod.dir.set_alias_action
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to
-set an alias, and remove one. It is a derived action: no contract carries it, and an app never requests it.
+set an alias, and remove one. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
 [`dir.set_alias`](../ops/dir.set_alias.md) submits it, once, before it writes an alias.
 
 The action is allowed for the node's user, the node, and the node's

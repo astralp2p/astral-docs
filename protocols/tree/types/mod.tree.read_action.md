@@ -1,8 +1,7 @@
 # mod.tree.read_action
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to
-get and list config tree nodes. It is a derived action: no contract carries it, and an app never
-requests it. [`tree.get`](../ops/tree.get.md) and [`tree.list`](../ops/tree.list.md) submit it,
+get and list config tree nodes. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)). [`tree.get`](../ops/tree.get.md) and [`tree.list`](../ops/tree.list.md) submit it,
 once, before they walk the path.
 
 The action is allowed for the node's user, the node, and a holder of the

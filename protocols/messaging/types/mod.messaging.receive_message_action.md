@@ -5,7 +5,7 @@ recipient's node checks it after delivery provenance and hosting, before
 reading the message. Denial answers the delivery with an `error_message`
 reading `not admitted`.
 
-Send and receive permissions are separate. It is not a grantable action, so no contract carries it.
+Send and receive permissions are separate. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
 No authorizer of a module answers it: only the external authority does. See [Authorization](../../../topics/mailbox-hosting.md#authorization).
 
 ## Fields

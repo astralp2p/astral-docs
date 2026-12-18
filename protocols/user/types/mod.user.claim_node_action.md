@@ -1,7 +1,7 @@
 # mod.user.claim_node_action
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to give
-a node that has no active contract its user. It is not a grantable action: no contract carries it.
+a node that has no active contract its user. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
 
 [`user.bootstrap`](../ops/user.bootstrap.md) asks for it for the caller. [`user.join`](../ops/user.join.md)
 asks for it for the caller too, unless the query is an invitation from a carrier

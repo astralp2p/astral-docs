@@ -1,9 +1,8 @@
 # mod.services.discover_service_action
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) authorizing one
-service on one contributing node. It is a
-[grantable action](../../auth/README.md#kinds-of-type): a contract may carry it, and an app may
-request it.
+service on one contributing node. No [chain root](../../auth/README.md#chain-roots) answers it, so
+no contract grants it, and no approver passes a request for it.
 [`services.discover`](../ops/services.discover.md) shows a holder every
 offering of the service on that node, private providers included. Without it,
 a swarm caller sees only open providers and other callers see nothing; see
@@ -17,19 +16,17 @@ object type allow nothing.
 
 The user identity holds the action for every service on every node. A
 [swarm manager](../../user/types/mod.user.swarm_manager_role.md) holds it for every service on
-every node. No other identity holds it without a contract.
+every node, each for itself as the direct caller. No other identity holds it, and a contract does
+not give it: a clause for the action may stand in a contract, and it grants nothing.
 
-Other identities need a signed contract with a scoped clause. An app asks its
-host for one with
-[`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md),
-which refuses a discovery clause whose constraints do not hold exactly one scope
-naming a service before it files the request. Contracts for different services
-add up.
+[`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md) still refuses a
+discovery clause whose constraints do not hold exactly one scope naming a service, before it files
+the request.
 
 A node that carries an app's discovery to a member must hold the action on that
 member for every service it names; see
 [Discovery in an app's name](../ops/services.discover.md#discovery-in-an-apps-name).
-The hosting node then filters the member's offerings by the app's own clauses.
+The hosting node then filters the member's offerings for the app by [Visibility](../ops/services.discover.md#visibility).
 
 ## Fields
 

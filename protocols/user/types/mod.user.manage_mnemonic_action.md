@@ -2,7 +2,7 @@
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to read
 and forget the user's mnemonic, the BIP-39 words that [`user.bootstrap`](../ops/user.bootstrap.md)
-stored. It is not a grantable action: no contract carries it.
+stored. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
 
 [`user.mnemonic`](../ops/user.mnemonic.md) and [`user.forget_mnemonic`](../ops/user.forget_mnemonic.md)
 ask for it for the caller.

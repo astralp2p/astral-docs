@@ -96,14 +96,16 @@ on a `fresh` node, from a local session. It sends one
 [`mod.sys.register_manager_request`](../protocols/sys/types/mod.sys.register_manager_request.md):
 its name, and the clauses it asks for in a contract from the node, which pass
 the clause check of [apphost, Clauses](../protocols/apphost/README.md#clauses).
-A clause names a grantable action, so a manager that must act beyond its
-[appointed powers](../protocols/sys/README.md#manager) asks for one of those.
+A clause names an action, but the node issues the contract and roots no clause, so a clause
+grants nothing: the manager acts through its
+[appointed powers](../protocols/sys/README.md#manager) and the hosted identity role, and
+sends `ContractPermits` empty.
 The request leaves `Policies` empty: the manager answers no question for the
 node, and a request that names one is refused with `policies are removed: send
 no Policies`.
 
 ```shellsession
-$ echo '{"Type":"mod.sys.register_manager_request","Object":{"Name":"setup","ContractPermits":[{"Type":"mod.objects.read_object_action"}]}}' \
+$ echo '{"Type":"mod.sys.register_manager_request","Object":{"Name":"setup","ContractPermits":[]}}' \
     | astral-query sys.register_manager -in json -out json
 {"Type":"apphost.access_token","Object":{"Identity":"03864ef0...","Token":"k7m2q5x9r3v4n8p1","ExpiresAt":"2036-05-25T12:00:00+02:00"}}
 ```
@@ -313,7 +315,7 @@ $ astral-query mcp.create_agent -alias agent -out json
 ```
 
 The agent's token reaches `.spec`, `apphost.whoami` and the operations every
-identity may call. A further action is a grantable action the agent asks the swarm for
+identity may call. A further action is one the agent asks the swarm for
 with [`apphost.request_contract`](../protocols/apphost/ops/apphost.request_contract.md).
 The agent never needs the user's token, the manager's token or the words.
 

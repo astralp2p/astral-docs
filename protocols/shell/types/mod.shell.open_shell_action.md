@@ -2,8 +2,7 @@
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to
 open a shell session. A session reaches every op of the node, so the action is the widest the
-node answers for one identity. It is a derived action: no contract carries it, and an app never
-requests it. [`shell.shell`](../ops/shell.shell.md) submits it, once, before it accepts the query.
+node answers for one identity. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)). [`shell.shell`](../ops/shell.shell.md) submits it, once, before it accepts the query.
 
 The action is allowed for the node's user and the node. No role passes it, and neither does the
 node's manager. Any other identity is refused unless the external authority allows it.

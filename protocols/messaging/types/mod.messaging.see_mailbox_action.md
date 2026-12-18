@@ -1,8 +1,7 @@
 # mod.messaging.see_mailbox_action
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to
-read the record of one mailbox: its identity and alias. It is a derived action: no contract
-carries it, and an app never requests it. [`messaging.mailbox`](../ops/messaging.mailbox.md)
+read the record of one mailbox: its identity and alias. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)). [`messaging.mailbox`](../ops/messaging.mailbox.md)
 submits it, once, for the identity it names.
 
 The action grants the record and no mail, and no token. It is allowed for the node's user, the

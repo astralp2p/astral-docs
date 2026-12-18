@@ -1,7 +1,7 @@
 # mod.nodes.resolve_endpoints_action
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to
-resolve the endpoints this node knows for an identity. It is a derived action, not a [grantable action](../../auth/README.md#kinds-of-type): no contract carries it, and a clause that names it is refused when a contract is validated and when it is indexed. An app never requests it.
+resolve the endpoints this node knows for an identity. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
 
 [`nodes.resolve_endpoints`](../ops/nodes.resolve_endpoints.md) submits it, once, for its caller.
 

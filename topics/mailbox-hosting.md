@@ -65,8 +65,8 @@ with the sender as actor, after it checks that the sender holds the
 The receiving node asks
 [`mod.messaging.receive_message_action`](../protocols/messaging/types/mod.messaging.receive_message_action.md)
 with the recipient as actor. Both must be granted. The node defines no tenant
-relationships, and neither action is grantable, so no contract carries it: the
-external authority alone decides.
+relationships, and no chain root answers either action, so no contract carries it: the
+external authority alone decides, for the direct caller.
 With no grant, no message is sent or admitted. Permission changes apply to
 subsequent checks.
 
@@ -89,7 +89,7 @@ mailbox. Another identity selects a delegated read, checked in this order:
    is granted with the caller as actor and the selected `MailboxID`.
 
 The reader authenticates as itself and needs no mailbox here. The action has
-no built-in grant and is not grantable, so no contract carries it. Only the
+no built-in grant and no chain root answers it, so no contract carries it. Only the
 external authority grants it directly to the reader.
 This restriction does not prevent
 [`mod.shell.sudo_action`](../protocols/shell/types/mod.shell.sudo_action.md) from

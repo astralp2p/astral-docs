@@ -4,7 +4,7 @@ A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission f
 
 `VFSID` names the VFS the operation acts on, and is nil for an operation over the whole set of VFSes. The node never asks a VFS's [evaluator](../README.md#evaluator) about this action, so a query that arrives from the network is answered `not permitted` whatever the caller holds.
 
-The node's user, the node and the node's [manager](../../sys/README.md#manager) hold this action. On a node without a user, the node and the manager hold it. The manager holds it in every node state, on this node alone. It is not a grantable action, so no contract carries it.
+The node's user, the node and the node's [manager](../../sys/README.md#manager) hold this action. On a node without a user, the node and the manager hold it. The manager holds it in every node state, on this node alone. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
 
 ## Fields
 

@@ -36,7 +36,7 @@
 * The role clause has `Delegation` 0, so the walk of authority never carries it past the
   `Contract`'s `Subject` ([auth](../protocols/auth/README.md#authority)): a hosted `App` gives it
   to no other `Identity`. A `Node` also reads the `Contract` to find who hosts an `App`. An `App`
-  that needs a grantable action asks the swarm for it with
+  that needs a further action asks the swarm for it with
   [`apphost.request_contract`](../protocols/apphost/ops/apphost.request_contract.md).
 * A messaging participant and an MCP agent hold the same `Contract` from the `Node` that minted
   them ([Mailbox Hosting](mailbox-hosting.md)).

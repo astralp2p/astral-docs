@@ -1,8 +1,7 @@
 # mod.mcp.manage_agent_action
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to
-create, list and delete MCP agents. It is a derived action: no contract carries it, and an app
-never requests it. [`mcp.create_agent`](../ops/mcp.create_agent.md),
+create, list and delete MCP agents. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)). [`mcp.create_agent`](../ops/mcp.create_agent.md),
 [`mcp.list_agents`](../ops/mcp.list_agents.md) and [`mcp.delete_agent`](../ops/mcp.delete_agent.md)
 submit it, once each.
 

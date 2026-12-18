@@ -9,7 +9,7 @@ argument.
 
 The request asks for no clauses. Registration gives the app the
 [`mod.apphost.hosted_identity_role`](mod.apphost.hosted_identity_role.md) contract
-from its host alone, and the app asks for grantable actions with
+from its host alone, and the app asks for actions with
 [`apphost.request_contract`](../ops/apphost.request_contract.md).
 
 ## Fields

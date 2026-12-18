@@ -12,7 +12,7 @@ Both ops answer to
 [`mod.fs.attach_path_action`](types/mod.fs.attach_path_action.md):
 attaching a directory makes every file under it an addressable object, so the
 grant reaches further than the repository it names. The node's user and the
-node's own identity pass it; a sibling node does not. The action is not grantable: no contract carries it.
+node's own identity pass it; a sibling node does not. No chain root answers the action, so a contract that names it grants nothing.
 
 ## Writable repositories
 

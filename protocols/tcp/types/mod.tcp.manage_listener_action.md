@@ -1,7 +1,7 @@
 # mod.tcp.manage_listener_action
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to
-open and close ephemeral TCP listeners. It is a derived action, not a [grantable action](../../auth/README.md#kinds-of-type): no contract carries it, and a clause that names it is refused when a contract is validated and when it is indexed. An app never requests it.
+open and close ephemeral TCP listeners. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
 
 [`tcp.new_ephemeral_listener`](../ops/tcp.new_ephemeral_listener.md) and [`tcp.close_ephemeral_listener`](../ops/tcp.close_ephemeral_listener.md) submit it, once, for their caller.
 

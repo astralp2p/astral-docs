@@ -1,7 +1,7 @@
 # mod.user.expel_node_action
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to sign
-an expulsion of a node from the swarm. It is not a grantable action: no contract carries it.
+an expulsion of a node from the swarm. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
 
 [`user.expel`](../ops/user.expel.md) asks for it for the caller. [`user.answer_request`](../ops/user.answer_request.md)
 asks for it for the signer, the node or the user that `as` names, when it approves an expel request

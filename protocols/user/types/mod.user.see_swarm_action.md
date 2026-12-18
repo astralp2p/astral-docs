@@ -3,7 +3,7 @@
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission
 for the actor to read what the swarm is: the active contract's metadata, the
 sibling nodes and their link state, the bans the user has issued, and the
-entries of SwarmState. It is not a grantable action: no contract carries it.
+entries of SwarmState. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
 
 One action gates every read op in the `user` protocol except `user.contract`,
 [`user.mnemonic`](../ops/user.mnemonic.md) and

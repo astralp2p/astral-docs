@@ -2,8 +2,7 @@
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission
 for the actor to approve a
-[`mod.user.signed_contract_request`](mod.user.signed_contract_request.md). It is not a
-grantable action: no contract carries it.
+[`mod.user.signed_contract_request`](mod.user.signed_contract_request.md). No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
 
 [`user.answer_request`](../ops/user.answer_request.md) asks for it for the
 signer, the node or the user that `as` names, when it answers a contract
@@ -13,11 +12,10 @@ that holds the [swarm manager](mod.user.swarm_manager_role.md) role, when all of
 
 * The actor did not file the request.
 * The request's filer holds an active membership.
-* Each clause of the request is one that a request may ask for, a
-  [grantable action](../../auth/README.md#kinds-of-type)
-  ([`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md)),
-  and the actor or this node may issue it, as the issuer of a contract
-  link.
+* Each clause of the request is an action that a request may ask for
+  ([`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md)), and a chain
+  root answers it for the actor as issuer ([auth, Chain roots](../../auth/README.md#chain-roots)).
+  The actor roots no other clause, and the node's own authority roots none for it.
 
 ## Fields
 

@@ -1,8 +1,7 @@
 # mod.tree.write_action
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to
-set and delete config tree nodes. It is a derived action: no contract carries it, and an app
-never requests it. [`tree.set`](../ops/tree.set.md) and [`tree.delete`](../ops/tree.delete.md)
+set and delete config tree nodes. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)). [`tree.set`](../ops/tree.set.md) and [`tree.delete`](../ops/tree.delete.md)
 submit it, once, before they read any input or look up a node.
 
 The action is allowed for the node's user, the node, and the node's

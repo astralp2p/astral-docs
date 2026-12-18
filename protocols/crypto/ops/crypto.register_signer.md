@@ -30,15 +30,15 @@ The caller is the signer. Each refusal below is answered with an
    binding untouched.
 
 The manager holds the action while the node is `unclaimed`. After the claim, the
-node's user and the external authority hold it, and so does an app whose contract carries it.
-The node itself never holds it, so a contract the node issues carries nothing for it. The
-action is [grantable](../../auth/README.md#kinds-of-type): a hardware-signer app asks the user for
-it with [`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md), and the clause
-takes no constraints and covers every key. Only the user roots the grant: a request is approved by
-a signer that holds the action itself, so a
-[swarm manager](../../user/types/mod.user.swarm_manager_role.md) node, which holds none, answers it
-`no power`, and the user approves it with `as=user`. The
-[action's page](../types/mod.crypto.register_signer_action.md) lists the holders.
+node's user and the external authority hold it, each for itself as the direct caller.
+The node itself never holds it, so a contract the node issues carries nothing for it. No
+[chain root](../../auth/README.md#chain-roots) answers the action, so no contract grants it: a
+hardware-signer app that asks for it with
+[`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md) is never approved. The user
+answers `no power` with `as=user`, and a
+[swarm manager](../../user/types/mod.user.swarm_manager_role.md) node answers it too. After the
+claim such an app holds the action only when the external authority allows it for the app itself.
+The [action's page](../types/mod.crypto.register_signer_action.md) lists the holders.
 
 ### Supported pairs
 

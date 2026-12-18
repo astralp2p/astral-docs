@@ -21,7 +21,7 @@ refuses the node as a caller, so in practice the user and the apps the node host
 `indexing.subscribe` serves the owner alone. `indexing.unregister_indexer`
 serves the owner, and any other caller holding
 [`mod.indexing.manage_indexing_action`](types/mod.indexing.manage_indexing_action.md).
-Neither action is grantable: no contract carries it, and no clause names it.
+No chain root answers either action, so a contract that names one grants nothing.
 A caller that the op does not serve for a registration receives the same
 answer as for an unknown nonce. All three operations reject network-originated
 queries.

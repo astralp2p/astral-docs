@@ -6,10 +6,10 @@ each device's key, derived at `m/1791'/0'/0'/0/0`, on a
 [`crypto.register_signer`](../crypto/ops/crypto.register_signer.md) binding, so
 signing under that key reaches the device through the
 [`crypto`](../crypto/README.md) protocol. The app holds
-[`mod.crypto.register_signer_action`](../crypto/types/mod.crypto.register_signer_action.md), a
-grantable action, through a contract the user grants after the claim: only the user approves a
-request for it, since a [swarm manager](../user/types/mod.user.swarm_manager_role.md) node holds no
-such action.
+[`mod.crypto.register_signer_action`](../crypto/types/mod.crypto.register_signer_action.md) after
+the claim only when the external authority allows it for the app itself: no contract grants the
+action, so a request for it through `apphost.request_contract` is not approved, not by the user
+and not by a [swarm manager](../user/types/mod.user.swarm_manager_role.md) node.
 Before the claim the [manager](../sys/README.md#manager) binds the device, and no user exists.
 
 The app advertises the [service](../services/README.md) `coldcard`. A caller reaches

@@ -49,8 +49,8 @@ A node is never a swarm caller, this node and its siblings included: a node
 sees what
 [`mod.services.discover_service_action`](../types/mod.services.discover_service_action.md)
 allows it. The user and a swarm manager pass that action for every service on every
-node, and any other identity needs a contract clause that carries it. The zero identity is never a swarm caller. Other identities, a
-friend's app or node included, see only the offerings their clauses allow.
+node, and no other identity holds it: a contract grants it to none. The zero identity is never a swarm caller. Other identities, a
+friend's app or node included, see no offering: neither a swarm caller nor a holder of the discovery action.
 
 `P` is open on `N` when its binding advertised `open: true` and no entry of
 `N`'s [private list](../types/mod.services.private_list.md) covers it. A native

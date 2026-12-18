@@ -5,7 +5,7 @@ Local-only — a query from the network is answered `origin not allowed: network
 
 After accepting the query, the operation reads one
 [`mod.apphost.register_request`](../types/mod.apphost.register_request.md) from
-the channel. The request carries the name the app gives itself, `Name`, and two optional asks, `Vfs` and `Evaluator`. The request asks for no clauses: the app holds only the hosting contract this node issues it, which carries the [`mod.apphost.hosted_identity_role`](../types/mod.apphost.hosted_identity_role.md) role and nothing else, and asks for grantable actions with [`apphost.request_contract`](apphost.request_contract.md).
+the channel. The request carries the name the app gives itself, `Name`, and two optional asks, `Vfs` and `Evaluator`. The request asks for no clauses: the app holds only the hosting contract this node issues it, which carries the [`mod.apphost.hosted_identity_role`](../types/mod.apphost.hosted_identity_role.md) role and nothing else, and asks for actions with [`apphost.request_contract`](apphost.request_contract.md).
 
 The operation files a `mod.apphost.signed_register_identity_request` that this node signs. The request names this node as `FiledBy` and holds `Name`, the web origin of the caller (empty for a local IPC caller), the asks, and a `Timeout` 1 hour after the time of filing. The node verifies neither `Name` nor the origin: they are display fields for the approver.
 

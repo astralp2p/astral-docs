@@ -1,7 +1,7 @@
 # mod.kcp.manage_endpoint_port_action
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to
-open and close ephemeral KCP listeners and map endpoint ports on this node, as a sibling does during NAT traversal. It is a derived action, not a [grantable action](../../auth/README.md#kinds-of-type): no contract carries it, and a clause that names it is refused when a contract is validated and when it is indexed. An app never requests it.
+open and close ephemeral KCP listeners and map endpoint ports on this node, as a sibling does during NAT traversal. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
 
 [`kcp.new_ephemeral_listener`](../ops/kcp.new_ephemeral_listener.md), [`kcp.close_ephemeral_listener`](../ops/kcp.close_ephemeral_listener.md), [`kcp.set_endpoint_local_port`](../ops/kcp.set_endpoint_local_port.md) and [`kcp.remove_endpoint_local_port`](../ops/kcp.remove_endpoint_local_port.md) submit it, once, for their caller.
 

@@ -1,8 +1,7 @@
 # mod.user.adopt_node_action
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to sign
-the Membership of a node, which brings the node into the swarm with the powers named. It is not a
-grantable action: no contract carries it.
+the Membership of a node, which brings the node into the swarm with the powers named. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
 
 [`user.adopt`](../ops/user.adopt.md) asks for it for the caller. [`user.answer_request`](../ops/user.answer_request.md)
 asks for it for the signer, the node or the user that `as` names, when it answers a join request

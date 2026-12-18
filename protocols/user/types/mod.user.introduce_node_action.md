@@ -1,8 +1,7 @@
 # mod.user.introduce_node_action
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to make
-this node and another member of the swarm exchange memberships. It is not a grantable action: no
-contract carries it.
+this node and another member of the swarm exchange memberships. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
 
 [`user.introduce`](../ops/user.introduce.md) asks for it for the caller.
 

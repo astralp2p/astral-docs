@@ -1,7 +1,7 @@
 # mod.nodes.migrate_session_action
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to
-answer a session migration that its peer started. It is a derived action, not a [grantable action](../../auth/README.md#kinds-of-type): no contract carries it, and a clause that names it is refused when a contract is validated and when it is indexed. An app never requests it.
+answer a session migration that its peer started. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
 
 [`nodes.migrate_session`](../ops/nodes.migrate_session.md) submits it, once, for its caller when it runs without `start`.
 

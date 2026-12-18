@@ -151,7 +151,7 @@ for `S` on `N`.
 | Caller | Open `player` | Private `bitcoin-wallet` |
 |--------|---------------|--------------------------|
 | Swarm app without a grant | shown | hidden |
-| Swarm app with a grant for `bitcoin-wallet` | shown | shown |
+| A swarm manager | shown | shown |
 | Friend's app without a grant | hidden | hidden |
 | The user | shown | shown |
 
@@ -168,33 +168,24 @@ for itself.
 The user can hide a provider without changing the app: an entry of the node's
 [`mod.services.private_list`](../protocols/services/types/mod.services.private_list.md)
 at `/mod/services/private` makes the providers it covers private. An entry
-never makes a private provider open; a grant shows a private provider to the
-app that holds it.
+never makes a private provider open; only the user and a swarm manager see a private
+provider.
 
 ```shellsession
 $ echo '{"Type":"mod.services.private_list","Object":{"Entries":[{"Service":"player","ProviderID":null}]}}' \
     | astral-query tree.set -path /mod/services/private -in json
 ```
 
-An app needs a contract that carries a scoped clause for
-`mod.services.discover_service_action` to see private providers. A
+Only the user and a swarm manager hold
+[`mod.services.discover_service_action`](../protocols/services/types/mod.services.discover_service_action.md),
+each for itself as the direct caller. No contract grants it: no
+[chain root](../protocols/auth/README.md#chain-roots) answers it, so a clause for it grants nothing,
+and the user and a swarm manager approve no request for it. An app sees an offering that is open
+when it is a swarm caller, and no private provider otherwise. A
 [`mod.services.discovery_scope`](../protocols/services/types/mod.services.discovery_scope.md)
-pairs services with allowed nodes; an unconstrained clause allows nothing.
-The app asks its host for the contract with
-[`apphost.request_contract`](../protocols/apphost/ops/apphost.request_contract.md),
-under its access token. The request carries the clause with its scope as the
-constraint, then `eos`. A node that may answer approves the request with
-`user.answer_request`, and the host answers the app its contract:
-
-```shellsession
-$ printf '%s\n' '{"Type":"mod.auth.clause","Object":{"Type":"mod.services.discover_service_action","Constraints":[{"Type":"mod.services.discovery_scope","Object":{"Rules":[{"Services":["player"],"Nodes":[]}]}}],"Delegation":0}}' '{"Type":"eos","Object":""}' \
-    | astral-query apphost.request_contract -in json -out json
-```
-
-Contracts for different services add up: an app holding a `player` contract and
-an `inference` contract sees the private providers of both services.
-
-A rule with no `Nodes` allows its services on every node within discovery's reach.
+pairs services with allowed nodes; an unconstrained clause allows nothing, and
+[`apphost.request_contract`](../protocols/apphost/ops/apphost.request_contract.md) still refuses a
+discovery clause whose scope names no service.
 
 ## Discovering across the swarm
 

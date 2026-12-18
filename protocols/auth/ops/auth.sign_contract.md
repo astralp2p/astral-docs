@@ -14,7 +14,7 @@ The operation asks no action of its own. It asks the signer rule of
 contract: the party is the caller and is not the node, or the caller is another identity
 for which [`mod.shell.sudo_action`](../../shell/types/mod.shell.sudo_action.md) is allowed
 for the party. The node allows that action to an identity for itself, and to the node's
-[manager](../../sys/README.md#manager) for the node on a local query. No contract carries it, so
+[manager](../../sys/README.md#manager) for the node on a local query. No chain root answers it, so no contract grants it, and
 otherwise only the external authority can allow a caller to sign for another party. The
 issuer is checked first, then the subject. A refused issuer answers
 `authorize issuer: ` followed by the reason. A refused subject answers
@@ -29,10 +29,11 @@ inside [`user.bootstrap`](../../user/ops/user.bootstrap.md), with the user's key
 and its own, and never through this operation.
 
 The operation checks every clause of the contract before it asks the signer rule and signs. A
-clause is valid only as a role at `Delegation` 0 or as a grantable action
-([auth, Kinds of type](../README.md#kinds-of-type)). A contract with any other clause is
+clause is valid only as a role at `Delegation` 0 or as an action of a registered type
+([auth, Kinds of type](../README.md#kinds-of-type)). The check does not ask whether the clause grants:
+an action that no [chain root](../README.md#chain-roots) answers signs and grants nothing. A contract with any other clause is
 refused with `invalid clause: <type>: <detail>`, or `invalid clause: missing type`, and no key
-signs it: the detail names a type the node does not know, an action that is not grantable, a role
+signs it: the detail names a type the node does not know, a role
 at a `Delegation` above 0, a bare role check (`a bare role check is not a role`), or an action whose constraints are missing or refused. A contract that
 passes keeps its clauses as the caller wrote them.
 
