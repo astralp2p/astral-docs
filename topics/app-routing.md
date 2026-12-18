@@ -25,7 +25,9 @@
   years, and nothing renews it.
 * The `Contract` is signed when the `App` registers. `apphost.register` files a registration
   request in [SwarmState](user-and-swarm.md#what-a-swarm-is) for the host. Once an approver that
-  auth allows approves it ([Node Policies, Answering requests](node-policies.md#answering-requests)),
+  auth allows approves it, the user or a holder of the swarm manager role with `user.answer_request`,
+  or the host itself while `register_self_approve` is on
+  ([Node Policies, Answering requests](node-policies.md#answering-requests)),
   the host mints an `Identity` and signs the `Contract` in one step. The `Contract` is the result of
   the request. On a `Node` no [`User`](../core-definitions/user.md) has claimed, SwarmState holds no request: the host mints the
   `Identity` and signs the `Contract` at once when `register_self_approve` is on, and declines the
