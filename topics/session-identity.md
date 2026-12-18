@@ -73,5 +73,5 @@ that identity `not permitted`. A service provider uses its app token: the hosted
 |---------|---------|
 | Appoint the manager of a `fresh` node | No token, or any token: `sys.register_manager`. |
 | Claim a node | The manager's App token, or the node's token, on an `unclaimed` node. |
-| Obtain an app identity | No token: `apphost.register`. An Approval of the registration request decides it: a `user.answer_request` by the user or by a holder of the swarm manager role, or the host's own while `register_self_approve` is on. An `unclaimed` node decides it with `register_self_approve`. |
+| Obtain an app identity | No token: `apphost.register`. An Approval of the registration request decides it: a `user.answer_request` by the user or by a holder of the swarm manager role, or the host's own while `register_auto_approve` is on. An `unclaimed` node decides it with `register_auto_approve`. |
 | Run app queries, handlers, or [services](services.md) | The app's token. The hosted identity role passes the operations it backs; anything else needs a grant from `apphost.request_contract`. |

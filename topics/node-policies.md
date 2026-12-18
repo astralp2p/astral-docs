@@ -101,13 +101,13 @@ treats:
 
 ### The switch
 
-`register_self_approve` in `apphost.yaml` lets the host approve the
+`register_auto_approve` in `apphost.yaml` lets the host approve the
 registration of an app it hosts, whatever its own powers are. It is off by
 default.
 
 ```yaml
 # apphost.yaml
-register_self_approve: true
+register_auto_approve: true
 ```
 
 * On a claimed node the switch lets the host approve a request it filed itself,
@@ -129,7 +129,7 @@ register_self_approve: true
   provisioned by `sys.register_manager` itself, with no request.
 * An `unclaimed` node has no user, so SwarmState admits no entry on it. A
   registration files no request there. It is declined with `registration
-  declined: this node is unclaimed and register_self_approve is off`, unless the
+  declined: this node is unclaimed and register_auto_approve is off`, unless the
   switch is on, and then the node mints the app. A join request cannot be
   carried to it: `user.carry_join` answers `no active contract`.
 * The contracts of the apps registered before the claim stay out of
@@ -151,7 +151,7 @@ gate:
                 apphost.bind, apphost.register_handler, apphost.cancel, nodes.resolve_endpoints,
                 crypto.register_signer]
     claimed: ["*"]
-register_self_approve: false
+register_auto_approve: false
 ```
 
 `user.yaml` has no key.
@@ -168,7 +168,7 @@ gate:
   tokenless: [.spec, apphost.register, user.info, user.derive_identity, user.bootstrap, user.join]
   states:
     fresh: ["*"]
-register_self_approve: true
+register_auto_approve: true
 ```
 
 * A session without a token calls `user.bootstrap` or `user.join` on a `fresh`

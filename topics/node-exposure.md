@@ -45,8 +45,8 @@ node. A setting lives in `<name>.yaml` in the node's config directory.
 * `listen` in `ether.yaml` takes effect at the next start.
 * On a claimed node a registration waits for an approval: a
   `user.answer_request` by the user or by a holder of the swarm manager role,
-  or the host's own while `register_self_approve` is on. On an unclaimed node
-  `register_self_approve` decides, and it is off by default
+  or the host's own while `register_auto_approve` is on. On an unclaimed node
+  `register_auto_approve` decides, and it is off by default
   ([Node Policies](node-policies.md#the-switch)).
 * Any page open in a local browser reaches `/.ws`. On a `fresh` node, that page
   can appoint itself the manager with
