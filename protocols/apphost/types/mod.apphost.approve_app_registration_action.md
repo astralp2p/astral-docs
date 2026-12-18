@@ -22,6 +22,11 @@ it:
   the action names none, and the node passes while the setting is
   on. This node passes its self-approval on to nobody.
 
+A signer that holds the action approves with `user.answer_request`. Only the
+host approves with no answer: a request it filed, while `register_self_approve`
+is on. No other node approves a registration on its own, a holder of the swarm
+manager role included.
+
 ## Fields
 
 * Check ([`mod.auth.check`](../../auth/types/mod.auth.check.md)) – The embedded base check carrying the Nonce and ActorID.

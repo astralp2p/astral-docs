@@ -142,8 +142,10 @@ distribution appoints its manager before it starts anything else.
 
 The manager answers no request by its role. A join is answered by the user, or
 by a carrier that holds the swarm manager role for a join it issued, and an app
-registration by the user or a node that holds the role, or by the host itself
-when `register_self_approve` is on
+registration by the user or a node that holds the role with
+`user.answer_request`, or by the host itself, with no answer, when
+`register_self_approve` is on. No node approves the registration of another
+host on its own
 ([Node Policies, Answering requests](node-policies.md#answering-requests)).
 
 A node has at most one manager. No operation removes or replaces it, and the
@@ -206,9 +208,9 @@ configuration chooses between them.
   on an `unclaimed` node is declined until the node is claimed.
 * **A test or development node.** A test that only needs a claimed node should
   not have to bring up a manager first. Its configuration opens every
-  operation on a `fresh` node and lets a session without a token claim. A test
-  whose apps register before the claim, or whose node has a Membership only and no
-  node that holds the swarm manager role answers, sets `register_self_approve` for that node alone.
+  operation on a `fresh` node and lets a session without a token claim. It
+  turns `register_self_approve` on, so each node approves the registrations it
+  files, before the claim and after it.
 
 [Node Policies, Distribution and test configuration](node-policies.md#distribution-and-test-configuration)
 shows both configurations.

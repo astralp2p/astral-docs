@@ -77,12 +77,15 @@ treats:
   manager may call the operation, and its answer is the signer's: `as=user`, or
   `as=node` on a node that holds the role. No contract hands the right on: the
   approve actions have no chain root.
-* A node that holds the swarm manager role approves an app registration on its own, when
-  the request reaches it, so a node that holds it itself, such as a node a claim
-  made, approves its own apps at once. A host without the role waits for a
-  holder of the role or the user. The user approves it with
+* Only the host approves an app registration on its own, with no
+  `user.answer_request`: a request it filed, while [the switch](#the-switch) is
+  on. No other node approves a registration on its own, whatever role it holds.
+  A node that holds the swarm manager role approves one with
+  `user.answer_request`, `as=node`. The user approves it with
   `user.answer_request` on a node that may approve, for example the node that
-  holds the user key.
+  holds the user key. With the switch off, a registration waits for one of
+  these answers, also on a host that holds the role itself, such as a node a
+  claim made.
 * An answer is information. An approval or a decline leaves the request's
   status as it is, and a decline does not end a registration or a join that
   waits: only a result or the end of the hour does. The user may still approve
@@ -107,9 +110,12 @@ default.
 register_self_approve: true
 ```
 
-* On a claimed node the switch lets the host approve a request it filed itself.
-  It never lets a host approve a request another host filed. The host passes it
-  on to nobody: the setting belongs to this node.
+* On a claimed node the switch lets the host approve a request it filed itself,
+  on its own, with no `user.answer_request`. It never lets a host approve a
+  request another host filed. The host passes it on to nobody: the setting
+  belongs to this node. With the switch off, the host's registrations wait for
+  `user.answer_request` by the user or by a holder of the swarm manager role,
+  the host included when it holds the role.
 * On an unclaimed node SwarmState holds no request, so the switch lets the host
   mint the app at once.
 * `apphost.register` is on the `tokenless` list, so any local program, or any
@@ -162,16 +168,18 @@ gate:
   tokenless: [.spec, apphost.register, user.info, user.derive_identity, user.bootstrap, user.join]
   states:
     fresh: ["*"]
+register_self_approve: true
 ```
 
 * A session without a token calls `user.bootstrap` or `user.join` on a `fresh`
   node and claims it in one query. `sys.register_manager` is not on the
   `tokenless` list, so a test that appoints a manager calls it with the node's
   token.
-* The `unclaimed` and `claimed` lists keep their defaults, and the switch stays
-  off. A test whose node registers an app while unclaimed, or as a node with a
-  Membership alone that no holder of the swarm manager role answers, turns `register_self_approve` on for that node
-  alone, in its own configuration.
+* The `unclaimed` and `claimed` lists keep their defaults.
+* The switch is on, so every node approves the registrations it files, before
+  the claim and after it, and a test that needs an app waits for no answer. A
+  test whose subject is the approval turns the switch off, in its own
+  configuration, for a node no other test uses.
 * A `tokenless` list that names `user.bootstrap` and `user.join` lets any local
   program, or any page open in a local browser, claim a `fresh` node. This
   configuration does not belong on a node a user owns.
