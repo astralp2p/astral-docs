@@ -2,8 +2,9 @@
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to
 claim one key on a [`crypto.register_signer`](../ops/crypto.register_signer.md)
-binding. The operation submits the action once for each distinct key. It is not a grantable
-action: no contract carries it.
+binding. The operation submits the action once for each distinct key. It is a
+[grantable action](../../auth/README.md#kinds-of-type): a contract may carry it, and an app may
+request it. A clause takes no constraints and covers every key.
 
 The action grants no signature and no right to act as the key's identity. A
 holder sees what is sent for signing under the keys it claims, and may refuse it.
@@ -12,8 +13,11 @@ The node verifies every signature a holder returns.
 The user and the node are allowed any key. The node's
 [manager](../../sys/README.md#manager) is allowed any key while the node is `unclaimed`: in
 key mode of [`user.bootstrap`](../../user/ops/user.bootstrap.md), a binding of the user's
-key signs the claim. The rule ends with the claim. After the claim, no app holds the action
-without the external authority: the action is not grantable, so a contract never carries it. The operation checks the action
+key signs the claim. The rule ends with the claim. After the claim an app holds the action
+through a contract: a hardware-signer app asks for it with
+[`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md), and the user grants
+it by approving the request ([user, App grants](../../user/README.md#app-grants)). Without a
+contract, or the external authority, an app is refused. The operation checks the action
 at admission only, so a binding opened before the claim serves until its
 channel closes.
 

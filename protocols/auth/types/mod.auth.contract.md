@@ -42,7 +42,8 @@ that allows the role or the action ([auth, Authority](../README.md#authority)). 
 powers are decided by authorizers of the modules, not by a contract: the user alone expels
 ([`mod.user.expel_node_action`](../README.md#user-and-swarm)) and acts as itself
 ([`mod.shell.sudo_action`](../../shell/types/mod.shell.sudo_action.md)). No contract
-carries either, since neither is a grantable action. No node relays as the user
+carries either, since neither is a grantable action, and none carries it for the node: the
+node's manager acts as the node through a row of the sys module. No node relays as the user
 ([App Routing, Reach](../../../topics/app-routing.md#reach)). A contract's
 `RequestID` adds no authority.
 

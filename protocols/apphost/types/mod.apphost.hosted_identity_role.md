@@ -20,7 +20,9 @@ renews it. The host of an identity is the issuer of this contract
 ([App Routing](../../../topics/app-routing.md#the-contract-a-host-issues)).
 
 The role backs `mod.apphost.register_handler_action`, `mod.services.advertise_service_action`,
-`mod.objects.read_blueprint_action` and `mod.objects.register_blueprint_action`.
+`mod.objects.read_blueprint_action`, `mod.objects.register_blueprint_action`,
+`mod.objects.register_describer_action`, `mod.objects.register_finder_action`,
+`mod.objects.register_searcher_action` and `mod.indexing.register_indexer_action`.
 [`apphost.request_contract`](../ops/apphost.request_contract.md) and
 [`apphost.raise_app_request`](../ops/apphost.raise_app_request.md) ask it directly, for the caller.
 

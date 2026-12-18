@@ -25,7 +25,8 @@ release that kept one drops `apphost__grants` at start. An app holds what its co
 * its hosting contract, which its host issues when it mints the app and which carries
   [`mod.apphost.hosted_identity_role`](types/mod.apphost.hosted_identity_role.md) and no other
   clause. The role backs the actions an app takes as itself: registering a handler, advertising
-  a service, reading and registering blueprints;
+  a service, reading and registering blueprints, and registering describers, finders, searchers
+  and indexers;
 * the grantable actions it asks for with
   [`apphost.request_contract`](ops/apphost.request_contract.md): a contract from its host, back
   through the approver's contract to the host, to an authorizer or the external authority that
@@ -35,8 +36,8 @@ release that kept one drops `apphost__grants` at start. An app holds what its co
 A clause names a role or a grantable action, and nothing else
 ([auth, Kinds of type](../auth/README.md#kinds-of-type)). A role clause has `Delegation` 0. The
 grantable actions are `mod.vfs.read_action`, `mod.vfs.write_action`,
-`mod.objects.read_object_action`, `mod.objects.search_object_action` and
-`mod.services.discover_service_action`. An app never asks for a role, since the host issues the
+`mod.objects.read_object_action`, `mod.objects.search_object_action`,
+`mod.services.discover_service_action` and `mod.crypto.register_signer_action`. An app never asks for a role, since the host issues the
 roles an app holds, and no contract carries any other action.
 
 `apphost.request_contract` and
@@ -51,6 +52,8 @@ before anything is filed or signed. A clause that fails the check refuses the wh
 * a `mod.services.discover_service_action` clause whose constraints do not hold exactly one
   [`mod.services.discovery_scope`](../services/types/mod.services.discovery_scope.md), or whose
   scope names no service, as `invalid clause: mod.services.discover_service_action: <detail>`;
+* a `mod.crypto.register_signer_action` clause that carries constraints, as
+  `invalid clause: mod.crypto.register_signer_action: register_signer_action takes no constraints`;
 * a role, as `invalid clause: <type>: a role is not requestable`;
 * an action that is not grantable, as `invalid clause: <type>: not grantable`.
 
@@ -65,7 +68,7 @@ page.
 | [`apphost.bind`](ops/apphost.bind.md) | [`mod.apphost.manage_handler_action`](types/mod.apphost.manage_handler_action.md), to remove the handlers of other identities | the user, the node, the manager for a local query |
 | [`apphost.cancel`](ops/apphost.cancel.md) | [`mod.apphost.cancel_query_action`](types/mod.apphost.cancel_query_action.md), to cancel the query of another identity | the user, the node, the manager for a local query |
 | [`apphost.create_token`](ops/apphost.create_token.md), [`apphost.list_tokens`](ops/apphost.list_tokens.md), [`apphost.delete_token`](ops/apphost.delete_token.md) | [`mod.apphost.manage_token_action`](types/mod.apphost.manage_token_action.md) | the user, the node, the manager for a local query |
-| [`apphost.hold_object`](ops/apphost.hold_object.md) | [`mod.apphost.hold_object_action`](types/mod.apphost.hold_object_action.md) | the user, the node |
+| [`apphost.hold_object`](ops/apphost.hold_object.md) | [`mod.apphost.hold_object_action`](types/mod.apphost.hold_object_action.md) | the user, the node; no app |
 | [`apphost.request_contract`](ops/apphost.request_contract.md), [`apphost.raise_app_request`](ops/apphost.raise_app_request.md) | [`mod.apphost.hosted_identity_role`](types/mod.apphost.hosted_identity_role.md) | the node, a swarm member, an identity its host issued a hosting contract |
 | [`apphost.hosts`](ops/apphost.hosts.md) | [`mod.user.see_swarm_action`](../user/types/mod.user.see_swarm_action.md) | the user, the node, a swarm member |
 | [`apphost.register`](ops/apphost.register.md) | nothing of the caller; the approval asks [`mod.apphost.approve_app_registration_action`](types/mod.apphost.approve_app_registration_action.md) of the signer | the user, a holder of the swarm manager role, the node while `register_self_approve` is on |

@@ -4,7 +4,7 @@ Open an interactive shell session on the node. The connection carries a line-ori
 
 The caller must hold [`mod.shell.open_shell_action`](../types/mod.shell.open_shell_action.md). The node's user and the node hold it; a swarm manager and the node's manager do not. The query is rejected with the generic `Reject Code` `1` before it is accepted when the caller is not authorized, and a refused caller receives no bytes.
 
-The `as` argument is gated by [`mod.shell.sudo_action`](../types/mod.shell.sudo_action.md) for the identity it names. The node allows the action to an identity for itself alone, so `as` may name the caller and no other identity. A name that does not resolve, or an identity the caller may not act as, ends the query before it is accepted: it is rejected with `Reject Code` `4` (internal error).
+The `as` argument is gated by [`mod.shell.sudo_action`](../types/mod.shell.sudo_action.md) for the identity it names. The node allows the action to an identity for itself, so `as` may name the caller. The row that lets the node's [manager](../../sys/README.md#manager) act as the node names the manager, which holds no `mod.shell.open_shell_action`, so no session reaches it. A name that does not resolve, or an identity the caller may not act as, ends the query before it is accepted: it is rejected with `Reject Code` `4` (internal error).
 
 ## Arguments
 

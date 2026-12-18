@@ -7,11 +7,12 @@ A local private key signs first. A signature from a binding may wait for a perso
 Signing under the caller's own identity asks no action. Signing under any other key asks
 [`mod.shell.sudo_action`](../../shell/types/mod.shell.sudo_action.md) for the
 identity that key belongs to; without it the operation answers `cannot sign with
-another identity's key`. The node allows that action to an identity for itself alone, and no
-contract carries it, so only the external authority can allow a caller to sign under another
-identity's key. The node's own key is refused to a caller that
-arrives as the node and answers `cannot sign with the node's key`; a caller
-the external authority allows to act as the node signs under it. The check runs on
+another identity's key`. The node allows that action to an identity for itself, and to the
+node's [manager](../../sys/README.md#manager) for the node, on a query that originates on this node.
+No contract carries it, so for any other key only the external authority can allow a caller to
+sign. The node's own key is refused to a caller that
+arrives as the node and answers `cannot sign with the node's key`; the manager, or a caller
+the external authority allows to act as the node, signs under it. The check runs on
 every frame, because the channel loop rebinds the signer key mid-stream.
 
 ## Arguments

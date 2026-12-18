@@ -2,7 +2,7 @@
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to create and store objects. It is a derived action, not a [grantable action](../../auth/README.md#kinds-of-type): it never appears in a clause, no contract carries it, and an app never requests it. [`objects.create`](../ops/objects.create.md) and [`objects.store`](../ops/objects.store.md) submit it, once, before they open a repository.
 
-The action is allowed for the node's user and the node. No role backs it. Any other identity is refused unless an external authority allows it.
+The action is allowed for the node's user and the node. No role backs it. Any other identity is refused unless an external authority allows it, an app the node hosts included: an app keeps its files in its own [VFS](../../vfs/README.md).
 
 ## Fields
 

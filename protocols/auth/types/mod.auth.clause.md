@@ -12,8 +12,8 @@ A clause names one of two things, and nothing else:
 
 * a role, at `Delegation` 0, with no constraints;
 * a grantable action: `mod.vfs.read_action`, `mod.vfs.write_action`,
-  `mod.objects.read_object_action`, `mod.objects.search_object_action` or
-  `mod.services.discover_service_action`
+  `mod.objects.read_object_action`, `mod.objects.search_object_action`,
+  `mod.services.discover_service_action` or `mod.crypto.register_signer_action`
   ([auth, Kinds of type](../README.md#kinds-of-type)).
 
 A contract with any other clause is refused when it is validated and when it is indexed.

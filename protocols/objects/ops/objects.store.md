@@ -2,7 +2,7 @@
 
 Encode typed astral objects and write them as new repository entries. The id of each stored object is returned.
 
-The caller must hold [`mod.objects.store_object_action`](../types/mod.objects.store_object_action.md) for the repository named by `repo`. The node's user and the node pass it. No role backs it and no contract carries it. The operation answers an `error_message` reading `not permitted` before any repository is opened when the caller is not authorized.
+The caller must hold [`mod.objects.store_object_action`](../types/mod.objects.store_object_action.md) for the repository named by `repo`. The node's user and the node pass it. No role backs it and no contract carries it, so an app the node hosts is refused: it keeps its files in its own [VFS](../../vfs/README.md) and uses no raw object API. The operation answers an `error_message` reading `not permitted` before any repository is opened when the caller is not authorized.
 
 ## Arguments
 

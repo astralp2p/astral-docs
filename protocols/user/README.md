@@ -457,7 +457,10 @@ An app holds [`mod.apphost.hosted_identity_role`](../apphost/types/mod.apphost.h
 through the hosting contract its host issues when it mints the app, and the contract carries that
 role and nothing else. Any more the app asks for comes from the swarm through the app's host, and
 a request may ask for a [grantable action](../auth/README.md#kinds-of-type) only: no role, and no
-other action ([`apphost.request_contract`](../apphost/ops/apphost.request_contract.md)). The grant
+other action ([`apphost.request_contract`](../apphost/ops/apphost.request_contract.md)). The six are
+`mod.vfs.read_action`, `mod.vfs.write_action`, `mod.objects.read_object_action`,
+`mod.objects.search_object_action`, `mod.services.discover_service_action` and
+`mod.crypto.register_signer_action`, the last for a hardware-signer app. The grant
 is two contracts, each with both signatures:
 
 ```

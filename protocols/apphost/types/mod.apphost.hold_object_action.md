@@ -9,8 +9,8 @@ requests it.
 hold, once for a single `id` and once for a batch.
 
 It is allowed for the node's user and for the node. No other identity holds it, an app this node
-hosts included. Whether an app may hold objects is not settled: the operator decides it, and
-this page describes what the node does now.
+hosts included: no role backs the action and no clause names it. An app keeps its files in its
+own [VFS](../../vfs/README.md) and holds no raw object.
 
 ## Fields
 

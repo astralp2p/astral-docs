@@ -30,10 +30,11 @@ The caller is the signer. Each refusal below is answered with an
    binding untouched.
 
 The manager holds the action while the node is `unclaimed`. After the claim, the
-node's user and the external authority hold it. The action is not grantable, so no contract
-carries it, and [`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md)
-refuses a request for it. The [action's page](../types/mod.crypto.register_signer_action.md)
-lists the holders.
+node's user and the external authority hold it, and so does an app whose contract carries it. The
+action is [grantable](../../auth/README.md#kinds-of-type): a hardware-signer app asks the user for
+it with [`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md), and the
+clause takes no constraints and covers every key. The
+[action's page](../types/mod.crypto.register_signer_action.md) lists the holders.
 
 ### Supported pairs
 

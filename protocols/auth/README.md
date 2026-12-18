@@ -9,9 +9,16 @@ a role or an action.
 
 [`auth.sign_contract`](ops/auth.sign_contract.md) signs a contract presented on
 the stream with the private keys of both parties held by the node, for a local
-caller that may sign as both of its parties. The node indexes every
+caller that may sign as both of its parties. It refuses a contract whose clauses break the rule
+of [Kinds of type](#kinds-of-type) before it signs. The node indexes every
 validly signed `mod.auth.signed_contract` in its local repository itself; no
 operation indexes a contract on request.
+
+An external authorizer is assigned with [`auth.set_authorizer`](ops/auth.set_authorizer.md),
+listed with [`auth.list_authorizers`](ops/auth.list_authorizers.md) as
+[`mod.auth.authorizer_assignment`](types/mod.auth.authorizer_assignment.md) objects, and removed
+with [`auth.remove_authorizer`](ops/auth.remove_authorizer.md). All three ask
+[`mod.auth.manage_authorizer_action`](types/mod.auth.manage_authorizer_action.md).
 
 ## Kinds of type
 
@@ -32,13 +39,16 @@ whether a contract may carry it.
   [`mod.vfs.read_action`](../vfs/types/mod.vfs.read_action.md),
   [`mod.vfs.write_action`](../vfs/types/mod.vfs.write_action.md),
   [`mod.objects.read_object_action`](../objects/types/mod.objects.read_object_action.md),
-  [`mod.objects.search_object_action`](../objects/types/mod.objects.search_object_action.md) and
-  [`mod.services.discover_service_action`](../services/types/mod.services.discover_service_action.md).
+  [`mod.objects.search_object_action`](../objects/types/mod.objects.search_object_action.md),
+  [`mod.services.discover_service_action`](../services/types/mod.services.discover_service_action.md)
+  and [`mod.crypto.register_signer_action`](../crypto/types/mod.crypto.register_signer_action.md).
+  That makes six.
 * Every other action is asked by an operation and answered by authorizers. No contract
   carries it.
 
 A clause that names anything else, or a role at a `Delegation` above 0, is refused when a
-contract is validated and when it is indexed.
+contract is validated, when it is indexed and when [`auth.sign_contract`](ops/auth.sign_contract.md)
+is asked to sign it.
 
 ## Roles
 
@@ -66,11 +76,12 @@ within an optional limit. It asks the role through a
 | Swarm manager | `user.adopt_node_action`, never with `mod.user.swarm_manager_role` among its `Powers`<br>`user.approve_contract_request_action`, `apphost.approve_app_registration_action`<br>`services.discover_service_action`<br>`tree.read_action`, `dir.list_aliases_action`, `dir.apply_filters_action`, `log.listen_action`<br>`mcp.see_agent_action`, `messaging.see_mailbox_action`<br>`nodes.see_links_action`, `nodes.see_sessions_action`, `nat.see_holes_action`<br>`kcp.see_endpoint_ports_action`, `ip.see_addresses_action`, `nearby.see_nearby_action` |
 | Swarm trusted member | `objects.read_object_action`, `objects.search_object_action`, `vfs.read_action` on any VFS |
 | Swarm member | `user.see_swarm_action`<br>`nodes.resolve_endpoints_action`, `nodes.migrate_session_action`<br>`nat.traverse_action`, `kcp.manage_endpoint_port_action` |
-| Hosted identity | `apphost.register_handler_action`, `services.advertise_service_action`<br>`objects.read_blueprint_action`, `objects.register_blueprint_action`<br>asked directly by [`apphost.request_contract`](../apphost/ops/apphost.request_contract.md) and [`apphost.raise_app_request`](../apphost/ops/apphost.raise_app_request.md) |
+| Hosted identity | `apphost.register_handler_action`, `services.advertise_service_action`<br>`objects.read_blueprint_action`, `objects.register_blueprint_action`<br>`objects.register_describer_action`, `objects.register_finder_action`, `objects.register_searcher_action`, `indexing.register_indexer_action`<br>asked directly by [`apphost.request_contract`](../apphost/ops/apphost.request_contract.md) and [`apphost.raise_app_request`](../apphost/ops/apphost.raise_app_request.md) |
 | Hosted mailbox | asked directly by `messaging.send_message`, `messaging.list_messages`, `messaging.read_messages`, `messaging.wait` and `messaging.archive`, for the actor's own mailbox |
 
 The manager does not expel: only the user does. An identity also reads and writes its own VFS
-and acts as itself; no role is asked for that.
+and acts as itself; no role is asked for that. The sys manager also acts as the node for a local
+query, through a row of the sys module, and no contract carries that.
 
 ## Authority
 
@@ -117,7 +128,8 @@ it, for the actor of the action. The authorizers of
 `mod.objects.read_object_action`, `mod.objects.search_object_action` and `mod.vfs.read_action`
 ask a role too: they pass the user and a holder of the swarm trusted member role. A contract
 may therefore carry one of these actions from an issuer that holds the role, and the chain
-ends when the issuer loses the role.
+ends when the issuer loses the role. The sys manager's row for `mod.vfs.read_action` answers for
+a contract issuer as it does for an actor, so the manager may pass its read down a contract too.
 
 **An unclaimed node** has no user. The node identity and the manager appointed through
 [`sys.register_manager`](../sys/ops/sys.register_manager.md) act, each through its own rows.
@@ -169,7 +181,9 @@ Only three grantable actions evaluate a clause's `Constraints` bundle:
 * `mod.services.discover_service_action` reads exactly one
   [`mod.services.discovery_scope`](../services/types/mod.services.discovery_scope.md).
 
-`mod.objects.read_object_action` and `mod.objects.search_object_action` take no constraints.
+`mod.objects.read_object_action`, `mod.objects.search_object_action` and
+`mod.crypto.register_signer_action` take no constraints; a `register_signer_action` clause
+covers every key.
 A role clause takes none either. A clause that carries constraints its type does not evaluate
 is refused rather than granted in full.
 
@@ -187,10 +201,10 @@ a query that originates on this node; it binds only to the identity written righ
 | Object type | Arguments | Allows the identity to | Passed by |
 |-------------|-----------|------------------------|-----------|
 | [`mod.auth.manage_authorizer_action`](types/mod.auth.manage_authorizer_action.md) | `Action`, `TargetID` | set, list and remove external authorizers. `TargetID` is the actor an authorizer answers for; nil is every actor | user, node, sys manager (local) |
-| [`mod.crypto.register_signer_action`](../crypto/types/mod.crypto.register_signer_action.md) | `Key` | claim a key on a [`crypto.register_signer`](../crypto/ops/crypto.register_signer.md) binding | user, node, sys manager while the node is unclaimed |
+| [`mod.crypto.register_signer_action`](../crypto/types/mod.crypto.register_signer_action.md) | `Key` | claim a key on a [`crypto.register_signer`](../crypto/ops/crypto.register_signer.md) binding. Grantable | user, node, sys manager while the node is unclaimed |
 | [`mod.auth.use_gateway_action`](types/mod.auth.use_gateway_action.md) | | use the node's gateway service | every actor while the gateway is enabled |
 | [`mod.shell.open_shell_action`](../shell/types/mod.shell.open_shell_action.md) | | open a shell session that reaches every op | user, node |
-| [`mod.shell.sudo_action`](../shell/types/mod.shell.sudo_action.md) | `AsID` | act as `AsID`: shell with `as`, sign with its key, sign a contract as issuer or subject | `AsID` itself |
+| [`mod.shell.sudo_action`](../shell/types/mod.shell.sudo_action.md) | `AsID` | act as `AsID`: shell with `as`, sign with its key, sign a contract as issuer or subject | `AsID` itself; sys manager (local) when `AsID` is the node |
 
 ### objects, indexing, fs, vfs
 
@@ -199,18 +213,18 @@ a query that originates on this node; it binds only to the identity written righ
 | [`mod.objects.read_object_action`](../objects/types/mod.objects.read_object_action.md) | `ObjectID`, `Repo` | read, load and probe an object. Grantable | user, node, swarm trusted member, a VFS identity for an object its VFS holds |
 | [`mod.objects.search_object_action`](../objects/types/mod.objects.search_object_action.md) | `ObjectID`, `Repo` | learn where objects are: contains, find, describe, search, scan. Grantable | as `read_object_action` |
 | [`mod.objects.list_repositories_action`](../objects/types/mod.objects.list_repositories_action.md) | | list repositories | user, node |
-| [`mod.objects.store_object_action`](../objects/types/mod.objects.store_object_action.md) | `Repo` | create and store objects | user, node |
+| [`mod.objects.store_object_action`](../objects/types/mod.objects.store_object_action.md) | `Repo` | create and store objects | user, node; no app |
 | [`mod.objects.delete_object_action`](../objects/types/mod.objects.delete_object_action.md) | `ObjectID`, `Repo` | delete an object and purge a repository | user, node |
 | [`mod.objects.manage_repository_action`](../objects/types/mod.objects.manage_repository_action.md) | `Repo` | add a memory repository and remove a repository | user, node |
 | [`mod.objects.read_blueprint_action`](../objects/types/mod.objects.read_blueprint_action.md) | `Type` | list and get blueprints | user, node, hosted identity |
 | [`mod.objects.register_blueprint_action`](../objects/types/mod.objects.register_blueprint_action.md) | | register a blueprint | user, node, hosted identity |
-| [`mod.objects.register_describer_action`](../objects/types/mod.objects.register_describer_action.md) | | register a describer | user, node |
-| [`mod.objects.register_finder_action`](../objects/types/mod.objects.register_finder_action.md) | | register a finder | user, node |
-| [`mod.objects.register_searcher_action`](../objects/types/mod.objects.register_searcher_action.md) | | register a searcher | user, node |
-| [`mod.indexing.register_indexer_action`](../indexing/types/mod.indexing.register_indexer_action.md) | | register an indexer and subscribe to it | user, node |
+| [`mod.objects.register_describer_action`](../objects/types/mod.objects.register_describer_action.md) | | register a describer | user, node, hosted identity |
+| [`mod.objects.register_finder_action`](../objects/types/mod.objects.register_finder_action.md) | | register a finder | user, node, hosted identity |
+| [`mod.objects.register_searcher_action`](../objects/types/mod.objects.register_searcher_action.md) | | register a searcher | user, node, hosted identity |
+| [`mod.indexing.register_indexer_action`](../indexing/types/mod.indexing.register_indexer_action.md) | | register an indexer and subscribe to it | user, node, hosted identity |
 | [`mod.indexing.manage_indexing_action`](../indexing/types/mod.indexing.manage_indexing_action.md) | `Repo` | enable indexing of a repository and unregister another identity's indexer | user, node |
 | [`mod.fs.attach_path_action`](../fs/types/mod.fs.attach_path_action.md) | `Repo`, `Path` | expose a host path as a repository or a watch | user, node |
-| [`mod.vfs.read_action`](../vfs/types/mod.vfs.read_action.md) | `VFSID`, `Path` | list, stat and read on a VFS. Grantable | user, node, sys manager, the VFS identity itself, swarm trusted member |
+| [`mod.vfs.read_action`](../vfs/types/mod.vfs.read_action.md) | `VFSID`, `Path` | list, stat and read on a VFS. Grantable | user, node, sys manager, the VFS identity itself, swarm trusted member. A contract passes the manager's and a trusted member's read down |
 | [`mod.vfs.write_action`](../vfs/types/mod.vfs.write_action.md) | `VFSID`, `Path` | write, mkdir, move, remove and touch on a VFS. Grantable | user, node, the VFS identity itself |
 | [`mod.vfs.manage_action`](../vfs/types/mod.vfs.manage_action.md) | `VFSID` | list volumes, create a VFS, set its quota and its evaluator | user, node, sys manager |
 
@@ -249,7 +263,7 @@ a query that originates on this node; it binds only to the identity written righ
 | [`mod.apphost.manage_handler_action`](../apphost/types/mod.apphost.manage_handler_action.md) | | bind a handler of another identity | user, node, sys manager (local) |
 | [`mod.apphost.cancel_query_action`](../apphost/types/mod.apphost.cancel_query_action.md) | `QueryID` | cancel a query of another identity | user, node, sys manager (local) |
 | [`mod.apphost.manage_token_action`](../apphost/types/mod.apphost.manage_token_action.md) | `IdentityID` | create, list and delete access tokens of any identity | user, node, sys manager (local) |
-| [`mod.apphost.hold_object_action`](../apphost/types/mod.apphost.hold_object_action.md) | `ObjectID` | pin an object against removal | user, node |
+| [`mod.apphost.hold_object_action`](../apphost/types/mod.apphost.hold_object_action.md) | `ObjectID` | pin an object against removal | user, node; no app |
 | [`mod.apphost.approve_app_registration_action`](../apphost/types/mod.apphost.approve_app_registration_action.md) | `RequestID` | approve an app registration request, so the host mints the app. Asked of the signer | swarm manager; the node for a request it filed while `register_self_approve` is on |
 | [`mod.services.advertise_service_action`](../services/types/mod.services.advertise_service_action.md) | `Service` | advertise itself as a provider of a service | user, hosted identity |
 | [`mod.services.discover_service_action`](../services/types/mod.services.discover_service_action.md) | `Service`, `NodeID` | see service offerings that are not open. Grantable | user, swarm manager |

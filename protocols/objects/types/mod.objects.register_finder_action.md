@@ -2,7 +2,7 @@
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to register a finder. It is a derived action, not a [grantable action](../../auth/README.md#kinds-of-type): it never appears in a clause, no contract carries it, and an app never requests it. [`objects.register_finder`](../ops/objects.register_finder.md) submits it, once, for the caller.
 
-The action is allowed for the node's user and the node. No role backs it. Any other identity is refused unless an external authority allows it. [`objects.register_finder`](../ops/objects.register_finder.md) refuses the node as a caller, so in practice only the user registers. A hosted app is none of these identities, so the built-in rules refuse it.
+The action is allowed for the node's user, the node and a holder of the [hosted identity](../../apphost/types/mod.apphost.hosted_identity_role.md) role: an app the node hosts, through its hosting contract. A clause never names it, so a contract grants it to nobody. Any other identity is refused unless an external authority allows it. [`objects.register_finder`](../ops/objects.register_finder.md) refuses the node as a caller, so in practice the user and the apps the node hosts register.
 
 The node asks the action about the provider as well. When it routes an [`objects.find`](../ops/objects.find.md) call, or an [`objects.read`](../ops/objects.read.md) without `repo`, to an external finder it asks the action for the finder as the actor, and removes the finder when the answer is no. A registration therefore never outlives the right to register.
 

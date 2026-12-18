@@ -102,8 +102,9 @@ Caller authorization:
 - zero `Caller` from a guest bound to `GuestID` → set to `GuestID`;
 - `Caller == GuestID` → allowed;
 - otherwise the guest must hold `mod.shell.sudo_action` for `Caller`, else
-  `error_msg{denied}`. The action passes only when the guest and `Caller` are the same
-  identity, so no guest routes as another identity.
+  `error_msg{denied}`. The action passes when the guest and `Caller` are the same
+  identity, and for the node when the guest is the node's manager and the query is local, so no
+  other guest routes as another identity.
 
 Error codes returned for `route_query`: `route_not_found`,
 `target_not_allowed`, `canceled`, `timeout`, `internal_error`, `denied`.

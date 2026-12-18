@@ -5,7 +5,9 @@ serves. The app signs for the keys of attached Coldcard hardware wallets. It cla
 each device's key, derived at `m/1791'/0'/0'/0/0`, on a
 [`crypto.register_signer`](../crypto/ops/crypto.register_signer.md) binding, so
 signing under that key reaches the device through the
-[`crypto`](../crypto/README.md) protocol.
+[`crypto`](../crypto/README.md) protocol. The app holds
+[`mod.crypto.register_signer_action`](../crypto/types/mod.crypto.register_signer_action.md), a
+grantable action, through a contract the user grants it.
 
 The app advertises the [service](../services/README.md) `coldcard`. A caller reaches
 the app by the identity [`services.discover`](../services/ops/services.discover.md)

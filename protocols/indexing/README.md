@@ -14,8 +14,10 @@ unique on the node: the owner registering the name again receives the same
 nonce, and any other identity is refused. `indexing.register_indexer` and
 `indexing.subscribe` require
 [`mod.indexing.register_indexer_action`](types/mod.indexing.register_indexer_action.md),
-which the node's user and the node pass. `indexing.register_indexer` refuses the node as a
-caller, so in practice only the user registers; no built-in rule passes an app the node hosts.
+which the node's user, the node and a holder of the
+[hosted identity](../apphost/types/mod.apphost.hosted_identity_role.md) role pass. An app the node
+hosts registers and subscribes by that role, with no contract. `indexing.register_indexer`
+refuses the node as a caller, so in practice the user and the apps the node hosts register.
 `indexing.subscribe` serves the owner alone. `indexing.unregister_indexer`
 serves the owner, and any other caller holding
 [`mod.indexing.manage_indexing_action`](types/mod.indexing.manage_indexing_action.md).

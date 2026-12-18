@@ -22,8 +22,8 @@ are removed, and a node answers the requests in SwarmState with
 The operation checks the request before it changes anything:
 
 * Every clause of `ContractPermits` passes the clause check of
-  [Clauses](../../apphost/README.md#clauses): it names a
-  [grantable action](../../auth/README.md#kinds-of-type), as a clause of
+  [Clauses](../../apphost/README.md#clauses): it names one of the six
+  [grantable actions](../../auth/README.md#kinds-of-type), as a clause of
   [`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md) does. A role and an
   action that is not grantable are refused.
 * The request binds no policy.
@@ -33,12 +33,12 @@ manager's hosting contract carries every clause of `ContractPermits` beside the
 [`mod.apphost.hosted_identity_role`](../../apphost/types/mod.apphost.hosted_identity_role.md)
 clause that every hosting contract carries. The hosted identity role backs the actions the
 manager takes as itself, as it does for every app the node hosts: registering handlers,
-advertising services, and reading and registering blueprints. By its appointment the manager
-also passes the actions listed under [Manager](../README.md#manager), which no clause of
-`ContractPermits` may carry. The manager does not act as the node: no clause carries
-[`mod.shell.sudo_action`](../../shell/types/mod.shell.sudo_action.md). Whether the manager may
-act as the node is not settled: the operator decides it, and this page describes what the node
-does now.
+advertising services, reading and registering blueprints, and registering describers, finders,
+searchers and indexers. By its appointment the manager also passes the actions listed under
+[Manager](../README.md#manager), which no clause of `ContractPermits` may carry. No clause carries
+[`mod.shell.sudo_action`](../../shell/types/mod.shell.sudo_action.md) either: the manager acts as
+the node for a local query through a row of the sys module, which names the manager and the node
+alone.
 
 The node writes the manager record at `/mod/sys/manager` last and answers
 the access token. The node is then `unclaimed`. A failure before the record is

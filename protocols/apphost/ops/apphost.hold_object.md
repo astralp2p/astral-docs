@@ -1,15 +1,15 @@
 # apphost.hold_object
 
-Place a hold on an object on behalf of the calling app, preventing it from being
+Place a hold on an object on behalf of the caller, preventing it from being
 purged for the hold's duration. Local-only — a query from the network is
 answered `origin not allowed: network`.
 
 The caller must hold
 [`mod.apphost.hold_object_action`](../types/mod.apphost.hold_object_action.md), which names
 the `id` of a single call and no object in batch mode. The node's user and the node hold it.
-No app holds it: the operation holds objects for the node's own callers, and an app this node
-hosts is answered `not permitted`. Whether apps may hold objects is not decided; this page
-describes what the node does now.
+No role backs it and no contract carries it, so an app this node hosts is refused and
+answered `not permitted`. An app keeps its files in its own [VFS](../../vfs/README.md) and
+holds no raw object.
 The operation answers an `error_message` reading `not permitted` when the caller
 is not authorized, before it reads any input, in single and batch mode. It places
 no hold. The action names no repository and no type.
@@ -35,7 +35,7 @@ for a `Partial Object ID`.
 [`Partial Object ID`](../../../core-definitions/object-id.md) matches no such
 test, so the object it names is purged while the hold stands.
 
-An app can hold an object before the node has its bytes, so the operation reads
+The caller can hold an object before the node has its bytes, so the operation reads
 no repository and resolves no `Partial Object ID`.
 
 The `Object ID` of the `Empty Object` has a `Size` of 0 and is a full
