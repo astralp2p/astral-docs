@@ -95,6 +95,10 @@ Each hop asks, in this order:
   the contract's issuer;
 * the external authority assigned to the type.
 
+Every authorizer answers at every hop: for the actor of the action and for each issuer the walk
+reaches. No authorizer is limited to the first hop. A row that binds to a local query tests the
+origin of the query that started the walk, so it holds at every hop of that walk.
+
 The walk has no root. No identity answers every action: the authorizers registered for a type
 and the external authority assigned to it decide who holds it, and a contract chain only carries
 their answer down to the actor.
@@ -201,7 +205,7 @@ a query that originates on this node; it binds only to the identity written righ
 | Object type | Arguments | Allows the identity to | Passed by |
 |-------------|-----------|------------------------|-----------|
 | [`mod.auth.manage_authorizer_action`](types/mod.auth.manage_authorizer_action.md) | `Action`, `TargetID` | set, list and remove external authorizers. `TargetID` is the actor an authorizer answers for; nil is every actor | user, node, sys manager (local) |
-| [`mod.crypto.register_signer_action`](../crypto/types/mod.crypto.register_signer_action.md) | `Key` | claim a key on a [`crypto.register_signer`](../crypto/ops/crypto.register_signer.md) binding. Grantable | user, node, sys manager while the node is unclaimed |
+| [`mod.crypto.register_signer_action`](../crypto/types/mod.crypto.register_signer_action.md) | `Key` | claim a key on a [`crypto.register_signer`](../crypto/ops/crypto.register_signer.md) binding. Grantable | user; sys manager while the node is unclaimed. The node is refused, so only the user approves a request for it |
 | [`mod.auth.use_gateway_action`](types/mod.auth.use_gateway_action.md) | | use the node's gateway service | every actor while the gateway is enabled |
 | [`mod.shell.open_shell_action`](../shell/types/mod.shell.open_shell_action.md) | | open a shell session that reaches every op | user, node |
 | [`mod.shell.sudo_action`](../shell/types/mod.shell.sudo_action.md) | `AsID` | act as `AsID`: shell with `as`, sign with its key, sign a contract as issuer or subject | `AsID` itself; sys manager (local) when `AsID` is the node |

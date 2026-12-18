@@ -62,8 +62,10 @@ bytes (`MaxContractTextLen`), used when signing with text-only schemes (e.g.
   * otherwise `<module>.<name>`, for an action type `mod.<module>.<name>_action`
     whose module and name are each 1 or more bytes of `a`–`z`, `0`–`9` and `_`,
     for example `vfs.read` for `mod.vfs.read_action`.
-* A type with neither word is counted but not named. A role type declares no word, so a
-  role is counted and not named. The words are taken
+* A type with neither word is counted but not named. The swarm roles declare a word each:
+  `member` for `mod.user.swarm_member_role`, `manage_user_data` for
+  `mod.user.swarm_trusted_member_role` and `manage_swarm` for `mod.user.swarm_manager_role`.
+  The hosted roles declare none, so they are counted and not named. The words are taken
   in order, and a word is shown when the whole line, with that word, every
   earlier word and the `+<n>` suffix for the types left out after it, is at
   most `MaxContractTextLen` bytes. The first word that does not fit ends the
@@ -88,7 +90,7 @@ holds. The commitment binds everything else, RequestID included. Binary schemes
 A Membership, which carries only role clauses, reads:
 
 ```
-<issuer> grants <subject> +1 depth 0 until 2027-11-25 10:00:00
+<issuer> grants <subject> member,manage_user_data depth 0 until 2027-11-25 10:00:00
 ```
 
 ## Example

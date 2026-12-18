@@ -10,17 +10,17 @@ The action grants no signature and no right to act as the key's identity. A
 holder sees what is sent for signing under the keys it claims, and may refuse it.
 The node verifies every signature a holder returns.
 
-The user and the node are allowed any key. The node's
-[manager](../../sys/README.md#manager) is allowed any key while the node is `unclaimed`: in
-key mode of [`user.bootstrap`](../../user/ops/user.bootstrap.md), a binding of the user's
-key signs the claim. The rule ends with the claim, except for a manager whose
-[`ContractPermits`](../../sys/ops/sys.register_manager.md) carry this action: the node signs
-its hosting contract with the clause, and the manager then holds the action for every key in
-every node state. After the claim an app holds the action
-through a contract: a hardware-signer app asks for it with
-[`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md), and the user, or a holder of the
-[swarm manager](../../user/types/mod.user.swarm_manager_role.md) role, grants it by approving the request
-([user, App grants](../../user/README.md#app-grants)). Without a
+The user is allowed any key. The node is allowed none: no authorizer passes the action for the
+node identity, so a contract the node issues, a hosting contract that carries the clause
+among them, grants nothing. The node's
+[manager](../../sys/README.md#manager) is allowed any key while the node is `unclaimed`, through
+its own row: in key mode of [`user.bootstrap`](../../user/ops/user.bootstrap.md), a binding of
+the user's key signs the claim. That row ends with the claim. After the claim an app holds the
+action through a contract the user roots: a hardware-signer app asks for it with
+[`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md), and the user grants it by
+answering the request with `as=user` ([user, App grants](../../user/README.md#app-grants)). A
+[swarm manager](../../user/types/mod.user.swarm_manager_role.md) node holds no
+`register_signer_action`, so it cannot approve a request for it and answers `no power`. Without a
 contract, or the external authority, an app is refused. The operation checks the action
 at admission only, so a binding opened before the claim serves until its
 channel closes.

@@ -31,14 +31,16 @@ The operation checks the request before it changes anything:
 No contract request is filed: the node signs the manager's contracts itself, and the
 manager's hosting contract carries every clause of `ContractPermits` beside the
 [`mod.apphost.hosted_identity_role`](../../apphost/types/mod.apphost.hosted_identity_role.md)
-clause that every hosting contract carries. The hosted identity role backs the actions the
+clause that every hosting contract carries. The node is the issuer, so a clause passes only while
+the node holds the action. The hosted identity role backs the actions the
 manager takes as itself, as it does for every app the node hosts: registering handlers,
 advertising services, reading and registering blueprints, and registering describers, finders,
 searchers and indexers. By its appointment the manager also passes the actions listed under
 [Manager](../README.md#manager), which no clause of `ContractPermits` may carry. A clause of
 `ContractPermits` for [`mod.crypto.register_signer_action`](../../crypto/types/mod.crypto.register_signer_action.md)
-is different: the manager then holds the action for every key after the claim as well, through
-the node's contract, so ask for it only when the manager must keep registering signers. No clause carries
+is accepted and grants nothing: the node holds the action never, so its contract carries none.
+The manager registers signers while the node is `unclaimed` through its own row, and after the claim
+the user grants a hardware-signer app the action by contract. No clause carries
 [`mod.shell.sudo_action`](../../shell/types/mod.shell.sudo_action.md) either: the manager acts as
 the node for a local query through a row of the sys module, which names the manager and the node
 alone.

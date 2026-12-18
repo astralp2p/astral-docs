@@ -82,8 +82,8 @@ The manager:
   [`user.join`](../user/ops/user.join.md) under its App token;
 * holds [`mod.crypto.register_signer_action`](../crypto/types/mod.crypto.register_signer_action.md)
   for any key while the node is `unclaimed`, so a binding of the user's key can sign the claim.
-  A manager whose `ContractPermits` carry the action keeps it after the claim, for every key,
-  through the hosting contract the node signs it;
+  The row ends with the claim. A `ContractPermits` clause for the action changes nothing, since the
+  node, which signs the hosting contract, holds the action itself never;
 * holds, *local*, [`mod.shell.sudo_action`](../shell/types/mod.shell.sudo_action.md) for the
   node, in every node state, so a local query of the manager may act as the node. The row names
   the manager and the node, and no one else; no contract carries the action. The manager signs
