@@ -4,17 +4,20 @@ Stream registered agents with their valid access tokens. This enumerates
 credentials across tenants; [`mcp.agent`](mcp.agent.md) reads one record
 without credentials.
 
-The caller must hold [`mod.mcp.manage_agent_action`](../types/mod.mcp.manage_agent_action.md).
-The node's user, the node and the node's [manager](../../sys/README.md#manager) hold it. The
-manager holds it for a query that originates on this node only; a node that holds the swarm
-manager role does not hold it.
-A network query is answered `origin not allowed: network` before authorization;
-a denied caller is answered `not permitted`.
-
 An agent absent from the mailbox index is omitted and its record deleted;
 deletion failure is logged without changing the answer. A token that no longer
 authenticates as the agent, or whose check fails, is returned as an empty
 `Token`. The record's expiry remains unchanged.
+
+## Authorization
+
+Asks [`mod.mcp.manage_agent_action`](../types/mod.mcp.manage_agent_action.md)`{}` before it reads the agent records. If no row passes, it returns `error_message` `not permitted`. A query from the network gets `error_message` `origin not allowed: network` before the check.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| mcp | `actor == Node` |
+| sys | `actor == Manager && IsLocalQuery(ctx)` |
 
 ## Arguments
 

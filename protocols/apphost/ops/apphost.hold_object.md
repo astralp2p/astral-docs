@@ -1,18 +1,19 @@
 # apphost.hold_object
 
 Place a hold on an object on behalf of the caller, preventing it from being
-purged for the hold's duration. Local-only — a query from the network is
-answered `origin not allowed: network`.
+purged for the hold's duration.
 
-The caller must hold
-[`mod.apphost.hold_object_action`](../types/mod.apphost.hold_object_action.md), which names
-the `id` of a single call and no object in batch mode. The node's user and the node hold it.
-No role backs it and no chain root answers it, so an app this node hosts is refused and
-answered `not permitted`. An app keeps its files in its own [VFS](../../vfs/README.md) and
+An app keeps its files in its own [VFS](../../vfs/README.md) and
 holds no raw object.
-The operation answers an `error_message` reading `not permitted` when the caller
-is not authorized, before it reads any input, in single and batch mode. It places
-no hold. The action names no repository and no type.
+
+## Authorization
+
+Asks [`mod.apphost.hold_object_action`](../types/mod.apphost.hold_object_action.md)`{ObjectID}`, naming the `id` of a single call and no object in batch mode, before it reads any input or places a hold. If no row passes, it returns `error_message` `not permitted`, in single and batch mode. Local-only — a query from the network is answered `origin not allowed: network`. A caller with no identity is answered `missing app identity`.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| apphost | `actor == Node` |
 
 ## Arguments
 

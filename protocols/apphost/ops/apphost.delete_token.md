@@ -1,13 +1,16 @@
 # apphost.delete_token
 
-Delete an access token so it no longer authenticates. Local-only — a query from
-the network is answered `origin not allowed: network`.
+Delete an access token so it no longer authenticates.
 
-The caller must hold
-[`mod.apphost.manage_token_action`](../types/mod.apphost.manage_token_action.md), which names
-no identity, since it names a token. The node's user, the node and the node's [manager](../../sys/README.md#manager) hold it, the
-manager only for a query that originates on this node. No app holds it. The operation answers an
-`error_message` reading `not permitted` before the token is looked up when the caller is not authorized.
+## Authorization
+
+Asks [`mod.apphost.manage_token_action`](../types/mod.apphost.manage_token_action.md)`{}` before it looks the token up. If no row passes, it returns `error_message` `not permitted`. Local-only — a query from the network is answered `origin not allowed: network`.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| apphost | `actor == Node` |
+| sys | `actor == Manager && IsLocalQuery(ctx)` |
 
 ## Arguments
 

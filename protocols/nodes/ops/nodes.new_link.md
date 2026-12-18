@@ -2,11 +2,14 @@
 
 Establish a new link to the named node, either by dialing a specific endpoint or by running the configured link strategies until one succeeds.
 
-The caller must hold
-[`mod.nodes.manage_links_action`](../types/mod.nodes.manage_links_action.md), which the
-node's user and the node pass. The operation answers an `error_message` reading `not permitted` before
-`identity` is resolved or any link task is scheduled when the caller is not
-authorized.
+## Authorization
+
+Asks [`mod.nodes.manage_links_action`](../types/mod.nodes.manage_links_action.md)`{}` before it resolves `identity` or schedules a link task. If no row passes, it returns `error_message` `not permitted`.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| nodes | `actor == Node` |
 
 ## Arguments
 

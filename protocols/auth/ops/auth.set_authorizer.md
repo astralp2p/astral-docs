@@ -2,11 +2,19 @@
 
 Assign an external authorizer to one action type, for every actor or for one actor. The node asks the authorizer last, after its modules and the contract chain, whenever it authorizes that action type ([auth, Authority](../README.md#authority)). The assignment is saved and applies to the next authorization.
 
-The caller must hold [`mod.auth.manage_authorizer_action`](../types/mod.auth.manage_authorizer_action.md). The node's user, the node and the node's [manager](../../sys/README.md#manager) hold it, the manager for a query that originates on this node. A query over a link and a query from an MCP agent do not pass the manager rule. A node that holds the swarm manager role does not hold it. The operation answers an `error_message` reading `not permitted` before it reads or writes an assignment when the caller is not authorized. A name in `actor` resolves first, so a caller that is not authorized receives `not permitted` and never the resolve error.
-
 An assignment is keyed by `action` and `actor`. Setting a key that already has an assignment replaces it. An assignment with an `actor` answers for that actor alone and takes precedence over the assignment for the action without one. The assignment is saved at `/mod/auth/authorizers` and lives through a restart. An authorizer named in `auth.yaml` replaces the assignment of the same key at every start.
 
 An `astral://` endpoint whose authority is the `actor` is refused: an authority asked whether it may act would approve itself. The node does not check that `action` names a known type.
+
+## Authorization
+
+Asks [`mod.auth.manage_authorizer_action`](../types/mod.auth.manage_authorizer_action.md)`{Action, TargetID}` before it reads or writes an assignment. If no row passes, it returns `error_message` `not permitted`. A name in `actor` resolves first, so a caller that no row passes receives `not permitted` and never the resolve error.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| auth | `actor == Node` |
+| sys | `actor == Manager && IsLocalQuery(ctx)` |
 
 ## Arguments
 

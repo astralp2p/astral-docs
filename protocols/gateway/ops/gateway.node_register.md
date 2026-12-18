@@ -2,11 +2,13 @@
 
 Register the caller as a node reachable through the gateway. If the caller is already registered, the visibility is updated and the existing `Socket` is returned.
 
-The caller must hold
-[`mod.auth.use_gateway_action`](../../auth/types/mod.auth.use_gateway_action.md),
-which every caller holds while the gateway is enabled. The operation answers an
-`error_message` reading `not permitted` before any registration is created or
-updated when the gateway is disabled or the caller is not authorized.
+## Authorization
+
+Asks [`mod.auth.use_gateway_action`](../../auth/types/mod.auth.use_gateway_action.md)`{}` before it creates or updates a registration. If no row passes, it returns `error_message` `not permitted`. While `gateway.enabled` is off, it returns `error_message` `not permitted` without asking.
+
+| Module | Who passes? |
+|--------|-------------|
+| gateway | `Gateway.Enabled` |
 
 ## Arguments
 

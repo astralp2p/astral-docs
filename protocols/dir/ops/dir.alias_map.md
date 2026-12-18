@@ -2,11 +2,15 @@
 
 Return the complete alias-to-identity mapping as a single `mod.dir.alias_map` object.
 
-The caller must hold [`mod.dir.list_aliases_action`](../types/mod.dir.list_aliases_action.md).
-The node's user, the node and a holder of the
-[swarm manager](../../user/types/mod.user.swarm_manager_role.md) role hold it.
-The operation answers an `error_message` reading `not permitted` before the
-alias map is read when the caller is not authorized.
+## Authorization
+
+Asks [`mod.dir.list_aliases_action`](../types/mod.dir.list_aliases_action.md)`{}` before it reads the alias map. If no row passes, it returns `error_message` `not permitted`.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| dir | `actor == Node` |
+| dir | `actor` holds [`SwarmManagerRole`](../../user/types/mod.user.swarm_manager_role.md) |
 
 ## Returned objects
 

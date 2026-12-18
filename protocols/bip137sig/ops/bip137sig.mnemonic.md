@@ -2,7 +2,9 @@
 
 Convert entropy bytes into a BIP-39 mnemonic phrase. The checksum is appended automatically.
 
-The operation asks no action: a pure function of the caller's input.
+## Authorization
+
+Asks no action: it is a pure function of the caller's input.
 
 ## Arguments
 

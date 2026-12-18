@@ -2,8 +2,9 @@
 
 Get the alias of an `Identity`.
 
-The operation asks no action. Apps name identities under their own identity, so every caller
-may read an alias.
+## Authorization
+
+Asks no action: every app calls it, under its own identity, to name identities.
 
 ## Arguments
 

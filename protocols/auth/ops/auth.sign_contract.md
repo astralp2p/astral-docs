@@ -9,20 +9,6 @@ answered `origin not allowed: <origin>` before a contract is read. A command of 
 [`shell.shell`](../../shell/ops/shell.shell.md) session carries the session's origin,
 with the session's identity as the caller.
 
-The operation asks no action of its own. It asks the signer rule of
-[`crypto.sign_hash`](../../crypto/ops/crypto.sign_hash.md) for each party of each
-contract: the party is the caller and is not the node, or the caller is another identity
-for which [`mod.shell.sudo_action`](../../shell/types/mod.shell.sudo_action.md) is allowed
-for the party. The node allows that action to an identity for itself, and to the node's
-[manager](../../sys/README.md#manager) for the node on a local query. No chain root answers it, so no contract grants it, and
-otherwise only the external authority can allow a caller to sign for another party. The
-issuer is checked first, then the subject. A refused issuer answers
-`authorize issuer: ` followed by the reason. A refused subject answers
-`authorize subject: ` followed by the reason. The reason is
-`cannot sign with another identity's key`, or `cannot sign with the node's key`
-for a caller that arrives as the node and names the node. A refused contract
-reaches no key.
-
 No contract passes without the signer rule, the node's own session included.
 The node signs the claim contract of [node setup](../../../topics/node-setup.md)
 inside [`user.bootstrap`](../../user/ops/user.bootstrap.md), with the user's key
@@ -47,6 +33,15 @@ sign as issuer: no signing scheme available for key secp256k1:<hex>: the node ho
 `secp256k1:<hex>` is the issuer's public key. A missing subject key fails with
 the same text after a `sign as subject: ` prefix in place of
 `sign as issuer: `, naming the subject's public key.
+
+## Authorization
+
+Per contract, it checks the issuer, then the subject, by the signer rule of [`crypto.sign_hash`](../../crypto/ops/crypto.sign_hash.md). A party that is the caller: asks nothing, but a caller that arrives as the node and names the node is refused with the reason `cannot sign with the node's key`. Any other party: asks [`mod.shell.sudo_action`](../../shell/types/mod.shell.sudo_action.md)`{AsID}`, with the party as `AsID`, before it signs; if no row passes, the reason is `cannot sign with another identity's key`. A refusal returns `error_message` `authorize issuer: ` or `authorize subject: ` followed by the reason, for that contract, and the contract reaches no key. A query whose origin is not local is answered `origin not allowed: <origin>` before a contract is read.
+
+| Module | Who passes? |
+|--------|-------------|
+| auth | `!AsID.IsZero() && actor == AsID` |
+| sys | `actor == Manager && AsID == Node && IsLocalQuery(ctx)` |
 
 ## Arguments
 

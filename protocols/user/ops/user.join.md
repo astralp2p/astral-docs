@@ -24,10 +24,7 @@ A join through another carrier is a new request. A decline of the request does n
 
 The node refuses the query in these cases, in this order:
 
-* The query is no invitation, and the caller does not hold
-  [`mod.user.claim_node_action`](../types/mod.user.claim_node_action.md), which
-  only the node and the node's [manager](../../sys/README.md#manager) hold, and
-  only on a query that originates on this node: answered with `not permitted`. A
+* The query is no invitation, and the caller is not authorized: answered with `not permitted`. A
   local caller that presents no identity is rewritten to the node's identity.
   The manager calls with its App token. The caller is checked before the
   origin: the invitation is the only network query the operation admits, so a
@@ -120,6 +117,15 @@ The node refuses an invitation in these cases, in this order:
 The refusal of invalid `powers` applies to an invitation as to any query. A
 node that holds an expulsion of itself by the user of the swarm
 refuses the join as step 1 says.
+
+## Authorization
+
+A query that is no invitation: asks [`mod.user.claim_node_action`](../types/mod.user.claim_node_action.md)`{}` before it checks the origin and joins. If no row passes, it returns `error_message` `not permitted`. An invitation: asks nothing. A query is an invitation only when its caller is the node that `node` resolves to and it arrives over a link from that node. A query that is no invitation and whose origin is not local is answered `origin not allowed: <origin>` after the ask. An invitation is answered `not permitted` while this node's nearby mode is Silent.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == Node` |
+| sys | `actor == Manager && IsLocalQuery(ctx)` |
 
 ## Arguments
 

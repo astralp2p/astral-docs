@@ -1,6 +1,6 @@
 # user.expel
 
-Permanently ban the named node from the swarm and return the signed expulsion. The caller must hold [`mod.user.expel_node_action`](../types/mod.user.expel_node_action.md) for the named node. Only the user holds it: a swarm manager does not expel, and neither do the node and its manager. The user key signs the expulsion, and the node adds it to SwarmState.
+Permanently ban the named node from the swarm and return the signed expulsion. The user key signs the expulsion, and the node adds it to SwarmState.
 
 The operation answers only a query that did not arrive over a link: a query of origin `network` is answered `origin not allowed: network`. A swarm member that relays the query as the user could otherwise expel any node.
 
@@ -48,6 +48,14 @@ Caller         Node, user key           X, expelled         Other members
 ```
 
 The node answers the caller once the expulsion is in SwarmState; the push to X runs aside. A node refuses X's links once X has answered a push from it, by accepting or by refusing it. When X does not answer, the push repeats the next time the node gains a link with X, and after a backoff while X stays linked. X accepts only an expulsion that names it and that its user issued, and is `unclaimed` after it ([User State](../../../topics/user-state.md#a-node-and-its-user)). [`user.file_expel_request`](user.file_expel_request.md#sequence) draws the path through a request.
+
+## Authorization
+
+Asks [`mod.user.expel_node_action`](../types/mod.user.expel_node_action.md)`{SubjectID}`, with the node `identity` names as `SubjectID`, before it signs the expulsion. If no row passes, it returns `error_message` `not permitted`. A query of origin `network` is answered `origin not allowed: network` before the ask.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
 
 ## Arguments
 

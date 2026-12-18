@@ -1,6 +1,6 @@
 # user.adopt
 
-Bring `node`, a node without an active contract, into the swarm of this node's user, through this node as its carrier. The caller must hold [`mod.user.adopt_node_action`](../types/mod.user.adopt_node_action.md), which names `node` and the roles of `powers`. The user holds it, and so does a holder of the [swarm manager](../types/mod.user.swarm_manager_role.md) role, such as this node when its own Membership carries the role, unless `powers` names `manage_swarm`: only the user makes a manager. The node's [manager](../../sys/README.md#manager) is not passed on its own. This node asks `node`, as itself, to run [`user.join`](user.join.md) through this node, with the `powers` the caller names, and carries the join with [`user.carry_join`](user.carry_join.md). The reply is the Membership, which `node` holds as its active contract. It carries the [swarm member](../types/mod.user.swarm_member_role.md) role and the highest role of `powers`.
+Bring `node`, a node without an active contract, into the swarm of this node's user, through this node as its carrier. This node asks `node`, as itself, to run [`user.join`](user.join.md) through this node, with the `powers` the caller names, and carries the join with [`user.carry_join`](user.carry_join.md). The reply is the Membership, which `node` holds as its active contract. It carries the [swarm member](../types/mod.user.swarm_member_role.md) role and the highest role of `powers`.
 
 The adoption is a join that the carrier starts. It adds no entry and no signature of its own: `node` signs the proposal of its Membership, and the issuer of the Membership signs the approval ([Joins](../README.md#joins)).
 
@@ -31,7 +31,7 @@ Right after a start the operation waits until this node has loaded SwarmState be
 * `node` does not resolve: answered `unknown identity`.
 * `node` resolves to the anonymous identity: answered `zero identity`.
 * `node` names this node: answered `cannot join self`.
-* The caller is not authorized: answered `not permitted`. The caller is authorized when it holds `mod.user.adopt_node_action`, which names `node` and the roles of `powers`: the user, or a holder of the swarm manager role when `powers` does not name `manage_swarm`. `node` is resolved before the caller is authorized.
+* The caller is not authorized: answered `not permitted`. `node` is resolved before the caller is authorized.
 * This node holds a ban of `node`, because the user has expelled it: answered `identity expelled from swarm`.
 * SwarmState holds a membership of `node` that is in force: answered `node is already a swarm member`.
 
@@ -81,6 +81,15 @@ Caller           Adopter                Joiner               User key holder
 ```
 
 The call takes branch [A] in two cases. The caller is the user and this node can sign as the issuer of the proposal, with its own key or the user key: the call is the user's approval. Or the caller is this node, which holds the swarm manager role, and this node is the issuer of the proposal: this node signs with its own key. In every other case it takes branch [B]: the request waits until the issuer answers it with [`user.answer_request`](user.answer_request.md) on a node that holds its key. [User State](../../../topics/user-state.md#a-node-and-its-user) draws the states `node` passes through.
+
+## Authorization
+
+Asks [`mod.user.adopt_node_action`](../types/mod.user.adopt_node_action.md)`{NodeID, Powers}`, with `node` as `NodeID` and the roles of `powers` as `Powers`, before it invites `node`. If no row passes, it returns `error_message` `not permitted`. When the caller is the user or this node, this node then answers the join request itself: it asks [`mod.user.adopt_node_action`](../types/mod.user.adopt_node_action.md)`{NodeID, Powers}` for the issuer of the proposal that `node` signed, before it signs the Membership as that issuer. If no row passes there, it signs nothing, and the request waits for [`user.answer_request`](user.answer_request.md). A query of origin `network` is answered `origin not allowed: network` before the first ask.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| user | `!Powers.Contains(swarm_manager_role)` && `actor` holds [`SwarmManagerRole`](../../user/types/mod.user.swarm_manager_role.md) |
 
 ## Arguments
 

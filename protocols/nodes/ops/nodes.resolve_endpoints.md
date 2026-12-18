@@ -2,28 +2,24 @@
 
 Resolve all known endpoints for an identity by querying every registered endpoint resolver.
 
-The caller must hold
-[`mod.nodes.resolve_endpoints_action`](../types/mod.nodes.resolve_endpoints_action.md), which a
-holder of the [swarm member](../../user/types/mod.user.swarm_member_role.md) role passes. A caller
-that does not hold it gets an `error_message` reading `not permitted` before the
-identity is resolved.
-
 ## Swarm only
 
 The endpoints a node advertises, and the endpoints it stores for other nodes,
-are private to its user's swarm. The holders of the action are the user
-identity, the node itself, and every current member of the swarm acting as
-itself, a trusted member and a manager among them
-([swarm member](../../user/types/mod.user.swarm_member_role.md)). No contract
-gives the action to another identity. The operation does
+are private to its user's swarm. The operation does
 not check the identity it is asked about, so a member reads the endpoints this
-node resolves for any identity. Expelled nodes are not members. A node of
-another user, a gateway the user never adopted, a hosting node, an app and any
-other linked peer outside the swarm receive `not permitted`. A link with such a
-peer stores no endpoints on either side: a node pulls endpoints when a link
+node resolves for any identity. A link with a peer outside the swarm stores no
+endpoints on either side: a node pulls endpoints when a link
 forms only from a member of its own swarm.
 [Node Exposure, Endpoint exchange](../../../topics/node-exposure.md#endpoint-exchange)
 lists the operator paths that make a node outside the swarm reachable.
+
+## Authorization
+
+Asks [`mod.nodes.resolve_endpoints_action`](../types/mod.nodes.resolve_endpoints_action.md)`{}` before it resolves `identity` or asks any resolver. If no row passes, it returns `error_message` `not permitted`.
+
+| Module | Who passes? |
+|--------|-------------|
+| nodes | `actor` holds [`SwarmMemberRole`](../../user/types/mod.user.swarm_member_role.md) |
 
 ## Arguments
 

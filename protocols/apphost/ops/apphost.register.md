@@ -1,7 +1,6 @@
 # apphost.register
 
 Register an app on this node: file a registration request in SwarmState, wait until an approver that auth allows approves it, and answer an access token of the new app identity. Used by apps and agents to bootstrap themselves on first run.
-Local-only — a query from the network is answered `origin not allowed: network`.
 
 After accepting the query, the operation reads one
 [`mod.apphost.register_request`](../types/mod.apphost.register_request.md) from
@@ -9,11 +8,11 @@ the channel. The request carries the name the app gives itself, `Name`, and two 
 
 The operation files a `mod.apphost.signed_register_identity_request` that this node signs. The request names this node as `FiledBy` and holds `Name`, the web origin of the caller (empty for a local IPC caller), the asks, and a `Timeout` 1 hour after the time of filing. The node verifies neither `Name` nor the origin: they are display fields for the approver.
 
-The operation asks no action of the caller: an approval decides the registration. Auth allows the approval of the request ([`user.answer_request`](../../user/ops/user.answer_request.md)) by asking [`mod.apphost.approve_app_registration_action`](../types/mod.apphost.approve_app_registration_action.md) of the signer. The node's user and every holder of the [swarm manager](../../user/types/mod.user.swarm_manager_role.md) role pass it. It allows this node to approve its own request only while `register_self_approve` is on in the `apphost` module's configuration; the setting is off by default. While the setting is on, this node approves its own request automatically, with no `user.answer_request`. A decline that this node or the swarm user issued stops that automatic approval. No node approves the registration of another host on its own, whatever role it holds, the swarm manager role included. Otherwise the registration waits for an approval with `user.answer_request`: by the user, `as=user` on a node that can sign with the user key, or by a holder of the swarm manager role, `as=node`. With the setting off, this node waits for that answer also when it holds the swarm manager role itself, as a node a claim made does. A decline does not end the wait: the request's `Timeout` does, and the operation then answers `registration declined`.
+An approval decides the registration. While `register_self_approve` is on in the `apphost` module's configuration, this node approves its own request automatically, with no [`user.answer_request`](../../user/ops/user.answer_request.md); the setting is off by default. A decline that this node or the swarm user issued stops that automatic approval. No node approves the registration of another host on its own, whatever role it holds, the swarm manager role included. Otherwise the registration waits for an approval with `user.answer_request`: by the user, `as=user` on a node that can sign with the user key, or by a holder of the swarm manager role, `as=node`. With the setting off, this node waits for that answer also when it holds the swarm manager role itself, as a node a claim made does. A decline does not end the wait: the request's `Timeout` does, and the operation then answers `registration declined`.
 
 Once an approval stands, this node mints the app: it generates the keypair of the new identity, signs the hosting contract from this node to the app, which names the request as `RequestID`, and stores the key and the contract. The contract is the result of the request. The operation then issues an access token of the new identity, valid for 10 years, and answers it.
 
-On a node that no user has claimed, the operation files no request. SwarmState admits no entry there. The node mints the app at once when auth allows this node to approve a registration that names no request, which holds on an unclaimed node while `register_self_approve` is on. Otherwise the operation answers `registration declined: this node is unclaimed and register_self_approve is off`. The contract of an app minted before the claim stays out of SwarmState, also once the node is claimed, so the siblings never learn that app. A claimed node adds the contract of every app it mints to SwarmState.
+On a node that no user has claimed, the operation files no request. SwarmState admits no entry there. The node mints the app at once when auth allows this node to approve a registration that names no request. The contract of an app minted before the claim stays out of SwarmState, also once the node is claimed, so the siblings never learn that app. A claimed node adds the contract of every app it mints to SwarmState.
 
 The optional `nonce` argument binds the call to its request. A nonce is at least 128 random bits, such as 32 hex digits. The request holds the SHA-256 of the nonce, never the nonce, and every member of the swarm reads the request, so a short nonce could be guessed from the hash offline. The node therefore refuses a nonce shorter than 26 characters with `nonce shorter than 26 characters`, before it reads the registration or files anything. A later call that presents the same nonce, while the request's `Timeout` has not passed, re-attaches to the request: it waits for the same result, and it receives an access token of the same app, also after the app was minted. A call without a nonce, or with another one, never re-attaches: it files a request of its own.
 
@@ -45,6 +44,15 @@ the defaults serves `vfs.authorize`; an app that does not registers with
 `Evaluator` false.
 [`sys.register_manager`](../../sys/ops/sys.register_manager.md) provisions the
 manager app without a request and without a VFS.
+
+## Authorization
+
+Asks [`mod.apphost.approve_app_registration_action`](../types/mod.apphost.approve_app_registration_action.md)`{RequestID}` for the issuer of each approval of the filed request, not for the caller, before it mints the app. An approval whose issuer passes no row is not acted on: the registration waits until the request's `Timeout`, and the operation then returns `error_message` `registration declined`. On a node that no user has claimed, asks [`mod.apphost.approve_app_registration_action`](../types/mod.apphost.approve_app_registration_action.md)`{}` for this node instead, before it mints the app with no request. If no row passes, it returns `error_message` `registration declined: this node is unclaimed and register_self_approve is off`. Local-only — a query from the network is answered `origin not allowed: network`.
+
+| Module | Who passes? |
+|--------|-------------|
+| apphost | `actor` holds [`SwarmManagerRole`](../../user/types/mod.user.swarm_manager_role.md) |
+| apphost | `actor == Node && SelfApproves(RequestID)` |
 
 ## Arguments
 

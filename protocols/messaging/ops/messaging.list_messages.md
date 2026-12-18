@@ -3,20 +3,27 @@
 List a mailbox's envelopes without bodies or read effects. The default mailbox
 is the caller's own; `mailbox` can select an authorized delegated read.
 
-A `network` or `mcp` query is answered `origin not allowed: <origin>` first.
-The node must host the selected mailbox. The caller reads its own mailbox when it
-holds [`mod.messaging.hosted_mailbox_role`](../types/mod.messaging.hosted_mailbox_role.md); this node hosts it
-under an active hosting contract. A delegated read checks the caller (neither the
-zero identity nor the node), hosting, and
-[`mod.messaging.read_mailbox_action`](../types/mod.messaging.read_mailbox_action.md)
-in that order. No module of the node passes that action, so the external authority
-decides it. A failed admission or an unresolved `mailbox` is answered with
-an `error_message` reading `not permitted`; see
-[Delegated read](../../../topics/mailbox-hosting.md#delegated-read).
-
 The inbox is oldest first, except that `before`, or `limit` without `since`,
 selects newest first. Outbox and archive are newest first. The smallest cursor
 of a full page becomes the next `before`; a short page is the last.
+
+## Authorization
+
+Own mailbox: asks [`mod.messaging.hosted_mailbox_role`](../types/mod.messaging.hosted_mailbox_role.md)`{}` for the caller, before it lists. Another mailbox, named by `mailbox`: asks [`mod.messaging.read_mailbox_action`](../types/mod.messaging.read_mailbox_action.md)`{MailboxID}` for the caller, before it lists that mailbox as a [delegated read](../../../topics/mailbox-hosting.md#delegated-read). If no row passes, it returns `error_message` `not permitted`. A `network` or `mcp` query is answered `origin not allowed: <origin>` first. Before it asks, the operation answers `not permitted` unless this node hosts the selected mailbox under an active hosting contract it issued; a delegated read also checks first that the caller is neither the zero identity nor the node. A `mailbox` that does not resolve is answered `not permitted`.
+
+**[`mod.messaging.hosted_mailbox_role`](../types/mod.messaging.hosted_mailbox_role.md)**
+
+| Module | Who passes? |
+|--------|-------------|
+| messaging | `actor == Node` |
+
+A contract whose clause names the role passes its subject when the contract's issuer passes a row.
+
+**[`mod.messaging.read_mailbox_action`](../types/mod.messaging.read_mailbox_action.md)**
+
+| Module | Who passes? |
+|--------|-------------|
+| — | external authority only |
 
 ## Arguments
 

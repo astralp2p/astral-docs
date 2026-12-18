@@ -15,12 +15,13 @@ identity, and sends the same words to `user.bootstrap` once the user has
 recorded them. A client that restores a user sends the user's words and shows
 the identity before the claim. The client derives no key itself.
 
-The operation asks no action: it is a pure derivation of the caller's own words, and it stores nothing. A query whose origin is `network`, `mcp` or any origin other than local is
-answered with an `error_message` reading `origin not allowed: <origin>`.
-
 The words never appear in a log line or a stored object. Words the caller sends
 never appear in a reply. Generated words appear in one reply only, and the node
 keeps no copy of them.
+
+## Authorization
+
+Asks no action: it is a pure derivation of the caller's own words, and it stores nothing. A query whose origin is `network`, `mcp` or any origin other than local is answered with an `error_message` reading `origin not allowed: <origin>`.
 
 ## Arguments
 

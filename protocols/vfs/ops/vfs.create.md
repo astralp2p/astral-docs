@@ -2,7 +2,15 @@
 
 Create the VFS of an identity, with an empty root folder, the default limits and no evaluator.
 
-The caller must hold [`mod.vfs.manage_action`](../types/mod.vfs.manage_action.md) for the VFS named by `vfs`. The node's user, the node and the node's [manager](../../sys/README.md#manager) pass it. No chain root answers it, so a contract that names it grants nothing, and the node asks no [evaluator](../README.md#evaluator) about it. The operation answers an `error_message` reading `not permitted` to a query that arrived over a [`Link`](../../../core-definitions/link.md), whatever the caller holds, and to a caller that is not authorized.
+## Authorization
+
+Asks [`mod.vfs.manage_action`](../types/mod.vfs.manage_action.md)`{VFSID}` before it creates the VFS. If no row passes, it returns `error_message` `not permitted`. A query that arrived over a [`Link`](../../../core-definitions/link.md) gets `error_message` `not permitted` before the check, whatever the caller holds.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| vfs | `actor == Node` |
+| sys | `actor == Manager` |
 
 ## Arguments
 

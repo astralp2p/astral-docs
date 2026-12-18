@@ -1,7 +1,10 @@
 # apphost.whoami
 
-Return the identity of the caller as authenticated by the host. The operation asks no action:
-it answers the caller its own identity and changes nothing.
+Return the identity of the caller as authenticated by the host.
+
+## Authorization
+
+Asks no action: it answers the caller its own identity and changes nothing.
 
 ## Arguments
 

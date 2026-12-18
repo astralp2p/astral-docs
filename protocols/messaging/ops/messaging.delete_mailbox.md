@@ -4,18 +4,21 @@ Remove a mailbox: revoke all its apphost tokens and local grants, unset its
 alias, and delete its index entry and owned mail, including archived mail.
 Correspondents' copies and signed contracts remain.
 
-The caller must hold
-[`mod.messaging.manage_mailbox_action`](../types/mod.messaging.manage_mailbox_action.md) for the
-mailbox. The node's user, the node and the node's [manager](../../sys/README.md#manager) hold it,
-for every mailbox and the manager for a query that originates on this node only; a node that
-holds the swarm manager role does not hold it.
-A `network` or `mcp` query is answered `origin not allowed: <origin>` before
-authorization; a denied caller is answered `not permitted`, also for a name that does not
-resolve, so `unknown identity` reaches an authorized caller only. [Deletion and retry
+[Deletion and retry
 behavior](../../../topics/mailbox-hosting.md#expiry-and-deletion) defines
 partial failures and in-flight sends. An MCP agent is removed through
 [`mcp.delete_agent`](../../mcp/ops/mcp.delete_agent.md), which also deletes its
 record.
+
+## Authorization
+
+Asks [`mod.messaging.manage_mailbox_action`](../types/mod.messaging.manage_mailbox_action.md)`{MailboxID}`, naming the mailbox, before it removes anything. If no row passes, it returns `error_message` `not permitted`, also for a name that does not resolve, so `unknown identity` reaches an authorized caller only. A `network` or `mcp` query is answered `origin not allowed: <origin>` before authorization.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| messaging | `actor == Node` |
+| sys | `actor == Manager && IsLocalQuery(ctx)` |
 
 ## Arguments
 

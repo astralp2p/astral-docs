@@ -1,8 +1,6 @@
 # objects.register_describer
 
-Register the caller as an external describer. The module proxies `objects.describe` calls back to the caller's identity until the registration's lease expires. A network-originated query is answered `origin not allowed: network`.
-
-The caller must hold [`mod.objects.register_describer_action`](../types/mod.objects.register_describer_action.md). The node's user passes it. The node passes it too, and the operation refuses the node as a caller. A holder of the [hosted identity](../../apphost/types/mod.apphost.hosted_identity_role.md) role passes it as well, so an app the node hosts registers itself through its hosting contract and needs no contract of its own. No contract carries the action. The node asks the same action for the describer each time it routes a call to it, and removes a registration whose describer no longer passes. The operation answers an `error_message` reading `not permitted` when the caller is not authorized.
+Register the caller as an external describer. The module proxies `objects.describe` calls back to the caller's identity until the registration's lease expires.
 
 Registration is leased. The node clamps the requested `duration` to its
 configured maximum and answers with the granted
@@ -11,6 +9,16 @@ Repeating the op renews the caller's existing registration in place rather than
 adding a second one, so a describer renews by registering again. Expiry is
 silent: an expired registration receives no further describe calls and the node
 sends the registrant no notice.
+
+## Authorization
+
+Asks [`mod.objects.register_describer_action`](../types/mod.objects.register_describer_action.md)`{}` before it registers the caller. If no row passes, it returns `error_message` `not permitted`. A query from the network is answered `origin not allowed: network` before the action is asked. The node passes a row as a caller but is answered `node identity cannot register as an external discoverer`. The node asks the same action for the describer each time it routes a call to it, and removes a registration whose describer no longer passes.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| objects | `actor == Node` |
+| apphost | `actor` holds [`HostedIdentityRole`](../../apphost/types/mod.apphost.hosted_identity_role.md) |
 
 ## Arguments
 

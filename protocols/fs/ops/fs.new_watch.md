@@ -2,16 +2,20 @@
 
 Register a new watched filesystem repository that monitors a directory for changes and indexes its contents. The directory is scanned immediately in a background goroutine, the repository is added to the `objects.RepoLocal` group under the given name, and the label defaults to the name when omitted.
 
-Local-only — a query from the network is answered `origin not allowed: network`
-before the caller is authorized, and no repository is registered.
-
-The caller must hold [`mod.fs.attach_path_action`](../types/mod.fs.attach_path_action.md) for the repository named by `name` and the host path named by `path`. The node's user and the node pass it; a sibling node does not. No role backs it and no chain root answers it. The operation answers an `error_message` reading `not permitted` when the caller is not authorized.
-
 Unless `temporary` is `true`, the repository is saved to the tree at `/mod/fs/repos/<name>` and registered again at the next node start. The entry holds the child nodes `path` (`string8`), `label` (`string8`) and `writable` (`bool`, `false`). [`objects.remove_repository`](../../objects/ops/objects.remove_repository.md) deletes the entry.
 
 The repository is read-only: registration removes no file and claims no directory ([Writable repositories](../README.md#writable-repositories)).
 
 At node start, an entry is skipped when its name is already registered, or when its path is relative, missing or not a directory. A skipped entry stays in the tree. A `name` that is empty or contains `/` is rejected when the repository is saved.
+
+## Authorization
+
+Asks [`mod.fs.attach_path_action`](../types/mod.fs.attach_path_action.md)`{Repo, Path}` before it checks the path and registers the watched repository. If no row passes, it returns `error_message` `not permitted`. A query from the network is answered `origin not allowed: network` before the action is asked, and no repository is registered.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| fs | `actor == Node` |
 
 ## Arguments
 

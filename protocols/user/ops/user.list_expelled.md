@@ -1,6 +1,15 @@
 # user.list_expelled
 
-Stream one `mod.user.signed_expulsion` per node the active contract's issuer expelled: the first that SwarmState holds for it, in the order SwarmState indexed them, terminated by `eos`. The caller must hold [`mod.user.see_swarm_action`](../types/mod.user.see_swarm_action.md): the user, this node and every member of the swarm pass it. Answers an `error_message` reading `no active contract` if the node has no active contract. Answers `not permitted` if the caller is not authorized.
+Stream one `mod.user.signed_expulsion` per node the active contract's issuer expelled: the first that SwarmState holds for it, in the order SwarmState indexed them, terminated by `eos`. Answers an `error_message` reading `no active contract` if the node has no active contract.
+
+## Authorization
+
+Asks [`mod.user.see_swarm_action`](../types/mod.user.see_swarm_action.md)`{}` before it reads the expulsions. If no row passes, it returns `error_message` `not permitted`.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor` holds [`SwarmMemberRole`](../../user/types/mod.user.swarm_member_role.md) |
+| apphost | `EntryConcernsApp(EntryID, actor)` |
 
 ## Arguments
 

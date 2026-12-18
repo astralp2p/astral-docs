@@ -2,7 +2,9 @@
 
 Stream the operation specifications for all ops registered under the shell module, sorted by name. Each spec describes one op's name and parameter list. Optionally filter to a single op by name.
 
-The operation asks no action: it lists op names and their arguments and changes no state.
+## Authorization
+
+Asks no action: it lists op names and their arguments and changes no state.
 
 ## Arguments
 

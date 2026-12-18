@@ -4,16 +4,14 @@ Sign a hash with a private key held by the node, or through the app that holds a
 
 A local private key signs first. A signature from a binding may wait for a person to approve it, for up to `signer_timeout` (`crypto.yaml`, default 5 minutes).
 
-Signing under the caller's own identity asks no action. Signing under any other key asks
-[`mod.shell.sudo_action`](../../shell/types/mod.shell.sudo_action.md) for the
-identity that key belongs to; without it the operation answers `cannot sign with
-another identity's key`. The node allows that action to an identity for itself, and to the
-node's [manager](../../sys/README.md#manager) for the node, on a query that originates on this node.
-No chain root answers it, so no contract grants it, and for any other key only the external authority can allow a caller to
-sign. The node's own key is refused to a caller that
-arrives as the node and answers `cannot sign with the node's key`; the manager, or a caller
-the external authority allows to act as the node, signs under it. The check runs on
-every frame, because the channel loop rebinds the signer key mid-stream.
+## Authorization
+
+Signing under the caller's own key: asks nothing. Signing under another identity's key: asks [`mod.shell.sudo_action`](../../shell/types/mod.shell.sudo_action.md)`{AsID}`, with `AsID` the identity the key belongs to, before each signature. If no row passes, it returns `error_message` `cannot sign with another identity's key`. The check runs before every signature, because the channel loop rebinds the signer key mid-stream. A caller that arrives as the node is refused the node's own key with `error_message` `cannot sign with the node's key`. A query that arrived over a link gets `error_message` `origin not allowed: network` before any input is read.
+
+| Module | Who passes? |
+|--------|-------------|
+| auth | `!AsID.IsZero() && actor == AsID` |
+| sys | `actor == Manager && AsID == Node && IsLocalQuery(ctx)` |
 
 ## Arguments
 

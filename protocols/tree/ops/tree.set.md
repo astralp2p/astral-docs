@@ -2,12 +2,15 @@
 
 Set the value at a path. The value is passed as a typed object via the input stream.
 
-The caller must hold [`mod.tree.write_action`](../types/mod.tree.write_action.md) for the path.
-The node's user, the node and the node's [manager](../../sys/README.md#manager) hold it, for
-every path. A node that holds the swarm manager role does not.
-The operation answers an `error_message` reading `not permitted` before it
-reads any input when the caller is not authorized, in single-value and
-streaming mode alike.
+## Authorization
+
+Asks [`mod.tree.write_action`](../types/mod.tree.write_action.md)`{Path}` before it reads any input. If no row passes, it returns `error_message` `not permitted`.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| tree | `actor == Node` |
+| sys | `actor == Manager` |
 
 ## Arguments
 

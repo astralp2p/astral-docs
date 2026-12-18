@@ -4,11 +4,15 @@ Archive one of the caller's messages, or restore it with `undo`. Archived mail
 is excluded from inbox/outbox listings and waits; its original box is unchanged.
 Archiving changes only this owner's copy and sends no notification.
 
-A `network` or `mcp` query is answered `origin not allowed: <origin>`. The caller
-must hold [`mod.messaging.hosted_mailbox_role`](../types/mod.messaging.hosted_mailbox_role.md): this node hosts its
-[mailbox](../../../topics/mailbox-hosting.md#hosting) under an active hosting
-contract. The node holds the role itself, but a caller that arrives as the node is
-not a hosted participant. A caller without the role is answered `not permitted`.
+## Authorization
+
+Asks [`mod.messaging.hosted_mailbox_role`](../types/mod.messaging.hosted_mailbox_role.md)`{}` before it archives. If no row passes, it returns `error_message` `not permitted`. Before it asks, the operation answers `not permitted` unless this node hosts the caller's [mailbox](../../../topics/mailbox-hosting.md#hosting) under an active hosting contract it issued; a caller that arrives as the node is not a hosted participant. A `network` or `mcp` query is answered `origin not allowed: <origin>`.
+
+| Module | Who passes? |
+|--------|-------------|
+| messaging | `actor == Node` |
+
+A contract whose clause names the role passes its subject when the contract's issuer passes a row.
 
 ## Arguments
 

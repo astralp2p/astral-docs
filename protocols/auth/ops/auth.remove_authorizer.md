@@ -2,9 +2,17 @@
 
 Remove the external authorizer assigned to one action type, for every actor or for one actor. The node stops asking it at the next authorization. Removing an assignment that does not exist succeeds.
 
-The caller must hold [`mod.auth.manage_authorizer_action`](../types/mod.auth.manage_authorizer_action.md). The node's user, the node and the node's [manager](../../sys/README.md#manager) hold it, the manager for a query that originates on this node. A query over a link and a query from an MCP agent do not pass the manager rule. A node that holds the swarm manager role does not hold it. The operation answers an `error_message` reading `not permitted` before it writes when the caller is not authorized. A name in `actor` resolves first, so a caller that is not authorized receives `not permitted` and never the resolve error.
-
 The operation removes the assignment of the key `action` and `actor`. Removing the assignment of one actor makes the assignment for the action without an actor apply to that actor again. An assignment named in `auth.yaml` returns at the next start.
+
+## Authorization
+
+Asks [`mod.auth.manage_authorizer_action`](../types/mod.auth.manage_authorizer_action.md)`{Action, TargetID}` before it removes the assignment. If no row passes, it returns `error_message` `not permitted`. A name in `actor` resolves first, so a caller that no row passes receives `not permitted` and never the resolve error.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| auth | `actor == Node` |
+| sys | `actor == Manager && IsLocalQuery(ctx)` |
 
 ## Arguments
 

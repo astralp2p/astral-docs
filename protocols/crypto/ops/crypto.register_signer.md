@@ -29,23 +29,21 @@ The caller is the signer. Each refusal below is answered with an
    the entire set with `key already claimed by a signer` and leaves the existing
    binding untouched.
 
-The manager holds the action while the node is `unclaimed`. After the claim, the
-node's user and the external authority hold it, each for itself as the direct caller.
-The node itself never holds it, so a contract the node issues carries nothing for it. No
-[chain root](../../auth/README.md#chain-roots) answers the action, so no contract grants it: a
-hardware-signer app that asks for it with
-[`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md) is never approved. The user
-answers `no power` with `as=user`, and a
-[swarm manager](../../user/types/mod.user.swarm_manager_role.md) node answers it too. After the
-claim such an app holds the action only when the external authority allows it for the app itself.
-The [action's page](../types/mod.crypto.register_signer_action.md) lists the holders.
-
 ### Supported pairs
 
 | Key type | Scheme | Request |
 |----------|--------|---------|
 | `secp256k1` | `bip137` | [`mod.crypto.sign_text_request`](../types/mod.crypto.sign_text_request.md) |
 | `secp256k1` | `asn1` | [`mod.crypto.sign_hash_request`](../types/mod.crypto.sign_hash_request.md) |
+
+## Authorization
+
+Asks [`mod.crypto.register_signer_action`](../types/mod.crypto.register_signer_action.md)`{Key}` once for each distinct key of the caller's [`mod.crypto.signer_keys`](../types/mod.crypto.signer_keys.md), before it claims any key. If no row passes for a key, it returns `error_message` `not permitted` and closes the channel. A caller that is the node identity, and a query with no caller, get `error_message` `not permitted` before the key set is read. A query of any origin other than local gets `error_message` `origin not allowed`.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| sys | `actor == Manager && NodeState == Unclaimed` |
 
 ## Arguments
 

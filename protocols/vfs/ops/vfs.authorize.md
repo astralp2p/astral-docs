@@ -2,7 +2,28 @@
 
 Decide whether the actor of one action may read or write a VFS. This is the default op of an [evaluator](../README.md#evaluator): an app serves it for its own VFS, and the node serves it for the node's own VFS ([The node's own VFS](../README.md#the-nodes-own-vfs)). The node puts the question to the evaluator of a VFS when its own rules refuse the caller of a read or write operation.
 
-The operation asks no action: it serves the node alone, and a query from any other caller is rejected. It reads one [`mod.vfs.read_action`](../types/mod.vfs.read_action.md) whose `VFSID` is the node and answers `ack` when the user module allows its actor to read its `Path` ([user, SwarmState files](../../user/README.md#swarmstate-files)). It answers an `error_message` reading `not permitted` for any other action, any other VFS and any other path.
+It reads one [`mod.vfs.read_action`](../types/mod.vfs.read_action.md) whose `VFSID` is the node and answers `ack` when the user module allows its actor to read its `Path` ([user, SwarmState files](../../user/README.md#swarmstate-files)). It answers an `error_message` reading `not permitted` for any other action, any other VFS and any other path.
+
+## Authorization
+
+Asks [`mod.vfs.read_action`](../types/mod.vfs.read_action.md)`{VFSID, Path}` for the node, with the received `Path`, before it stats that path to find the file's `ObjectID`. Then asks [`mod.user.see_swarm_action`](../../user/types/mod.user.see_swarm_action.md)`{EntryID}` for the actor of the received action, through the user module, before it answers `ack`; it sets `EntryID` only for an entry file `/swarmstate/<kind>/<id>`. If no row passes the second check, it returns `error_message` `not permitted`. Only the node may call it; a query from any other caller is rejected.
+
+**[`mod.vfs.read_action`](../types/mod.vfs.read_action.md)**
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| user | `actor` holds [`SwarmTrustedMemberRole`](../../user/types/mod.user.swarm_trusted_member_role.md), [chain root](../../auth/README.md#chain-roots) |
+| vfs | `actor == VFSID` && `actor` holds [`vfs.OwnerRole`](../../vfs/types/mod.vfs.owner_role.md), [chain root](../../auth/README.md#chain-roots) |
+| vfs | `actor == Node` |
+| sys | `actor == Manager` |
+
+**[`mod.user.see_swarm_action`](../../user/types/mod.user.see_swarm_action.md)**
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor` holds [`SwarmMemberRole`](../../user/types/mod.user.swarm_member_role.md) |
+| apphost | `EntryConcernsApp(EntryID, actor)` |
 
 ## Arguments
 

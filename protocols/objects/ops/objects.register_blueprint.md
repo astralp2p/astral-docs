@@ -2,7 +2,15 @@
 
 Register runtime `astral.blueprint` descriptors (struct kind or alias kind) with `DefaultBlueprints`. The op reads blueprints from the input stream until `eos` or EOF, registers each, and sends the resulting `object_id.sha256` or an `error_message` per input. An explicit `eos` input is answered with a final `eos`; a stream ended by EOF is not.
 
-The caller must hold [`mod.objects.register_blueprint_action`](../types/mod.objects.register_blueprint_action.md). The node's user, the node and a holder of the [hosted identity](../../apphost/types/mod.apphost.hosted_identity_role.md) role pass it: an app the node hosts, through its hosting contract, and every swarm member. No contract carries it. The operation answers an `error_message` reading `not permitted` when the caller is not authorized.
+## Authorization
+
+Asks [`mod.objects.register_blueprint_action`](../types/mod.objects.register_blueprint_action.md)`{}` before it reads the blueprints. If no row passes, it returns `error_message` `not permitted`. A query from the network is answered `origin not allowed: network` before the action is asked.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| objects | `actor == Node` |
+| apphost | `actor` holds [`HostedIdentityRole`](../../apphost/types/mod.apphost.hosted_identity_role.md) |
 
 ## Arguments
 

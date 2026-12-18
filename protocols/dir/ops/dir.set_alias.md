@@ -2,11 +2,15 @@
 
 Set or remove an alias for an identity.
 
-The caller must hold [`mod.dir.set_alias_action`](../types/mod.dir.set_alias_action.md), for
-removing an alias as well as setting one. The node's user, the node and the node's
-[manager](../../sys/README.md#manager) hold it. A node that holds the swarm manager role does not. The operation answers an
-`error_message` reading `not permitted` before any alias is written when the
-caller is not authorized.
+## Authorization
+
+Asks [`mod.dir.set_alias_action`](../types/mod.dir.set_alias_action.md)`{}` before it resolves `identity` and writes the alias, whether it sets or removes one. If no row passes, it returns `error_message` `not permitted`.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| dir | `actor == Node` |
+| sys | `actor == Manager` |
 
 ## Arguments
 

@@ -5,14 +5,18 @@ its access token. Mailbox creation follows
 [`messaging.create_mailbox`](../../messaging/ops/messaging.create_mailbox.md).
 [`mcp.list_agents`](mcp.list_agents.md) can recover the token later.
 
-The caller must hold [`mod.mcp.manage_agent_action`](../types/mod.mcp.manage_agent_action.md).
-The node's user, the node and the node's [manager](../../sys/README.md#manager) hold it. The
-manager holds it for a query that originates on this node only; a node that holds the swarm
-manager role does not hold it.
-A network query is answered `origin not allowed: network` before authorization;
-a denied caller is answered `not permitted`. If storing the agent record fails,
-the node attempts to delete the new mailbox. Cleanup failure is logged; the
-record error remains the answer.
+If storing the agent record fails, the node attempts to delete the new mailbox.
+Cleanup failure is logged; the record error remains the answer.
+
+## Authorization
+
+Asks [`mod.mcp.manage_agent_action`](../types/mod.mcp.manage_agent_action.md)`{}` before it creates the mailbox. If no row passes, it returns `error_message` `not permitted`. A query from the network gets `error_message` `origin not allowed: network` before the check.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| mcp | `actor == Node` |
+| sys | `actor == Manager && IsLocalQuery(ctx)` |
 
 ## Arguments
 
