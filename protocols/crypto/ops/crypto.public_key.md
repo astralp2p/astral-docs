@@ -2,7 +2,9 @@
 
 Derive the public key for a private key passed via the input stream.
 
-The operation asks no action: it is a pure function of the key the caller sends, and the node keeps no copy.
+## Authorization
+
+Asks no action: it is a pure function of the key the caller sends, and the node keeps no copy.
 
 ## Arguments
 

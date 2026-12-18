@@ -2,11 +2,15 @@
 
 Stream the holes currently held in the local pool, optionally filtered to those involving a given peer. When `identity` is supplied, only holes whose active or passive identity equals that peer are streamed; if `identity` cannot be resolved the operation returns an `error_message` instead.
 
-The caller must hold
-[`mod.nat.see_holes_action`](../types/mod.nat.see_holes_action.md), which the node's user,
-the node and a holder of the
-[swarm manager](../../user/types/mod.user.swarm_manager_role.md) role pass. The operation answers an `error_message` reading `not permitted` before the hole
-pool is read when the caller is not authorized.
+## Authorization
+
+Asks [`mod.nat.see_holes_action`](../types/mod.nat.see_holes_action.md)`{}` before it reads the hole pool. If no row passes, it returns `error_message` `not permitted`.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| nat | `actor == Node` |
+| nat | `actor` holds [`SwarmManagerRole`](../../user/types/mod.user.swarm_manager_role.md) |
 
 ## Arguments
 

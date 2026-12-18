@@ -7,15 +7,19 @@ and its mailbox hosting contract, which carries
 [`mod.messaging.hosted_mailbox_role`](../types/mod.messaging.hosted_mailbox_role.md). The node holds the identity's key. This
 creates a messaging participant, not a node user or a node claim.
 
-The caller must hold
-[`mod.messaging.manage_mailbox_action`](../types/mod.messaging.manage_mailbox_action.md).
-The node's user, the node and the node's [manager](../../sys/README.md#manager) hold it, the
-manager for a query that originates on this node only; a node that holds the swarm manager
-role does not hold it.
-A `network` or `mcp` query is answered `origin not allowed: <origin>` before
-authorization; a denied caller is answered `not permitted`. [Mailbox
+[Mailbox
 Hosting](../../../topics/mailbox-hosting.md#hosting) defines the contracts and
 the separate send/receive permissions.
+
+## Authorization
+
+Asks [`mod.messaging.manage_mailbox_action`](../types/mod.messaging.manage_mailbox_action.md)`{}` before it creates the mailbox. If no row passes, it returns `error_message` `not permitted`. A `network` or `mcp` query is answered `origin not allowed: <origin>` before authorization.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| messaging | `actor == Node` |
+| sys | `actor == Manager && IsLocalQuery(ctx)` |
 
 ## Arguments
 

@@ -2,14 +2,15 @@
 
 Deliver pending index changes to a registered indexer identified by `nonce`. The op streams an `indexing.index` or `indexing.unindex` message for each pending change, waits for the caller to acknowledge each with an `indexing.ack`, then advances the indexer's stored state. When the indexer is caught up the op blocks until a new change arrives or the context is cancelled. Delivery is retried with exponential back-off (1 s initial, 1 min cap, factor 2) when the caller signals `ErrIndexingTemporarilyFailed`.
 
-A network-originated query is answered `origin not allowed: network`. The caller
-must hold [`mod.indexing.register_indexer_action`](../types/mod.indexing.register_indexer_action.md), the action that [`indexing.register_indexer`](indexing.register_indexer.md) asks, and the node's user, the node and a holder of the [hosted identity](../../apphost/types/mod.apphost.hosted_identity_role.md) role pass it. The operation answers an `error_message` reading `not permitted` when the caller is not authorized. The node asks the action when the subscription starts, so a subscription that is already running stays open when the right is withdrawn, and the next subscription is refused.
+## Authorization
 
-Only the owner of the registration subscribes to it, because each
-acknowledgement advances the owner's stored state. Any other caller, including
-a holder of
-[`mod.indexing.manage_indexing_action`](../types/mod.indexing.manage_indexing_action.md),
-receives the same `error_message` as for an unknown nonce.
+Asks [`mod.indexing.register_indexer_action`](../types/mod.indexing.register_indexer_action.md)`{}` when the subscription starts, before it looks up the indexer. If no row passes, it returns `error_message` `not permitted`. A subscription that is already running stays open when the right is withdrawn, and the next subscription is refused. A query from the network is answered `origin not allowed: network` before the action is asked. Only the owner of the registration subscribes to it, because each acknowledgement advances the owner's stored state; any other caller, including a holder of [`mod.indexing.manage_indexing_action`](../types/mod.indexing.manage_indexing_action.md), receives the same `error_message` as for an unknown nonce.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| indexing | `actor == Node` |
+| apphost | `actor` holds [`HostedIdentityRole`](../../apphost/types/mod.apphost.hosted_identity_role.md) |
 
 ## Arguments
 

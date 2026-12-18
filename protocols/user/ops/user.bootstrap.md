@@ -29,10 +29,8 @@ The node refuses the query in these cases, in this order:
   answered with an `error_message` reading `origin not allowed: <origin>`.
 * The node has an active contract: answered with an `error_message` reading
   `node already claimed`.
-* The caller does not hold
-  [`mod.user.claim_node_action`](../types/mod.user.claim_node_action.md): answered
-  with `not permitted`. The action is passed for the node and for the node's
-  [manager](../../sys/README.md#manager). A local caller that presents no identity
+* The caller is not authorized: answered
+  with `not permitted`. A local caller that presents no identity
   is rewritten to the node's identity. The manager calls with its App token.
 
 The node signs the claim contracts as the node, whether the caller is the node
@@ -82,6 +80,15 @@ after the user's private key is stored leaves the node without an active contrac
 holding the key; a repeat call with the same words completes the claim. The node keeps the
 user's private key after the claim. A failure to issue the access token leaves
 the node claimed.
+
+## Authorization
+
+Asks [`mod.user.claim_node_action`](../types/mod.user.claim_node_action.md)`{}` before it reads the words or claims the node. If no row passes, it returns `error_message` `not permitted`. A query whose origin is not local is answered `origin not allowed: <origin>` before the ask.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == Node` |
+| sys | `actor == Manager && IsLocalQuery(ctx)` |
 
 ## Arguments
 

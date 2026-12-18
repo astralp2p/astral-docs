@@ -2,7 +2,14 @@
 
 Create a new in-memory repository and attach it to the `memory` repo group.
 
-The caller must hold [`mod.objects.manage_repository_action`](../types/mod.objects.manage_repository_action.md) for the repository named by `name`. The node's user and the node pass it. No role backs it and no chain root answers it. The operation answers an `error_message` reading `not permitted` before any repository is opened when the caller is not authorized.
+## Authorization
+
+Asks [`mod.objects.manage_repository_action`](../types/mod.objects.manage_repository_action.md)`{Repo}` before it creates the repository. If no row passes, it returns `error_message` `not permitted`.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| objects | `actor == Node` |
 
 ## Arguments
 

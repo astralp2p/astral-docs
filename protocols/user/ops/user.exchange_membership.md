@@ -1,10 +1,19 @@
 # user.exchange_membership
 
-Exchange memberships with this node. The caller sends its own membership, a [`mod.auth.signed_contract`](../../auth/types/mod.auth.signed_contract.md), as the only input object. This node adds it to SwarmState as it adds every entry, by its signatures and its anchor ([user, Admission](../README.md#admission)), when it is a membership whose subject is the caller. This node ignores any other contract, so the exchange carries no other contract into the set. Then this node authorizes the caller under [`mod.user.see_swarm_action`](../types/mod.user.see_swarm_action.md) for the whole swarm, which the user, this node and every member pass, and answers its own membership, its active contract.
+Exchange memberships with this node. The caller sends its own membership, a [`mod.auth.signed_contract`](../../auth/types/mod.auth.signed_contract.md), as the only input object. This node adds it to SwarmState as it adds every entry, by its signatures and its anchor ([user, Admission](../README.md#admission)), when it is a membership whose subject is the caller. This node ignores any other contract, so the exchange carries no other contract into the set. Then this node answers its own membership, its active contract.
 
 [`user.introduce`](user.introduce.md) runs this exchange, so two members that no member links hold each other's membership and follow each other's SwarmState. A membership the set does not admit, such as one of another user, is not stored, and the authorization refuses the caller. A membership that a manager node issued is stored only when this node holds the Membership of that manager node from the user. The exchange is a query the caller makes, and no push.
 
 The operation accepts a query from the network. Right after a start, it answers once this node has loaded its SwarmState and its active contract. The caller sends its membership within 5 seconds of the query; otherwise the operation ends with no answer.
+
+## Authorization
+
+Asks [`mod.user.see_swarm_action`](../types/mod.user.see_swarm_action.md)`{}` for the whole swarm, after it adds the caller's membership and before it answers its own membership. If no row passes, it returns `error_message` `not permitted`.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor` holds [`SwarmMemberRole`](../../user/types/mod.user.swarm_member_role.md) |
+| apphost | `EntryConcernsApp(EntryID, actor)` |
 
 ## Arguments
 

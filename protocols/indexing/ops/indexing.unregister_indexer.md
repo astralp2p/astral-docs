@@ -1,9 +1,15 @@
 # indexing.unregister_indexer
 
-Unregister the indexer identified by `nonce`. The node deletes the indexer's registration and its per-repository progress cursors. Stored objects are unchanged. A later `indexing.register_indexer` with the same name starts a new registration with a new nonce and no progress. A network-originated query is answered `origin not allowed: network`.
+Unregister the indexer identified by `nonce`. The node deletes the indexer's registration and its per-repository progress cursors. Stored objects are unchanged. A later `indexing.register_indexer` with the same name starts a new registration with a new nonce and no progress.
 
-The owner of the registration unregisters it and asks no action. Any other caller must hold
-[`mod.indexing.manage_indexing_action`](../types/mod.indexing.manage_indexing_action.md), which names no repository here; the node's user and the node pass it. A caller that is neither receives the same `error_message` as for an unknown nonce.
+## Authorization
+
+Own registration: asks nothing. Another identity's registration: asks [`mod.indexing.manage_indexing_action`](../types/mod.indexing.manage_indexing_action.md)`{}` before it deletes the registration. If no row passes, it returns `error_message` `index not found`, the same as for an unknown nonce. A query from the network is answered `origin not allowed: network` before the registration is looked up.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| indexing | `actor == Node` |
 
 ## Arguments
 

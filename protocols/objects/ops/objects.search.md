@@ -2,10 +2,6 @@
 
 Run a search query across registered searchers. The query string follows the `objects.search_query` grammar (bare words, `tag:value`, `-tag:value`, `?tag:value`, `~tag:value`).
 
-The caller must hold [`mod.objects.search_object_action`](../types/mod.objects.search_object_action.md) for the repository named by `repo`; the action names no object. The node's user, the node and a holder of the [swarm trusted member](../../user/types/mod.user.swarm_trusted_member_role.md) role, which a [swarm manager](../../user/types/mod.user.swarm_manager_role.md) also holds, pass it. A VFS identity passes it for an object its VFS holds. Any other identity passes it only through a signed contract that carries the action. The operation answers an `error_message` reading `not permitted` before any repository is opened when the caller is not authorized.
-
-The node also asks [`mod.objects.register_searcher_action`](../types/mod.objects.register_searcher_action.md) for each external searcher, as the searcher, before it routes the call to it. A searcher that does not pass is removed and is not asked.
-
 Other nodes are reached two ways, both only within the `network` zone:
 
 * The swarm searcher is a registered searcher. It asks every other member of
@@ -18,6 +14,27 @@ trusts that decision. A source equal to this node is skipped.
 
 A query arriving from the network runs without the `network` zone: the node
 answers from its own searchers and asks no other node.
+
+## Authorization
+
+Asks [`mod.objects.search_object_action`](../types/mod.objects.search_object_action.md)`{Repo}` before it opens the repository or asks any searcher or source. If no row passes, it returns `error_message` `not permitted`. Unless `sources_only` is `true`, it then asks [`mod.objects.register_searcher_action`](../types/mod.objects.register_searcher_action.md)`{}` for each registered external searcher, as that searcher, before it routes the call to it. If no row passes, the node removes that searcher's registration and does not ask it; the operation goes on with the other searchers.
+
+**[`mod.objects.search_object_action`](../types/mod.objects.search_object_action.md)**
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| user | `actor` holds [`SwarmTrustedMemberRole`](../../user/types/mod.user.swarm_trusted_member_role.md), [chain root](../../auth/README.md#chain-roots) |
+| objects | `actor == Node` |
+| vfs | `actorVFS.HasID(ObjectID)` |
+
+**[`mod.objects.register_searcher_action`](../types/mod.objects.register_searcher_action.md)**
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| objects | `actor == Node` |
+| apphost | `actor` holds [`HostedIdentityRole`](../../apphost/types/mod.apphost.hosted_identity_role.md) |
 
 ## Arguments
 

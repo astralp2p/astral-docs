@@ -2,7 +2,15 @@
 
 Set or clear the evaluator of a VFS: the endpoint the node asks about a read or a write that the built-in rules refuse. See [Evaluator](../README.md#evaluator).
 
-The caller must be the VFS identity, or hold [`mod.vfs.manage_action`](../types/mod.vfs.manage_action.md) for the VFS named by `vfs`. The node's user, the node and the node's [manager](../../sys/README.md#manager) pass it. No chain root answers it, so a contract that names it grants nothing, and the node asks no [evaluator](../README.md#evaluator) about it. The operation answers an `error_message` reading `not permitted` to a query that arrived over a [`Link`](../../../core-definitions/link.md), whatever the caller is or holds, and to a caller that is not authorized.
+## Authorization
+
+Asks [`mod.vfs.manage_action`](../types/mod.vfs.manage_action.md)`{VFSID}` before it sets the evaluator; a caller that passes may name any op of any identity. If no row passes, only the VFS identity goes on, and it may name only `vfs.authorize` of any identity, or any op of itself; any other caller gets `error_message` `not permitted`. A query that arrived over a [`Link`](../../../core-definitions/link.md) gets `error_message` `not permitted` before the check, whatever the caller is or holds.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| vfs | `actor == Node` |
+| sys | `actor == Manager` |
 
 ## Arguments
 

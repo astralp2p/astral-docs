@@ -5,10 +5,14 @@ A pull of the identity's endpoints never moves the expiry of this row earlier,
 whether or not the answer lists the endpoint
 ([Withdrawn endpoints](../README.md#withdrawn-endpoints)).
 
-The caller must hold
-[`mod.nodes.manage_endpoints_action`](../types/mod.nodes.manage_endpoints_action.md), which
-the node's user and the node pass. The operation answers an `error_message` reading `not permitted` before the
-endpoint is parsed or stored when the caller is not authorized.
+## Authorization
+
+Asks [`mod.nodes.manage_endpoints_action`](../types/mod.nodes.manage_endpoints_action.md)`{}` before it resolves `identity` or stores the endpoint. If no row passes, it returns `error_message` `not permitted`.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| nodes | `actor == Node` |
 
 ## Arguments
 

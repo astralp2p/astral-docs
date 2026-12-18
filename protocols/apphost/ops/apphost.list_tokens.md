@@ -1,13 +1,16 @@
 # apphost.list_tokens
 
-List access tokens, optionally filtered by identity. Local-only — a query from
-the network is answered `origin not allowed: network`.
+List access tokens, optionally filtered by identity.
 
-The caller must hold
-[`mod.apphost.manage_token_action`](../types/mod.apphost.manage_token_action.md), which names
-the `identity` filter, or no identity when the call lists every token. The node's user, the node and the node's [manager](../../sys/README.md#manager) hold it, the
-manager only for a query that originates on this node. No app holds it. The operation answers an
-`error_message` reading `not permitted` before any token is read when the caller is not authorized.
+## Authorization
+
+Asks [`mod.apphost.manage_token_action`](../types/mod.apphost.manage_token_action.md)`{IdentityID}`, naming the `identity` filter, or none when the call lists every token, before it reads any token. If no row passes, it returns `error_message` `not permitted`. Local-only — a query from the network is answered `origin not allowed: network`.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| apphost | `actor == Node` |
+| sys | `actor == Manager && IsLocalQuery(ctx)` |
 
 ## Arguments
 

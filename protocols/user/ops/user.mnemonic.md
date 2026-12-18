@@ -8,16 +8,21 @@ and is not part of the reply.
 
 The node refuses the query in these cases, in this order:
 
-* The caller does not hold
-  [`mod.user.manage_mnemonic_action`](../types/mod.user.manage_mnemonic_action.md):
-  answered with `not permitted`. The action is passed for the node's user and
-  for the node's [manager](../../sys/README.md#manager), and only on a query that
-  originates on this node, so a query over a link or from an MCP agent is
-  answered `not permitted` whoever the caller is.
+* The caller is not authorized:
+  answered with `not permitted`.
 * The node has no user (it is unclaimed): answered with `no mnemonic stored`.
 
 The words stay stored until [`user.forget_mnemonic`](user.forget_mnemonic.md)
 deletes them. They are not a user asset and never sync to other nodes.
+
+## Authorization
+
+Asks [`mod.user.manage_mnemonic_action`](../types/mod.user.manage_mnemonic_action.md)`{}` before it reads the stored words. If no row passes, it returns `error_message` `not permitted`.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser && IsLocalQuery(ctx)` |
+| sys | `actor == Manager && IsLocalQuery(ctx)` |
 
 ## Arguments
 

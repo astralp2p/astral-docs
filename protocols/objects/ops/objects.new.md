@@ -2,7 +2,9 @@
 
 Construct a zero-valued instance of a registered astral type.
 
-The operation asks no action: it reads the type registry and touches no repository, so it refuses no caller.
+## Authorization
+
+Asks no action: it builds the zero value of a named type and changes no state.
 
 ## Arguments
 

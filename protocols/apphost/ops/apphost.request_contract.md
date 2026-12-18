@@ -2,9 +2,7 @@
 
 Ask the swarm for clauses for the calling app. Used by an app that this node hosts and that needs an action its hosting contract does not give it. The clauses arrive as a chain of two contracts: one to this node, and one from this node to the app. The operation answers the contract from this node to the app.
 
-The caller must hold the [`mod.apphost.hosted_identity_role`](../types/mod.apphost.hosted_identity_role.md) role, asked for the caller itself: an app holds it through the active hosting contract this node issued. Any other caller, and the node identity, which a local query that carries no identity runs as, is answered `not permitted`. The requester is the identity of the caller. It asks no other action.
-
-The operation answers a query of origin `network` with `origin not allowed: network`. A query from a web page, one that carries a web origin, is answered `origin not allowed: <origin>`: a contract request records no origin, so its approver cannot tell a page from the app.
+The requester is the identity of the caller.
 
 A node without a user has no SwarmState and answers an `error_message`. The default gate refuses the operation on an `unclaimed` or a `fresh` node first.
 
@@ -31,6 +29,27 @@ After filing, the operation sends the request's entry ID and waits while the cal
 The default gate refuses a session without a token before routing, and
 refuses every session on a `fresh` or `unclaimed` node
 ([Gate](../README.md#gate)).
+
+## Authorization
+
+Asks [`mod.apphost.hosted_identity_role`](../types/mod.apphost.hosted_identity_role.md)`{}` before it reads the clauses. If no row passes, it returns `error_message` `not permitted`. After it checks the clauses, asks [`mod.user.swarm_manager_role`](../../user/types/mod.user.swarm_manager_role.md)`{}` for this node, before it answers a live link without its parent link. If no row passes, it answers a live link only when its parent link is active too, and files a request otherwise. The operation answers a query of origin `network` with `origin not allowed: network`. A query from a web page, one that carries a web origin, is answered `origin not allowed: <origin>`: a contract request records no origin, so its approver cannot tell a page from the app. The node identity, which a local query that carries no identity runs as, is answered `not permitted`.
+
+**[`mod.apphost.hosted_identity_role`](../types/mod.apphost.hosted_identity_role.md)**
+
+| Module | Who passes? |
+|--------|-------------|
+| apphost | `actor == Node` |
+| apphost | `actor` holds [`SwarmMemberRole`](../../user/types/mod.user.swarm_member_role.md) |
+
+A contract whose clause names the role passes its subject when the contract's issuer passes a row.
+
+**[`mod.user.swarm_manager_role`](../../user/types/mod.user.swarm_manager_role.md)**
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+
+A contract whose clause names the role passes its subject when the contract's issuer passes a row.
 
 ## Arguments
 

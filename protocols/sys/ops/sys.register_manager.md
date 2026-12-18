@@ -8,9 +8,6 @@ records the appointment. Only a `fresh` node ([Node states](../README.md#node-st
 appoints a manager. Local-only — a query from the network is answered
 `origin not allowed: network`.
 
-The operation asks no role or action: only a `fresh` node answers, and the first caller
-becomes the manager, so the node's state is the one gate. A query over a link is refused first.
-
 After accepting the query, the operation reads one
 [`mod.sys.register_manager_request`](../types/mod.sys.register_manager_request.md)
 from the channel. `Name` means what it means in a
@@ -60,6 +57,10 @@ appoints the manager and the other answers `node is not fresh`.
 The default gate admits `sys.register_manager`, with a token or without,
 on a `fresh` and on a `claimed` node, and refuses it on an `unclaimed` node
 ([Gate](../../apphost/README.md#gate)). A `claimed` node answers `node is not fresh`.
+
+## Authorization
+
+Asks no action: only a `fresh` node answers, and the first caller becomes the manager, so the node's state is the one gate. A query over a link is refused first, with `origin not allowed: network`. A node that is not `fresh` answers `node is not fresh`.
 
 ## Arguments
 

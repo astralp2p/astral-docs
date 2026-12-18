@@ -2,9 +2,25 @@
 
 Open an interactive shell session on the node. The connection carries a line-oriented text protocol over the raw byte stream.
 
-The caller must hold [`mod.shell.open_shell_action`](../types/mod.shell.open_shell_action.md). The node's user and the node hold it; a swarm manager and the node's manager do not. The query is rejected with the generic `Reject Code` `1` before it is accepted when the caller is not authorized, and a refused caller receives no bytes.
+A name in `as` that does not resolve ends the query before it is accepted: it is rejected with `Reject Code` `4` (internal error).
 
-The `as` argument is gated by [`mod.shell.sudo_action`](../types/mod.shell.sudo_action.md) for the identity it names. The node allows the action to an identity for itself, so `as` may name the caller. The row that lets the node's [manager](../../sys/README.md#manager) act as the node names the manager, which holds no `mod.shell.open_shell_action` as itself, so no session of its own reaches this operation. A manager session on apphost IPC may route the query as the node, and the node holds the action. A name that does not resolve, or an identity the caller may not act as, ends the query before it is accepted: it is rejected with `Reject Code` `4` (internal error).
+## Authorization
+
+Asks [`mod.shell.open_shell_action`](../types/mod.shell.open_shell_action.md)`{}` before it accepts the query. If no row passes, it rejects the query with the generic `Reject Code` `1`, and the caller receives no bytes. With `as`, it then asks [`mod.shell.sudo_action`](../types/mod.shell.sudo_action.md)`{AsID}`, with the identity `as` names as `AsID`, before it runs the session as that identity. If no row passes, it rejects the query with `Reject Code` `4` (internal error). Without `as`, it asks nothing more and runs the session as the caller.
+
+**[`mod.shell.open_shell_action`](../types/mod.shell.open_shell_action.md)**
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| shell | `actor == Node` |
+
+**[`mod.shell.sudo_action`](../types/mod.shell.sudo_action.md)**
+
+| Module | Who passes? |
+|--------|-------------|
+| auth | `!AsID.IsZero() && actor == AsID` |
+| sys | `actor == Manager && AsID == Node && IsLocalQuery(ctx)` |
 
 ## Arguments
 

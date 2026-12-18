@@ -1,6 +1,6 @@
 # user.swarm_requests
 
-Stream every request in SwarmState with its status, in the order this node indexed the requests, terminated by `eos`. The caller must hold [`mod.user.see_swarm_action`](../types/mod.user.see_swarm_action.md), which the user, this node and every member of the swarm pass; the operation answers an `error_message` reading `not permitted` otherwise.
+Stream every request in SwarmState with its status, in the order this node indexed the requests, terminated by `eos`.
 
 A request is one of five kinds. Each kind has a signed form in SwarmState:
 
@@ -17,6 +17,15 @@ The status of a request is derived from SwarmState at the time of the call and n
 * `open` – The request has no result and its `Timeout` has not passed.
 
 A result counts after the `Timeout` too. An answer to a request ([`user.answer_request`](user.answer_request.md)), an approval or a decline, leaves the status as it is.
+
+## Authorization
+
+Asks [`mod.user.see_swarm_action`](../types/mod.user.see_swarm_action.md)`{}` before it reads SwarmState. If no row passes, it returns `error_message` `not permitted`.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor` holds [`SwarmMemberRole`](../../user/types/mod.user.swarm_member_role.md) |
+| apphost | `EntryConcernsApp(EntryID, actor)` |
 
 ## Arguments
 

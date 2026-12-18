@@ -14,13 +14,18 @@ to every caller, and leaves `NodeAlias`, `UserAlias`, `ContractID` and
 `Contract` empty. The [gate](../../apphost/README.md#gate) decides which
 sessions reach the operation.
 
-On a `claimed` node, the caller must hold [`mod.user.see_swarm_action`](../types/mod.user.see_swarm_action.md); the user
-this node belongs to, this node and every member of the swarm pass it.
-Answers `not permitted` if the caller is not authorized.
-
 `UserAlias` names the swarm's user, which the claim stored. The issuer of
 `Contract` is that user, or a manager node when it admitted this node
 ([Memberships](../README.md#memberships)).
+
+## Authorization
+
+On a `fresh` or `unclaimed` node: asks nothing. On a `claimed` node: asks [`mod.user.see_swarm_action`](../types/mod.user.see_swarm_action.md)`{}` before it adds the aliases and the active contract to the reply. If no row passes, it returns `error_message` `not permitted`.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor` holds [`SwarmMemberRole`](../../user/types/mod.user.swarm_member_role.md) |
+| apphost | `EntryConcernsApp(EntryID, actor)` |
 
 ## Arguments
 

@@ -2,9 +2,17 @@
 
 List the external authorizers assigned to action types. The operation sends one [`mod.auth.authorizer_assignment`](../types/mod.auth.authorizer_assignment.md) for each, then an `eos`. The list holds the assignments set with [`auth.set_authorizer`](auth.set_authorizer.md) and those named in `auth.yaml`.
 
-The caller must hold [`mod.auth.manage_authorizer_action`](../types/mod.auth.manage_authorizer_action.md). The node's user, the node and the node's [manager](../../sys/README.md#manager) hold it, the manager for a query that originates on this node. A query over a link and a query from an MCP agent do not pass the manager rule. A node that holds the swarm manager role does not hold it. The operation answers an `error_message` reading `not permitted` before it reads an assignment when the caller is not authorized.
-
 A listed assignment never carries a token value: `TokenValue` is empty. A token file or variable is listed by name.
+
+## Authorization
+
+Asks [`mod.auth.manage_authorizer_action`](../types/mod.auth.manage_authorizer_action.md)`{}` before it reads an assignment. If no row passes, it returns `error_message` `not permitted`.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| auth | `actor == Node` |
+| sys | `actor == Manager && IsLocalQuery(ctx)` |
 
 ## Arguments
 

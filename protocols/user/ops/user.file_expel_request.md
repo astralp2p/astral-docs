@@ -1,6 +1,6 @@
 # user.file_expel_request
 
-Ask the user to expel the named node, by filing an expel request in SwarmState, and wait for the outcome. The request is a [`mod.user.signed_expel_request`](../types/mod.user.signed_expel_request.md) that this node signs, with a `Timeout` 1 hour after its `FiledAt`. SwarmState admits it only while this node is a member of the swarm. The user answers it with [`user.answer_request`](user.answer_request.md): only the user approves, and the answer is the [`mod.user.signed_expulsion`](../types/mod.user.signed_expulsion.md) that the user key signs ([`mod.user.expel_node_action`](../types/mod.user.expel_node_action.md)). The caller must hold [`mod.user.file_expel_request_action`](../types/mod.user.file_expel_request_action.md) for `identity`, which is passed for the swarm user, this node and the node's [manager](../../sys/README.md#manager). The action grants no expulsion: the user's answer decides.
+Ask the user to expel the named node, by filing an expel request in SwarmState, and wait for the outcome. The request is a [`mod.user.signed_expel_request`](../types/mod.user.signed_expel_request.md) that this node signs, with a `Timeout` 1 hour after its `FiledAt`. SwarmState admits it only while this node is a member of the swarm. The user answers it with [`user.answer_request`](user.answer_request.md): only the user approves, and the answer is the [`mod.user.signed_expulsion`](../types/mod.user.signed_expulsion.md) that the user key signs ([`mod.user.expel_node_action`](../types/mod.user.expel_node_action.md)). [`mod.user.file_expel_request_action`](../types/mod.user.file_expel_request_action.md) grants no expulsion: the user's answer decides.
 
 The operation answers only a query that did not arrive over a link: a query of origin `network` is answered `origin not allowed: network`. The request carries this node's signature, so a node that relays the query as this node could otherwise file one.
 
@@ -50,6 +50,16 @@ Caller                         Filing node                  User key holder
 ```
 
 When the request's `Timeout` passes before the expulsion reaches this node, the operation answers `request expired` in place of the expulsion. From the user's signature on, the ban runs as the [`user.expel`](user.expel.md#sequence) diagram draws it from step (1), on every node that stores the expulsion. The node that signs it pushes it to X only when it is linked with X. [User State, A request's life](../../../topics/user-state.md#a-requests-life) draws the status of the request.
+
+## Authorization
+
+Asks [`mod.user.file_expel_request_action`](../types/mod.user.file_expel_request_action.md)`{SubjectID}`, with the node `identity` names as `SubjectID`, before it files or reuses the request. If no row passes, it returns `error_message` `not permitted`. A query of origin `network` is answered `origin not allowed: network` before the ask.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| user | `actor == Node` |
+| sys | `actor == Manager` |
 
 ## Arguments
 

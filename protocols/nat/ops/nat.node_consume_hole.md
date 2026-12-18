@@ -2,20 +2,22 @@
 
 Hand a hole out of the local pool through a two-phase lock-then-take handshake. The node first removes the hole named by `pair` from its pool; if no hole with that nonce exists the operation fails. The role depends on `identity`: when `identity` is set the node acts as the initiator, opens `nat.node_consume_hole` on the named peer, locks the hole, and returns an `ack`; when `identity` is omitted the node acts as the responder and drives the exchange over the channel, receiving a `lock` `nat.consume_hole_signal`, replying `locked`, receiving `take`, replying `taken`, and finally returning the `nat.hole`. The operation fails if the hole is already locked by another consumer or the handshake does not complete.
 
-When `identity` is omitted, the peer of the hole calls the responder side, and
-the caller must hold
-[`mod.nat.traverse_action`](../types/mod.nat.traverse_action.md), which a holder of the
-[swarm member](../../user/types/mod.user.swarm_member_role.md) role passes.
-When `identity` is set, the node starts the exchange itself, and the caller must
-hold [`mod.nat.punch_action`](../types/mod.nat.punch_action.md) instead, which
-the node's user and the node pass. The operation answers an `error_message`
-reading `not permitted` before `identity` is resolved and before any hole leaves
-the pool when the caller is not authorized.
+## Authorization
 
-The responder side admits every swarm member, and only the peer of the hole takes
-it. The node removes the hole named by `pair` from its pool, and when the caller
-is neither the active nor the passive identity of that hole, the operation puts
-the hole back and answers `not permitted`.
+With `identity` set (the initiator): asks [`mod.nat.punch_action`](../types/mod.nat.punch_action.md)`{}` before it resolves `identity` or takes the hole from the pool. With `identity` omitted (the responder): asks [`mod.nat.traverse_action`](../types/mod.nat.traverse_action.md)`{}` instead, before it takes the hole from the pool. If no row passes, it returns `error_message` `not permitted`. As the responder, when the caller is neither the active nor the passive identity of the hole named by `pair`, it puts the hole back in the pool and returns `error_message` `not permitted`.
+
+**[`mod.nat.punch_action`](../types/mod.nat.punch_action.md)**
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| nat | `actor == Node` |
+
+**[`mod.nat.traverse_action`](../types/mod.nat.traverse_action.md)**
+
+| Module | Who passes? |
+|--------|-------------|
+| nat | `actor` holds [`SwarmMemberRole`](../../user/types/mod.user.swarm_member_role.md) |
 
 ## Arguments
 

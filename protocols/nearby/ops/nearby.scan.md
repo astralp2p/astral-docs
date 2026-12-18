@@ -2,10 +2,14 @@
 
 Broadcasts a [`mod.nearby.scan_message`](../types/mod.nearby.scan_message.md) on every local IPv4 subnet, asking the nodes there to broadcast their status. Each node in mode `1` (Visible) or `2` (Stealth) answers on the subnet the scan came from, at once or at the end of its 2-second reply window. The op answers before any reply arrives; [`nearby.list`](nearby.list.md) shows the statuses received. In mode `0` (Silent) the node sends nothing and answers `ack`.
 
-The caller must hold
-[`mod.nearby.broadcast_action`](../types/mod.nearby.broadcast_action.md), which the node's
-user and the node pass. The operation answers an `error_message` reading `not permitted` before any
-scan is sent when the caller is not authorized.
+## Authorization
+
+Asks [`mod.nearby.broadcast_action`](../types/mod.nearby.broadcast_action.md)`{}` before it sends the scan. If no row passes, it returns `error_message` `not permitted`.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| nearby | `actor == Node` |
 
 ## Arguments
 

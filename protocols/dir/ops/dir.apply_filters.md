@@ -2,12 +2,15 @@
 
 Apply a set of named filters to an identity and return whether any filter matches. The identity defaults to the caller; pass `identity` to test a different identity. Returns `true` if any of the named filters returns true for the identity, `false` otherwise.
 
-The caller must hold [`mod.dir.apply_filters_action`](../types/mod.dir.apply_filters_action.md).
-The node's user, the node and a holder of the
-[swarm manager](../../user/types/mod.user.swarm_manager_role.md) role hold it, whichever
-identity the filters are applied to.
-The operation answers an `error_message` reading `not permitted` before any
-filter is applied when the caller is not authorized.
+## Authorization
+
+Asks [`mod.dir.apply_filters_action`](../types/mod.dir.apply_filters_action.md)`{}` before it resolves `identity` and applies any filter. If no row passes, it returns `error_message` `not permitted`.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| dir | `actor == Node` |
+| dir | `actor` holds [`SwarmManagerRole`](../../user/types/mod.user.swarm_manager_role.md) |
 
 ## Arguments
 

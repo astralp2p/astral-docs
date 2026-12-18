@@ -1,9 +1,10 @@
 # apphost.list_held_objects
 
-List objects currently held by the calling app. Local-only — a query from the
-network is answered `origin not allowed: network`.
+List objects currently held by the calling app.
 
-The operation asks no action: it lists only the caller's own holds.
+## Authorization
+
+Asks no action: it lists only the caller's own holds. Local-only — a query from the network is answered `origin not allowed: network`. A caller with no identity is answered `missing app identity`.
 
 ## Arguments
 

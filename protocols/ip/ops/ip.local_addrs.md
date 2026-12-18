@@ -2,11 +2,15 @@
 
 Stream the IP addresses assigned to local network interfaces, excluding loopback addresses.
 
-The caller must hold
-[`mod.ip.see_addresses_action`](../types/mod.ip.see_addresses_action.md), which the node's
-user, the node and a holder of the
-[swarm manager](../../user/types/mod.user.swarm_manager_role.md) role pass. The operation answers an `error_message` reading `not permitted` before any
-interface address is read when the caller is not authorized.
+## Authorization
+
+Asks [`mod.ip.see_addresses_action`](../types/mod.ip.see_addresses_action.md)`{}` before it reads any interface address. If no row passes, it returns `error_message` `not permitted`.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| ip | `actor == Node` |
+| ip | `actor` holds [`SwarmManagerRole`](../../user/types/mod.user.swarm_manager_role.md) |
 
 ## Arguments
 
