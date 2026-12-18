@@ -2,9 +2,11 @@
 
 Push objects to the node; each received object is offered to the registered receivers and an acceptance flag is returned per object.
 
-The operation asks no action and rejects no caller. Each receiver decides
-whether it accepts an object from the caller. An object that no receiver
-accepts is answered `false`.
+An object that no receiver accepts is answered `false`.
+
+## Authorization
+
+Asks no action: each receiver decides whether it accepts an object from the caller.
 
 ## Arguments
 

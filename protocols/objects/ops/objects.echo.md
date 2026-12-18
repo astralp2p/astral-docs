@@ -2,7 +2,9 @@
 
 Echo received objects back to the caller, optionally filtered by type. Useful for debugging the object pipeline.
 
-The operation asks no action: it touches no repository, so it refuses no caller.
+## Authorization
+
+Asks no action: it touches no repository.
 
 ## Arguments
 

@@ -12,11 +12,6 @@ The node refuses the query in these cases, in this order:
   `error_message` reading `not permitted`.
 * The node has no active contract: answered with `no active contract`.
 
-The operation asks no action: the direct link is the guard.
-`mod.user.see_swarm_action` does not gate it, and every caller with a direct link to the node passes the first check. A
-session that calls with a user token calls as the user, which holds no link to
-the node, and is answered `not permitted`.
-
 ## Disclosure
 
 The contract names the node's user. Its clauses show whether the node is a
@@ -28,6 +23,10 @@ network learns this node's identity from its
 [`mod.nearby.public_profile`](../../nearby/types/mod.nearby.public_profile.md)
 and can link to it. In mode `2` (Stealth) a node needs the node identity or
 the user identity to recognise this node on the local network.
+
+## Authorization
+
+Asks no action: the direct link is the guard. A caller that holds no direct link to this node is answered `not permitted` before the node reads its active contract. A session that calls with a user token calls as the user, which holds no link to the node, and is answered `not permitted`.
 
 ## Arguments
 

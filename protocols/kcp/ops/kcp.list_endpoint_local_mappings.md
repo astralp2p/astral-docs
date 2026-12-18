@@ -2,11 +2,15 @@
 
 Stream all current remote-endpoint-to-local-port mappings. The operation emits one `mod.kcp.endpoint_local_mapping` object per mapping, then terminates with `eos`.
 
-The caller must hold
-[`mod.kcp.see_endpoint_ports_action`](../types/mod.kcp.see_endpoint_ports_action.md), which the
-node's user, the node and a holder of the
-[swarm manager](../../user/types/mod.user.swarm_manager_role.md) role pass. The operation answers an `error_message` reading `not permitted` before any
-mapping is read when the caller is not authorized.
+## Authorization
+
+Asks [`mod.kcp.see_endpoint_ports_action`](../types/mod.kcp.see_endpoint_ports_action.md)`{}` before it reads any mapping. If no row passes, it returns `error_message` `not permitted`.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| kcp | `actor == Node` |
+| kcp | `actor` holds [`SwarmManagerRole`](../../user/types/mod.user.swarm_manager_role.md) |
 
 ## Arguments
 

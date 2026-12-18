@@ -5,21 +5,28 @@ read of the owner's inbox marks named messages read and reports collection;
 `Children=full` also does so for inbox replies. `peek` and delegated reads
 change no stamps and send no receipts.
 
-A `network` or `mcp` query is answered `origin not allowed: <origin>`, and the
-zero caller or the node identity is answered `not permitted`, before the request
-is read. After the request arrives, a read of the caller's own mailbox needs
-[`mod.messaging.hosted_mailbox_role`](../types/mod.messaging.hosted_mailbox_role.md) for the caller, and
-answers `not a messaging participant` without it. A read of another mailbox checks hosting
-of that mailbox, then asks
-[`mod.messaging.read_mailbox_action`](../types/mod.messaging.read_mailbox_action.md); no module
-of the node passes that action, so the external authority decides it.
-A denied [delegated read](../../../topics/mailbox-hosting.md#delegated-read)
-closes without an answer. The reader need not have its own mailbox here.
-
 Repeated reads claim no work. Bodies are bounded by `max_read_bytes` (65536 by
 default); each named body is charged before its replies. Omitted bodies have
 `Truncated` true. Read stamps and collection reports occur before that check,
 even for omitted bodies, except under `peek` or a delegated read.
+
+## Authorization
+
+Own mailbox: asks [`mod.messaging.hosted_mailbox_role`](../types/mod.messaging.hosted_mailbox_role.md)`{}` for the caller, after the request arrives, before it reads. If no row passes, or this node does not host the caller's mailbox under an active hosting contract it issued, it returns `error_message` `not a messaging participant`. Another mailbox, named by the request's `Mailbox`: asks [`mod.messaging.read_mailbox_action`](../types/mod.messaging.read_mailbox_action.md)`{MailboxID}` for the caller, before it reads that mailbox as a [delegated read](../../../topics/mailbox-hosting.md#delegated-read), once it has checked that this node hosts that mailbox. If no row passes, or this node does not host it, the operation closes without an answer. The reader need not have its own mailbox here. A `network` or `mcp` query is answered `origin not allowed: <origin>`, and the zero caller or the node identity is answered `not permitted`, before the request is read.
+
+**[`mod.messaging.hosted_mailbox_role`](../types/mod.messaging.hosted_mailbox_role.md)**
+
+| Module | Who passes? |
+|--------|-------------|
+| messaging | `actor == Node` |
+
+A contract whose clause names the role passes its subject when the contract's issuer passes a row.
+
+**[`mod.messaging.read_mailbox_action`](../types/mod.messaging.read_mailbox_action.md)**
+
+| Module | Who passes? |
+|--------|-------------|
+| — | external authority only |
 
 ## Arguments
 

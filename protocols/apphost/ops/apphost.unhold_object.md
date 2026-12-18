@@ -1,11 +1,10 @@
 # apphost.unhold_object
 
-Release the calling app's hold on an object. Local-only — a query from the
-network is answered `origin not allowed: network`.
+Release the calling app's hold on an object.
 
-The operation asks no action: it deletes only the caller's own holds, and a release
-only lowers retention, so a caller that may no longer hold objects still releases the
-holds it has.
+## Authorization
+
+Asks no action: it deletes only the caller's own holds, and a release only lowers retention, so a caller that may no longer hold objects still releases the holds it has. Local-only — a query from the network is answered `origin not allowed: network`. A caller with no identity is answered `missing app identity`.
 
 ## Arguments
 

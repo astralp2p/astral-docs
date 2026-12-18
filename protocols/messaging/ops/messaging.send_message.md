@@ -3,21 +3,33 @@
 Send a message as the caller. The node writes the outbox before delivery and
 answers when the recipient's node acknowledges storage or delivery fails.
 
-A `network` or `mcp` query is answered `origin not allowed: <origin>`. The caller
-must hold [`mod.messaging.hosted_mailbox_role`](../types/mod.messaging.hosted_mailbox_role.md): this node hosts its
-[mailbox](../../../topics/mailbox-hosting.md#hosting) under an active hosting
-contract. A caller without the role is answered `not permitted`. Both answers come
-before the request is read. Sending also requires
-[`mod.messaging.send_message_action`](../types/mod.messaging.send_message_action.md) for the
-recipient. No module of the node passes that action, so the external authority decides it;
-a node without one refuses every send. Denial returns `unknown recipient: <to>` and writes
-nothing. The recipient's node asks the other half,
-[`mod.messaging.receive_message_action`](../types/mod.messaging.receive_message_action.md),
-when the message arrives.
-
 After accepting the request, the node checks hosting, recipient, body size,
 and parent before writing. [Message Delivery](../../../topics/message-delivery.md)
 describes routing and receipts.
+
+## Authorization
+
+Asks [`mod.messaging.hosted_mailbox_role`](../types/mod.messaging.hosted_mailbox_role.md)`{}` for the caller, before it reads the request. If no row passes, it returns `error_message` `not permitted`. After the request arrives, asks [`mod.messaging.send_message_action`](../types/mod.messaging.send_message_action.md)`{ToID}` for the caller, naming the recipient, before it writes the outbox row. If no row passes, it returns `error_message` `unknown recipient: <to>` and writes nothing; a node without an external authority refuses every send. The recipient's node then asks [`mod.messaging.receive_message_action`](../types/mod.messaging.receive_message_action.md)`{FromID}` for the recipient, naming the sender, when the message arrives. If no row passes there, the operation returns `error_message` `delivery failed: the recipient does not take messages from you`. Before it asks the role, the operation answers `not permitted` unless this node hosts the caller's [mailbox](../../../topics/mailbox-hosting.md#hosting) under an active hosting contract it issued. A `network` or `mcp` query is answered `origin not allowed: <origin>`. Both answers come before the request is read.
+
+**[`mod.messaging.hosted_mailbox_role`](../types/mod.messaging.hosted_mailbox_role.md)**
+
+| Module | Who passes? |
+|--------|-------------|
+| messaging | `actor == Node` |
+
+A contract whose clause names the role passes its subject when the contract's issuer passes a row.
+
+**[`mod.messaging.send_message_action`](../types/mod.messaging.send_message_action.md)**
+
+| Module | Who passes? |
+|--------|-------------|
+| — | external authority only |
+
+**[`mod.messaging.receive_message_action`](../types/mod.messaging.receive_message_action.md)**
+
+| Module | Who passes? |
+|--------|-------------|
+| — | external authority only |
 
 ## Arguments
 

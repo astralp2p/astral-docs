@@ -2,10 +2,14 @@
 
 Stop an ephemeral TCP listener running on the given port. The operation fails if no ephemeral listener exists on that port.
 
-The caller must hold
-[`mod.tcp.manage_listener_action`](../types/mod.tcp.manage_listener_action.md), which the
-node's user and the node pass. The operation answers an `error_message` reading `not permitted` before any
-listener is closed when the caller is not authorized.
+## Authorization
+
+Asks [`mod.tcp.manage_listener_action`](../types/mod.tcp.manage_listener_action.md)`{}` before it closes the listener. If no row passes, it returns `error_message` `not permitted`.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| tcp | `actor == Node` |
 
 ## Arguments
 

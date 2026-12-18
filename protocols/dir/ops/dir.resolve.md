@@ -8,8 +8,9 @@ the first match resolves the string:
 * The alias of the `identity`
 * A name a registered resolver claims (e.g. `localuser`, the user identity)
 
-The operation asks no action. Apps resolve names under their own identity, so every caller may
-call it.
+## Authorization
+
+Asks no action: every app calls it, under its own identity, to resolve names.
 
 ## Arguments
 

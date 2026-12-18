@@ -6,9 +6,17 @@ in force (a `mod.auth.signed_contract` from the user that is a Membership, or on
 from a manager node whose own Membership from the user carries the
 [swarm manager](../types/mod.user.swarm_manager_role.md) role and is in force) and the user has not expelled the node or that manager node. This node is listed too.
 
-The caller must hold [`mod.user.see_swarm_action`](../types/mod.user.see_swarm_action.md): the user, this node and every member of the swarm pass it. Answers an `error_message` reading `no active contract` if
-this node has no active contract. Answers `not permitted` if the caller is not
-authorized.
+Answers an `error_message` reading `no active contract` if
+this node has no active contract.
+
+## Authorization
+
+Asks [`mod.user.see_swarm_action`](../types/mod.user.see_swarm_action.md)`{}` before it lists the nodes of the swarm. If no row passes, it returns `error_message` `not permitted`.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor` holds [`SwarmMemberRole`](../../user/types/mod.user.swarm_member_role.md) |
+| apphost | `EntryConcernsApp(EntryID, actor)` |
 
 ## Arguments
 

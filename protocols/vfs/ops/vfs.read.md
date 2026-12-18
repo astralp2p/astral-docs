@@ -2,7 +2,17 @@
 
 Stream the raw bytes of a file of a VFS. Unlike most ops, the response body is the content itself rather than a stream of typed objects.
 
-The caller must hold [`mod.vfs.read_action`](../types/mod.vfs.read_action.md) for the VFS named by `vfs` and the path named by `path`. The VFS identity, the node's user, the node, the node's [manager](../../sys/README.md#manager) and a holder of the [swarm trusted member](../../user/types/mod.user.swarm_trusted_member_role.md) role, which a [swarm manager](../../user/types/mod.user.swarm_manager_role.md) also holds, pass it. Any other caller needs a signed contract whose clause lists the VFS, issued by an identity that holds the action, the manager and a trusted member included, or a yes from the VFS's [evaluator](../README.md#evaluator). The query is rejected before the VFS is looked up when the caller is not authorized, and a refused caller receives no bytes.
+## Authorization
+
+Asks [`mod.vfs.read_action`](../types/mod.vfs.read_action.md)`{VFSID, Path}` before it looks up the VFS. If no row passes and the VFS's [evaluator](../README.md#evaluator) does not answer yes, it rejects the query.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| user | `actor` holds [`SwarmTrustedMemberRole`](../../user/types/mod.user.swarm_trusted_member_role.md), [chain root](../../auth/README.md#chain-roots) |
+| vfs | `actor == VFSID` && `actor` holds [`vfs.OwnerRole`](../../vfs/types/mod.vfs.owner_role.md), [chain root](../../auth/README.md#chain-roots) |
+| vfs | `actor == Node` |
+| sys | `actor == Manager` |
 
 ## Arguments
 

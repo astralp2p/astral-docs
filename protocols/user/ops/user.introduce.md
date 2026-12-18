@@ -4,8 +4,6 @@ Make this node and the node `identity` names meet through SwarmState. The two no
 
 `user.introduce` is for two members of one swarm that no member links yet, such as two nodes that share no peer. A node without an active contract enters through [`user.join`](user.join.md) or [`user.adopt`](user.adopt.md) ([Joins](../README.md#joins)). A node claimed again with the user's words holds an active contract: the user key, which that node holds, signed its new membership. `user.introduce` on that node for a member, or on a member for that node, takes the node into the swarm, because a membership the user key issued rests on the user ([user, Admission](../README.md#admission)).
 
-The caller must hold [`mod.user.introduce_node_action`](../types/mod.user.introduce_node_action.md) for `identity`, and the user must not have expelled the caller. The action is passed for the user alone.
-
 The operation answers only a query that did not arrive over a link: a query of origin `network` is answered `origin not allowed: network`. A swarm member that relays the query as the user could otherwise make this node link and sync with any node.
 
 The operation refuses the query in these cases, in this order:
@@ -66,6 +64,14 @@ Caller               A, this node                         B, the named node
 ```
 
 When B refuses the exchange, B answers `not permitted` in place of its membership, and the operation ends with that refusal. When the bound of 30 seconds passes before this node counts B as a member, the operation answers the `error_message` that starts with `wait for the membership of`. [User State](../../../topics/user-state.md#swarmstate-entries) draws the entries the two nodes then pull from each other.
+
+## Authorization
+
+Asks [`mod.user.introduce_node_action`](../types/mod.user.introduce_node_action.md)`{SubjectID}`, with the node `identity` names as `SubjectID`, before it exchanges memberships with that node. If no row passes, it returns `error_message` `not permitted`. A caller that the user has expelled is answered `not permitted` too, whatever the rows say. A query of origin `network` is answered `origin not allowed: network` before the ask.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
 
 ## Arguments
 

@@ -2,12 +2,13 @@
 
 Reserve an idle connection to a registered node. The caller receives a `mod.gateway.socket` describing the endpoint and nonce to present on the raw exonet connection.
 
-The caller must hold
-[`mod.auth.use_gateway_action`](../../auth/types/mod.auth.use_gateway_action.md),
-which every caller holds while the gateway is enabled. The operation answers an
-`error_message` reading `not permitted` before any connection is reserved or
-connector state is allocated when the gateway is disabled or the caller is not
-authorized.
+## Authorization
+
+Asks [`mod.auth.use_gateway_action`](../../auth/types/mod.auth.use_gateway_action.md)`{}` before it resolves `identity` or reserves a connection. If no row passes, it returns `error_message` `not permitted`. While `gateway.enabled` is off, it returns `error_message` `not permitted` without asking.
+
+| Module | Who passes? |
+|--------|-------------|
+| gateway | `Gateway.Enabled` |
 
 ## Arguments
 

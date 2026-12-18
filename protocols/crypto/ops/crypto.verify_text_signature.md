@@ -2,7 +2,9 @@
 
 Verify a signature over a text message. The public key defaults to the caller's identity; pass `key` (or send a `mod.crypto.public_key` on the stream) to verify against a different key.
 
-The operation asks no action: it checks a signature the caller supplies and signs nothing.
+## Authorization
+
+Asks no action: it checks a signature the caller supplies and signs nothing.
 
 ## Arguments
 

@@ -6,7 +6,15 @@ referenced types are not resolved or included, so the caller fetches each
 referenced type itself. The operation returns an `error_message` if the named
 type is primitive (primitives have no blueprint) or is unknown.
 
-The caller must hold [`mod.objects.read_blueprint_action`](../types/mod.objects.read_blueprint_action.md) for the type named by `type`. The node's user, the node and a holder of the [hosted identity](../../apphost/types/mod.apphost.hosted_identity_role.md) role pass it: an app the node hosts, through its hosting contract, and every swarm member. No contract carries it. The operation answers an `error_message` reading `not permitted` when the caller is not authorized.
+## Authorization
+
+Asks [`mod.objects.read_blueprint_action`](../types/mod.objects.read_blueprint_action.md)`{Type}` before it looks up the blueprint. If no row passes, it returns `error_message` `not permitted`.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| objects | `actor == Node` |
+| apphost | `actor` holds [`HostedIdentityRole`](../../apphost/types/mod.apphost.hosted_identity_role.md) |
 
 ## Arguments
 

@@ -4,12 +4,15 @@ Read one agent without its token. An agent absent from the mailbox index is
 reported as missing; its record remains. [`mcp.list_agents`](mcp.list_agents.md)
 and [`mcp.delete_agent`](mcp.delete_agent.md) remove such records.
 
-The caller must hold [`mod.mcp.see_agent_action`](../types/mod.mcp.see_agent_action.md) for the
-agent. The node's user, the node and a holder of the
-[swarm manager](../../user/types/mod.user.swarm_manager_role.md) role hold it, for every agent.
-A network query is answered `origin not allowed: network` before authorization;
-a denied caller is answered `not permitted`, also for a name that does not resolve, so
-`unknown identity` reaches an authorized caller only.
+## Authorization
+
+Asks [`mod.mcp.see_agent_action`](../types/mod.mcp.see_agent_action.md)`{AgentID}` before it looks up the agent. It resolves `identity` first and asks with no `AgentID` when the name does not resolve, so `unknown identity` reaches only a caller that passes. If no row passes, it returns `error_message` `not permitted`. A query from the network gets `error_message` `origin not allowed: network` before the check.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| mcp | `actor == Node` |
+| mcp | `actor` holds [`SwarmManagerRole`](../../user/types/mod.user.swarm_manager_role.md) |
 
 ## Arguments
 

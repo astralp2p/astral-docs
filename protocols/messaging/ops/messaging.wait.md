@@ -3,16 +3,22 @@
 Wait for matching, unarchived inbox envelopes without reading bodies or changing
 stamps. Concurrent waiters can receive the same messages.
 
-A `network` or `mcp` query is answered `origin not allowed: <origin>`. The caller
-must hold [`mod.messaging.hosted_mailbox_role`](../types/mod.messaging.hosted_mailbox_role.md): this node hosts its
-[mailbox](../../../topics/mailbox-hosting.md#hosting) under an active hosting
-contract. The node holds the role itself, but a caller that arrives as the node is
-not a hosted participant. A caller without the role is answered `not permitted`. Otherwise the node checks hosting again,
+Once admitted, the node checks hosting again,
 validates `since`, resolves `from`, then waits.
 
 The wait ends on a match, timeout, or channel close. Closing returns no answer;
 other input is discarded. The inbox is rechecked on arrival, archive undo, and
 every ten seconds. Hosting expiry does not interrupt an admitted wait.
+
+## Authorization
+
+Asks [`mod.messaging.hosted_mailbox_role`](../types/mod.messaging.hosted_mailbox_role.md)`{}` before it waits. If no row passes, it returns `error_message` `not permitted`. Before it asks, the operation answers `not permitted` unless this node hosts the caller's [mailbox](../../../topics/mailbox-hosting.md#hosting) under an active hosting contract it issued; a caller that arrives as the node is not a hosted participant. A `network` or `mcp` query is answered `origin not allowed: <origin>`.
+
+| Module | Who passes? |
+|--------|-------------|
+| messaging | `actor == Node` |
+
+A contract whose clause names the role passes its subject when the contract's issuer passes a row.
 
 ## Arguments
 

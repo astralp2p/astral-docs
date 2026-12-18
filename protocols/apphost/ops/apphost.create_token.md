@@ -1,13 +1,16 @@
 # apphost.create_token
 
-Create a new access token for an identity. Local-only — a query from the network
-is answered `origin not allowed: network`.
+Create a new access token for an identity.
 
-The caller must hold
-[`mod.apphost.manage_token_action`](../types/mod.apphost.manage_token_action.md), which names
-the `identity` the token is for. The node's user, the node and the node's [manager](../../sys/README.md#manager) hold it, the
-manager only for a query that originates on this node. No app holds it. The operation answers an
-`error_message` reading `not permitted` before a token is issued when the caller is not authorized.
+## Authorization
+
+Asks [`mod.apphost.manage_token_action`](../types/mod.apphost.manage_token_action.md)`{IdentityID}`, naming the `identity` the token is for, before it issues a token. If no row passes, it returns `error_message` `not permitted`. Local-only — a query from the network is answered `origin not allowed: network`.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| apphost | `actor == Node` |
+| sys | `actor == Manager && IsLocalQuery(ctx)` |
 
 ## Arguments
 

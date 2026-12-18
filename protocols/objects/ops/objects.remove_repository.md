@@ -4,7 +4,14 @@ Remove a repository by name. Built-in repositories cannot be removed.
 
 Removing a repository saved by [`fs.new_repo`](../../fs/ops/fs.new_repo.md) or [`fs.new_watch`](../../fs/ops/fs.new_watch.md) also deletes its tree entry, so the repository is not registered again at the next node start.
 
-The caller must hold [`mod.objects.manage_repository_action`](../types/mod.objects.manage_repository_action.md) for the repository named by `name`. The node's user and the node pass it. No role backs it and no chain root answers it. The operation answers an `error_message` reading `not permitted` before the repository is looked up when the caller is not authorized.
+## Authorization
+
+Asks [`mod.objects.manage_repository_action`](../types/mod.objects.manage_repository_action.md)`{Repo}` before it looks up the repository. If no row passes, it returns `error_message` `not permitted`.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| objects | `actor == Node` |
 
 ## Arguments
 

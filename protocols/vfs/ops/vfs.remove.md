@@ -2,7 +2,15 @@
 
 Remove an entry of a VFS.
 
-The caller must hold [`mod.vfs.write_action`](../types/mod.vfs.write_action.md) for the VFS named by `vfs` and the path named by `path`. The VFS identity, the node's user and the node pass it. The node's [manager](../../sys/README.md#manager) and a swarm trusted member do not. Any other caller needs a signed contract whose clause lists the VFS, or a yes from the VFS's [evaluator](../README.md#evaluator). The operation answers an `error_message` reading `not permitted` before it looks up the VFS when the caller is not authorized.
+## Authorization
+
+Asks [`mod.vfs.write_action`](../types/mod.vfs.write_action.md)`{VFSID, Path}` before it looks up the VFS. If no row passes and the VFS's [evaluator](../README.md#evaluator) does not answer yes, it returns `error_message` `not permitted`.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| vfs | `actor == VFSID` && `actor` holds [`vfs.OwnerRole`](../../vfs/types/mod.vfs.owner_role.md), [chain root](../../auth/README.md#chain-roots) |
+| vfs | `actor == Node` |
 
 ## Arguments
 

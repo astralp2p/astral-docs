@@ -2,7 +2,9 @@
 
 Generate fresh random entropy of a given size, suitable for producing a BIP-39 mnemonic.
 
-The operation asks no action: the node keeps no copy of the entropy.
+## Authorization
+
+Asks no action: the node keeps no copy of the entropy.
 
 ## Arguments
 

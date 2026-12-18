@@ -2,10 +2,14 @@
 
 Close an active link by its local id.
 
-The caller must hold
-[`mod.nodes.manage_links_action`](../types/mod.nodes.manage_links_action.md), which the
-node's user and the node pass. The operation answers an `error_message` reading `not permitted` before any link
-is closed when the caller is not authorized.
+## Authorization
+
+Asks [`mod.nodes.manage_links_action`](../types/mod.nodes.manage_links_action.md)`{}` before it closes the link. If no row passes, it returns `error_message` `not permitted`.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| nodes | `actor == Node` |
 
 ## Arguments
 

@@ -17,13 +17,8 @@ contributing member. `follow` requires `services`; a `follow` without
 `services` is refused with `error_message`. Invalid names or `reach` values also
 return `error_message`.
 
-The stream asks no role or action of the caller, so admission refuses no caller for lack of
-authority. A direct query over a link with `reach=local` is evaluated for the sending identity.
-[Visibility](#visibility) decides which offerings reach the caller: it asks
-[`mod.services.discover_service_action`](../types/mod.services.discover_service_action.md) for
-each service and node, and the [swarm manager](../../user/types/mod.user.swarm_manager_role.md)
-role when a node carries a discovery that names no service
-([Discovery in an app's name](#discovery-in-an-apps-name)).
+A direct query over a link with `reach=local` is evaluated for the sending identity.
+[Visibility](#visibility) decides which offerings reach the caller.
 
 ## Visibility
 
@@ -211,6 +206,27 @@ events. A one-shot discovery keeps the members it was admitted with.
 
 A change to the private list re-evaluates the affected bindings for the
 followers of their services.
+
+## Authorization
+
+Asks [`mod.services.discover_service_action`](../types/mod.services.discover_service_action.md)`{Service, NodeID}` for the caller, once for each pair of service and contributing node it filters, before it streams an offering of that pair. It also asks [`mod.user.swarm_manager_role`](../../user/types/mod.user.swarm_manager_role.md)`{}` for each other member of the Local Swarm that issued the caller a hosting contract, before it shows the caller open offerings as a swarm caller. Neither refuses the caller: if no row passes, the offering is filtered, and a requested service the caller lacks the discovery action for is listed in `services.not_granted`. A follow asks both again after each [authority change](#authority-changes). The node identity, which the router runs a local query that carries no identity as, is never asked and sees no offering.
+
+A discovery carried in an app's name (`for`) asks [`mod.services.discover_service_action`](../types/mod.services.discover_service_action.md)`{Service, NodeID}` for the sending node instead, for each named service on this node, before it evaluates providers. If no row passes, it returns `error_message` `not permitted to discover "<service>"`. A carried discovery that names no service asks [`mod.user.swarm_manager_role`](../../user/types/mod.user.swarm_manager_role.md)`{}` for the sending node; if no row passes, it returns `error_message` `a discovery for an app without services requires a swarm manager`. A sending node that is this node is refused without asking. Before it asks, the sending node must host the identity in `for`, or it is answered `not permitted to discover for this app`. An open carried stream asks again after each authority change, and closes without an error object when no row passes.
+
+**[`mod.services.discover_service_action`](../types/mod.services.discover_service_action.md)**
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| services | `actor` holds [`SwarmManagerRole`](../../user/types/mod.user.swarm_manager_role.md) |
+
+**[`mod.user.swarm_manager_role`](../../user/types/mod.user.swarm_manager_role.md)**
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+
+A contract whose clause names the role passes its subject when the contract's issuer passes a row.
 
 ## Arguments
 

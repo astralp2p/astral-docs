@@ -2,8 +2,7 @@
 
 Bind the lifetime of registered IPC handlers to the query session. The host
 acknowledges, then waits for a `mod.apphost.bind_msg` containing the token of
-the handlers to bind. Local-only — a query from the network is answered
-`origin not allowed: network`.
+the handlers to bind.
 
 When the session closes, the host removes the handlers matching both that token
 and the session that bound. A handler records the guest session that registered
@@ -28,13 +27,15 @@ the handler's token. A failed dial of a handler that another query already
 removed ends no session. A handler that records no owner has no session to
 end, and its failed dial removes only that handler.
 
-A session whose identity holds
-[`mod.apphost.manage_handler_action`](../types/mod.apphost.manage_handler_action.md)
-removes by token alone, whatever owner the handlers record. The operation asks the action once,
-when the session binds, for the session's authenticated identity. The node's user, the node and
-the node's [manager](../../sys/README.md#manager) pass it, the manager only for a query that
-originates on this node. A session that does not hold it removes only its own handlers, and the
-operation still binds it. A token-less session never reaches this path.
+## Authorization
+
+Asks [`mod.apphost.manage_handler_action`](../types/mod.apphost.manage_handler_action.md)`{}` once, for the session's authenticated identity, before it acknowledges. A session that passes removes by token alone, whatever owner the handlers record. If no row passes, the session removes only its own handlers, which asks nothing, and the operation still binds it. A token-less session carries no identity, so it never passes. Local-only — a query from the network is answered `origin not allowed: network`.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| apphost | `actor == Node` |
+| sys | `actor == Manager && IsLocalQuery(ctx)` |
 
 ## Arguments
 

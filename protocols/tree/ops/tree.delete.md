@@ -2,12 +2,15 @@
 
 Delete the value at a path.
 
-The caller must hold [`mod.tree.write_action`](../types/mod.tree.write_action.md) for the path.
-The node's user, the node and the node's [manager](../../sys/README.md#manager) hold it, for
-every path. A node that holds the swarm manager role does not.
-The operation answers an `error_message` reading `not permitted` before any
-node is looked up when the caller is not authorized, with or without
-`recursive`.
+## Authorization
+
+Asks [`mod.tree.write_action`](../types/mod.tree.write_action.md)`{Path}` before it looks up any node. If no row passes, it returns `error_message` `not permitted`.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| tree | `actor == Node` |
+| sys | `actor == Manager` |
 
 ## Arguments
 

@@ -2,7 +2,9 @@
 
 Unregister the caller from the gateway. All idle connections and pending connectors associated with the caller's identity are closed.
 
-The operation asks no action: it removes only the caller's own registration.
+## Authorization
+
+Asks no action: it removes only the caller's own registration.
 
 ## Arguments
 

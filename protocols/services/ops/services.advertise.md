@@ -7,18 +7,9 @@ nothing until a provider answers an evaluation request.
 
 ## Admission
 
-The caller is the provider and must hold
-[`mod.services.advertise_service_action`](../types/mod.services.advertise_service_action.md),
-which the operation asks once for each name of `services`. The node's user passes it, and so does
-every holder of the
-[hosted identity](../../apphost/types/mod.apphost.hosted_identity_role.md) role: the node, a swarm
-member, and an identity a host issued a hosting contract. One refused name refuses the whole
-set. A query over a [Link](../../../core-definitions/link.md) is answered
-`origin not allowed: network`. The node identity, which the router runs a local query that
-carries no identity as, and a caller that does not hold the action, are answered `not
-permitted`.
+The caller is the provider.
 
-The node asks the action again after each contract indexed whose issuer or
+The node asks [`mod.services.advertise_service_action`](../types/mod.services.advertise_service_action.md) again after each contract indexed whose issuer or
 subject is the provider, and after each [`mod.user.swarm_member_joined`](../../user/types/mod.user.swarm_member_joined.md)
 or [`mod.user.swarm_member_left`](../../user/types/mod.user.swarm_member_left.md)
 event. A provider that no
@@ -63,6 +54,15 @@ open binding private. Nothing makes a private binding open. The effective
 visibility is private when an entry of the list covers the binding, and the
 binding's `open` otherwise.
 [`services.discover`](services.discover.md#visibility) applies it.
+
+## Authorization
+
+Asks [`mod.services.advertise_service_action`](../types/mod.services.advertise_service_action.md)`{Service}` once for each name of `services`, before it binds. One refused name refuses the whole set. If no row passes, it returns `error_message` `not permitted`. A query over a [Link](../../../core-definitions/link.md) is answered `origin not allowed: network`. The zero identity and the node identity, which the router runs a local query that carries no identity as, are answered `not permitted` without asking.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| services | `actor` holds [`HostedIdentityRole`](../../apphost/types/mod.apphost.hosted_identity_role.md) |
 
 ## Arguments
 

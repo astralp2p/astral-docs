@@ -2,24 +2,25 @@
 
 Migrate an existing session onto a different link. Used to move traffic between links, e.g. to switch networks or shed pressure.
 
-Without `start`, the caller must hold
-[`mod.nodes.migrate_session_action`](../types/mod.nodes.migrate_session_action.md), which a
-holder of the [swarm member](../../user/types/mod.user.swarm_member_role.md) role passes. With
-`start`, the node starts the migration itself, and the caller must hold
-[`mod.nodes.manage_sessions_action`](../types/mod.nodes.manage_sessions_action.md) instead,
-which the node's user and the node pass. The operation answers an `error_message` reading `not permitted` before
-the session or the link is looked up when the caller is not authorized.
-
 Without `start`, the operation is the responder side of a migration initiated
-across the session's current [`Link`](../../../core-definitions/link.md). After
-the session and that link are found, the operation answers `not permitted`
-unless the caller is the link's `RemoteIdentity`
-([`mod.nodes.link_info`](../types/mod.nodes.link_info.md)). The session's
-`RemoteIdentity` ([`mod.nodes.session_info`](../types/mod.nodes.session_info.md))
-does not pass in its place: for a session the link's `RemoteIdentity` relays in
-for an app, or a session routed to an app, it names that app, and that app is
-refused. With `start`, `mod.nodes.manage_sessions_action` is the only permission
-check.
+across the session's current [`Link`](../../../core-definitions/link.md).
+
+## Authorization
+
+With `start`: asks [`mod.nodes.manage_sessions_action`](../types/mod.nodes.manage_sessions_action.md)`{}` before it looks up the session or the link. Without `start` (the responder side): asks [`mod.nodes.migrate_session_action`](../types/mod.nodes.migrate_session_action.md)`{}` instead, before it looks up the session or the link. If no row passes, it returns `error_message` `not permitted`. Without `start`, after it finds the session and its link, it returns `error_message` `not permitted` unless the caller is that link's `RemoteIdentity` ([`mod.nodes.link_info`](../types/mod.nodes.link_info.md)); the session's `RemoteIdentity` ([`mod.nodes.session_info`](../types/mod.nodes.session_info.md)), which can name an app, does not pass in its place.
+
+**[`mod.nodes.manage_sessions_action`](../types/mod.nodes.manage_sessions_action.md)**
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| nodes | `actor == Node` |
+
+**[`mod.nodes.migrate_session_action`](../types/mod.nodes.migrate_session_action.md)**
+
+| Module | Who passes? |
+|--------|-------------|
+| nodes | `actor` holds [`SwarmMemberRole`](../../user/types/mod.user.swarm_member_role.md) |
 
 ## Arguments
 

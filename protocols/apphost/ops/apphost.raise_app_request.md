@@ -2,15 +2,24 @@
 
 Raise a request for the calling app: ask the swarm for a yes or no about an `intent` for a `subject`. Used by an app that this node hosts. The node builds a [`mod.apphost.app_request`](../types/mod.apphost.app_request.md) with the caller as `FiledBy`, signs it with the key it minted for the app when it registered it, adds the signed request to SwarmState and answers its entry ID. The operation takes no timeout: the request's `Timeout` is 1 hour after its `FiledAt`.
 
-The caller must hold the [`mod.apphost.hosted_identity_role`](../types/mod.apphost.hosted_identity_role.md) role, asked for the caller itself. The node holds it, every swarm member holds it, and an app holds it through the active hosting contract its host issued. The operation answers `not permitted` to a caller that does not hold it, and to the node identity, which a local query that carries no identity runs as. The node signs the request with the key it minted for the caller, so the caller is an app this node hosts. It asks no other action.
-
-The operation answers a query of origin `network` with `origin not allowed: network`. A query from a web page, one that carries a web origin, is answered `origin not allowed: <origin>`: an app request records no origin, so its answerer cannot tell a page from the app.
+The node signs the request with the key it minted for the caller, so the caller is an app this node hosts.
 
 A node without a user has no SwarmState and answers `this node has no user`. The default gate refuses the operation on an `unclaimed` or a `fresh` node first ([Gate](../README.md#gate)).
 
 The node caps the open requests of one app at 64: those whose `Timeout` has not passed, answered or not. It sets no cap for the node. A request that would pass the cap is not filed and is answered `too many open app requests`. It counts open requests as [`apphost.request_contract`](apphost.request_contract.md) counts its own.
 
 The operation answers once the request is in SwarmState and does not wait for an answer. The app learns the outcome by following SwarmState, where it sees the entries that concern it and no others ([apphost, App requests](../README.md#app-requests)).
+
+## Authorization
+
+Asks [`mod.apphost.hosted_identity_role`](../types/mod.apphost.hosted_identity_role.md)`{}` before it builds the request. If no row passes, it returns `error_message` `not permitted`. The operation answers a query of origin `network` with `origin not allowed: network`. A query from a web page, one that carries a web origin, is answered `origin not allowed: <origin>`: an app request records no origin, so its answerer cannot tell a page from the app. The node identity, which a local query that carries no identity runs as, is answered `not permitted`.
+
+| Module | Who passes? |
+|--------|-------------|
+| apphost | `actor == Node` |
+| apphost | `actor` holds [`SwarmMemberRole`](../../user/types/mod.user.swarm_member_role.md) |
+
+A contract whose clause names the role passes its subject when the contract's issuer passes a row.
 
 ## Arguments
 

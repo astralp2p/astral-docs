@@ -2,8 +2,6 @@
 
 Carry the join of the calling node into this node's swarm with `powers`. The caller is a node without an active contract that runs [`user.join`](user.join.md); this node is its carrier. The operation files the join request and a proposal of the caller's Membership with the roles of `powers` in SwarmState, asks the caller to sign the proposal, and keeps the caller connected until SwarmState holds the Membership with both signatures: the caller's and its issuer's. The issuer answers with [`user.answer_request`](user.answer_request.md): the user, or this node when it issued the proposal. This node signs no contract of its own accord.
 
-The caller must hold a link to this node. The operation asks no action: the link and the issuer's answer decide.
-
 The operation sends these objects, in order:
 
 1. When a manager node issued this node's membership, the Membership of that issuer from the user, a `mod.auth.signed_contract` that carries the [`mod.user.swarm_manager_role`](../types/mod.user.swarm_manager_role.md) clause. A node sends none otherwise. The operation answers `no active contract` when this node holds no such Membership of the issuer.
@@ -21,6 +19,16 @@ The join request names the caller as `Joiner` and this node as `Carrier`, asks f
 This node reuses the open join request it filed for the caller with the same `powers`, in any order, and its proposals, and files new ones otherwise. A request is open until its `Timeout` passes or SwarmState holds its result. A caller that calls again, after a restart of either node or a dropped connection, re-attaches to the same request. A new request needs room under two caps on the open requests this node carries: 4 for one caller, and 64 in all.
 
 The wait ends when the caller disconnects, or when the request's `Timeout` passes. A decline does not end it. This node checks no power of the caller: the issuer's answer decides what the caller receives.
+
+## Authorization
+
+Asks [`mod.user.swarm_manager_role`](../types/mod.user.swarm_manager_role.md)`{}` for this node, not the caller, when `powers` is empty or `manage_user_data`, before it picks the issuer of the proposal: this node when a row passes, the swarm's user otherwise. A refusal refuses nothing: the user issues the proposal. The caller is asked no action: the link and the issuer's answer decide. A caller that holds no link to this node is answered `not permitted` before anything else.
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+
+A contract whose clause names the role passes its subject when the contract's issuer passes a row.
 
 ## Arguments
 
