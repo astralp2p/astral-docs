@@ -38,8 +38,10 @@ moves the node to `unclaimed`. The node stores the manager at
 record at `/mod/apphost/manager`, where earlier nodes stored it. No operation
 removes the manager. A claim keeps it.
 
-The manager holds its powers by appointment, not by contract: no request may ask for them, and
-the one power a contract may carry on is its VFS read, below. It is not a holder of the
+The manager holds its powers by appointment, not by contract: no request may ask for them, except
+the grantable actions below. A contract carries only two of the manager's powers: its VFS read, and
+[`mod.crypto.register_signer_action`](../crypto/types/mod.crypto.register_signer_action.md), which the
+manager's row also passes down a contract while the node is `unclaimed`. It is not a holder of the
 [swarm manager](../user/types/mod.user.swarm_manager_role.md) role, which is a different thing:
 the user grants that role to a swarm member. The node's authorizers pass it for these actions, in every node state, `claimed` included, unless a
 row says otherwise. A row marked *local* passes the manager only for a query that originates on
@@ -79,19 +81,26 @@ The manager:
   so it may claim the node with [`user.bootstrap`](../user/ops/user.bootstrap.md) or
   [`user.join`](../user/ops/user.join.md) under its App token;
 * holds [`mod.crypto.register_signer_action`](../crypto/types/mod.crypto.register_signer_action.md)
-  for any key while the node is `unclaimed`, so a binding of the user's key can sign the claim;
+  for any key while the node is `unclaimed`, so a binding of the user's key can sign the claim.
+  A manager whose `ContractPermits` carry the action keeps it after the claim, for every key,
+  through the hosting contract the node signs it;
 * holds, *local*, [`mod.shell.sudo_action`](../shell/types/mod.shell.sudo_action.md) for the
-  node, in every node state, so a local query of the manager may act as the node: sign with the
-  node's key ([`crypto.sign_hash`](../crypto/ops/crypto.sign_hash.md),
-  [`crypto.sign_text`](../crypto/ops/crypto.sign_text.md)) and sign a contract as the node
-  ([`auth.sign_contract`](../auth/ops/auth.sign_contract.md)). The row names the manager and
-  the node, and no one else; no contract carries the action;
+  node, in every node state, so a local query of the manager may act as the node. The row names
+  the manager and the node, and no one else; no contract carries the action. The manager signs
+  with the node's key ([`crypto.sign_hash`](../crypto/ops/crypto.sign_hash.md),
+  [`crypto.sign_text`](../crypto/ops/crypto.sign_text.md)) and signs a contract as the node
+  ([`auth.sign_contract`](../auth/ops/auth.sign_contract.md)). An authenticated manager session
+  on [apphost IPC](../../topics/astral-ipc.md) is a local query, and it may route any query with
+  the node as `Caller`. The target operation then sees the node, so the manager holds everything
+  the node holds: a [shell](../shell/ops/shell.shell.md) as the node, a write on every VFS,
+  the node's other rows, and queries to peers as the node with any swarm role the node holds;
 * holds the [hosted identity](../apphost/types/mod.apphost.hosted_identity_role.md) role like
   every app the node hosts, through its hosting contract, so it registers handlers, advertises
   services, reads and registers blueprints, and registers describers, finders, searchers and
   indexers as itself.
 
-The manager acts as itself and, for a local query, as the node. It acts as no other identity,
+The manager acts as itself and, for a local query, as the node, with all the node's authority. It
+acts as no other identity,
 and no clause of its contract carries
 [`mod.shell.sudo_action`](../shell/types/mod.shell.sudo_action.md).
 

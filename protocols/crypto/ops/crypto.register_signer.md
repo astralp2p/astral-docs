@@ -32,7 +32,8 @@ The caller is the signer. Each refusal below is answered with an
 The manager holds the action while the node is `unclaimed`. After the claim, the
 node's user and the external authority hold it, and so does an app whose contract carries it. The
 action is [grantable](../../auth/README.md#kinds-of-type): a hardware-signer app asks the user for
-it with [`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md), and the
+it with [`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md), a request the user or a
+holder of the [swarm manager](../../user/types/mod.user.swarm_manager_role.md) role approves, and the
 clause takes no constraints and covers every key. The
 [action's page](../types/mod.crypto.register_signer_action.md) lists the holders.
 

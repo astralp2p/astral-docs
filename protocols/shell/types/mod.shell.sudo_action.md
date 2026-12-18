@@ -5,7 +5,9 @@ act as another identity. It is not a grantable action: no contract carries it, a
 requests it. The auth module's authorizer allows the action when the actor and `AsID` are the
 same identity. The sys module adds one row: the node's [manager](../../sys/README.md#manager)
 passes it when `AsID` is this node and the query originates on this node, in every node state.
-The node's other callers, the user included, act as themselves only.
+The node's other callers, the user included, act as themselves only. A manager that routes a
+query as the node holds everything the node holds, so the row gives the manager the node's whole
+authority on this node, and on a peer's node as far as the node's roles reach.
 
 The action gates every operation that takes one identity's authority for
 another: the `as` argument of `shell.shell`, the `key` argument of
@@ -21,7 +23,7 @@ key the caller does not hold is genuine rather than merely accepted.
 
 The authorizer refuses the zero identity as `AsID`. No contract carries the action, so no
 identity acts as another through a grant: the actor acts as itself, and only the manager acts
-as the node.
+as the node, with all the node's authority.
 
 ## Fields
 

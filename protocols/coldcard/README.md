@@ -7,7 +7,9 @@ each device's key, derived at `m/1791'/0'/0'/0/0`, on a
 signing under that key reaches the device through the
 [`crypto`](../crypto/README.md) protocol. The app holds
 [`mod.crypto.register_signer_action`](../crypto/types/mod.crypto.register_signer_action.md), a
-grantable action, through a contract the user grants it.
+grantable action, through a contract the user, or a holder of the
+[swarm manager](../user/types/mod.user.swarm_manager_role.md) role, grants it after the claim.
+Before the claim the [manager](../sys/README.md#manager) binds the device, and no user exists.
 
 The app advertises the [service](../services/README.md) `coldcard`. A caller reaches
 the app by the identity [`services.discover`](../services/ops/services.discover.md)

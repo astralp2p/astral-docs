@@ -25,6 +25,7 @@ The operation returns one of:
 * An `error_message` object if `actor` does not resolve.
 * An `error_message` object reading `external authorizer: endpoint <endpoint> names no transport: expected http://, https:// or astral://` if the scheme is none of those, or one naming the fault of an `astral://` endpoint that names no authority or no op.
 * An `error_message` object reading `the authority cannot be the actor` if an `astral://` endpoint names the `actor`.
+* An `error_message` object reading `resolve authority <name>: <error>` if `actor` is set and the authority of an `astral://` endpoint does not resolve.
 * An `error_message` object if the assignment cannot be saved.
 * An `ack` object once the assignment is saved.
 

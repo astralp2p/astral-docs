@@ -13,10 +13,14 @@ The node verifies every signature a holder returns.
 The user and the node are allowed any key. The node's
 [manager](../../sys/README.md#manager) is allowed any key while the node is `unclaimed`: in
 key mode of [`user.bootstrap`](../../user/ops/user.bootstrap.md), a binding of the user's
-key signs the claim. The rule ends with the claim. After the claim an app holds the action
+key signs the claim. The rule ends with the claim, except for a manager whose
+[`ContractPermits`](../../sys/ops/sys.register_manager.md) carry this action: the node signs
+its hosting contract with the clause, and the manager then holds the action for every key in
+every node state. After the claim an app holds the action
 through a contract: a hardware-signer app asks for it with
-[`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md), and the user grants
-it by approving the request ([user, App grants](../../user/README.md#app-grants)). Without a
+[`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md), and the user, or a holder of the
+[swarm manager](../../user/types/mod.user.swarm_manager_role.md) role, grants it by approving the request
+([user, App grants](../../user/README.md#app-grants)). Without a
 contract, or the external authority, an app is refused. The operation checks the action
 at admission only, so a binding opened before the claim serves until its
 channel closes.

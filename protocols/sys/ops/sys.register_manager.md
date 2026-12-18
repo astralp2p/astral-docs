@@ -35,7 +35,10 @@ clause that every hosting contract carries. The hosted identity role backs the a
 manager takes as itself, as it does for every app the node hosts: registering handlers,
 advertising services, reading and registering blueprints, and registering describers, finders,
 searchers and indexers. By its appointment the manager also passes the actions listed under
-[Manager](../README.md#manager), which no clause of `ContractPermits` may carry. No clause carries
+[Manager](../README.md#manager), which no clause of `ContractPermits` may carry. A clause of
+`ContractPermits` for [`mod.crypto.register_signer_action`](../../crypto/types/mod.crypto.register_signer_action.md)
+is different: the manager then holds the action for every key after the claim as well, through
+the node's contract, so ask for it only when the manager must keep registering signers. No clause carries
 [`mod.shell.sudo_action`](../../shell/types/mod.shell.sudo_action.md) either: the manager acts as
 the node for a local query through a row of the sys module, which names the manager and the node
 alone.

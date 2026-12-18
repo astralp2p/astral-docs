@@ -2,7 +2,7 @@
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to register an indexer and to subscribe to it. It is a derived action, not a [grantable action](../../auth/README.md#kinds-of-type): it never appears in a clause, no contract carries it, and an app never requests it. [`indexing.register_indexer`](../ops/indexing.register_indexer.md) and [`indexing.subscribe`](../ops/indexing.subscribe.md) submit it, once.
 
-The action is allowed for the node's user, the node and a holder of the [hosted identity](../../apphost/types/mod.apphost.hosted_identity_role.md) role: an app the node hosts, through its hosting contract. A clause never names it, so a contract grants it to nobody. Any other identity is refused unless an external authority allows it. [`indexing.register_indexer`](../ops/indexing.register_indexer.md) refuses the node as a caller, so in practice the user and the apps the node hosts register.
+The action is allowed for the node's user, the node and a holder of the [hosted identity](../../apphost/types/mod.apphost.hosted_identity_role.md) role; a local caller holds it as an app the node hosts, through its hosting contract. A clause never names it, so a contract grants it to nobody. Any other identity is refused unless an external authority allows it. [`indexing.register_indexer`](../ops/indexing.register_indexer.md) refuses the node as a caller, so in practice the user and the apps the node hosts register.
 
 ## Fields
 

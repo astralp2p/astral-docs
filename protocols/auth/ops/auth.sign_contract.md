@@ -33,7 +33,7 @@ clause is valid only as a role at `Delegation` 0 or as a grantable action
 ([auth, Kinds of type](../README.md#kinds-of-type)). A contract with any other clause is
 refused with `invalid clause: <type>: <detail>`, or `invalid clause: missing type`, and no key
 signs it: the detail names a type the node does not know, an action that is not grantable, a role
-at a `Delegation` above 0, or an action whose constraints are missing or refused. A contract that
+at a `Delegation` above 0, a bare role check (`a bare role check is not a role`), or an action whose constraints are missing or refused. A contract that
 passes keeps its clauses as the caller wrote them.
 
 An authorized contract is signed as the issuer, then as the subject. The node
