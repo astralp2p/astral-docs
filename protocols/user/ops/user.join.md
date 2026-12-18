@@ -41,7 +41,7 @@ The node refuses the query in these cases, in this order:
   `unknown identity`.
 * `node` resolves to the anonymous identity: answered with `zero identity`.
 * `node` names this node: answered with `cannot join self`.
-* `powers` names a word that is not a power, or a power twice: answered with `invalid powers: want manage_swarm or manage_user_data, each once`.
+* `powers` names a word that is not a power, or a power twice: answered with `"<word>" is not a power` or `power "<word>" named twice`, where `<word>` is the first word at fault once the list is sorted by bytes, in double quotes with a backslash escape for each character that does not print.
 
 The node adds the `Network` zone to its own query. A session without a token
 reaches no other node, and still joins through this operation where the gate

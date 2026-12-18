@@ -716,10 +716,10 @@ read any file of the VFS through [`mod.vfs.read_action`](../vfs/types/mod.vfs.re
 files under `/swarmstate` included. A caller that those rules refuse, such as a member that is no
 trusted member and a hosted app, is allowed:
 
-* a listing of `/swarmstate` and of `/swarmstate/<kind>` by
+* a listing of `/swarmstate` and of `/swarmstate/<object type>` by
   `mod.user.see_swarm_action` for the whole swarm, so a member lists them and an
   app does not;
-* a read of `/swarmstate/<kind>/<id>` by `mod.user.see_swarm_action` with
+* a read of `/swarmstate/<object type>/<id>` by `mod.user.see_swarm_action` with
   `EntryID` set to `<id>`, so a member reads every entry file and a hosted app
   the entry files it may see.
 

@@ -27,7 +27,7 @@ Right after a start the operation waits until this node has loaded SwarmState be
 
 * The origin is `network`: answered `origin not allowed: network`.
 * This node has no active contract: answered `no active contract`.
-* `powers` names a word that is not a power, or a power twice: answered `invalid powers: want manage_swarm or manage_user_data, each once`.
+* `powers` names a word that is not a power, or a power twice: answered `"<word>" is not a power` or `power "<word>" named twice`, where `<word>` is the first word at fault once the list is sorted by bytes, in double quotes with a backslash escape for each character that does not print.
 * `node` does not resolve: answered `unknown identity`.
 * `node` resolves to the anonymous identity: answered `zero identity`.
 * `node` names this node: answered `cannot join self`.
@@ -100,7 +100,7 @@ The operation returns one of:
 * An `error_message` reading `not permitted` if the caller is not authorized.
 * An `error_message` reading `identity expelled from swarm` if this node holds a ban of `node`.
 * An `error_message` reading `node is already a swarm member` if SwarmState holds a membership of `node` that is in force.
-* An `error_message` reading `invalid powers: want manage_swarm or manage_user_data, each once` if `powers` names a word that is not a power, or a power twice.
+* An `error_message` reading `"<word>" is not a power` or `power "<word>" named twice` if `powers` names a word that is not a power, or a power twice.
 * An `error_message` reading `route not found` if this node knows no route to `node` after the wait.
 * An error that `user.join` answers on `node`: `node already claimed`, `not permitted`, `identity expelled from swarm`, `carrier shows no membership of its own`, `membership does not match the join`, `carrier ended the join without a membership`, `too many open join requests` or `request expired`, with the text it has there.
 * An `error_message` if `node` cannot be reached, or if answering the request fails.
