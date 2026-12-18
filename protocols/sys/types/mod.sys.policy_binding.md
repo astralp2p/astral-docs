@@ -2,9 +2,9 @@
 
 The wire form of one entry of
 [`mod.sys.register_manager_request`](mod.sys.register_manager_request.md)
-`Policies`. The node refuses every binding: policies are removed, and
-[`sys.register_manager`](../ops/sys.register_manager.md) answers a request that
-names one `policies are removed: send no Policies`.
+`Policies`. The field stays on the wire, but the node ignores it: policies are
+removed, and [`sys.register_manager`](../ops/sys.register_manager.md) neither
+reads nor refuses a binding. A manager sends none.
 
 ## Fields
 

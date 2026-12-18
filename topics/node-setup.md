@@ -102,8 +102,7 @@ reads of objects and of any VFS. The manager acts through its
 [appointed powers](../protocols/sys/README.md#manager) and the hosted identity role, and
 sends `ContractPermits` empty.
 The request leaves `Policies` empty: the manager answers no question for the
-node, and a request that names one is refused with `policies are removed: send
-no Policies`.
+node, and the node ignores a `Policies` field that a request names.
 
 ```shellsession
 $ echo '{"Type":"mod.sys.register_manager_request","Object":{"Name":"setup","ContractPermits":[]}}' \
@@ -113,7 +112,7 @@ $ echo '{"Type":"mod.sys.register_manager_request","Object":{"Name":"setup","Con
 
 The node then:
 
-1. checks the request: valid clauses, and an empty `Policies`;
+1. checks the request: valid clauses;
 2. creates the app identity as `apphost.register` does, with no registration
    request: a fresh node has no user and no swarm to file one in, and is its
    own authority, so it signs the manager's contract itself;

@@ -15,7 +15,7 @@ After accepting the query, the operation reads one
 [`mod.sys.register_manager_request`](../types/mod.sys.register_manager_request.md)
 from the channel. `Name` means what it means in a
 [`mod.apphost.register_request`](../../apphost/types/mod.apphost.register_request.md).
-`ContractPermits` are the clauses the manager asks for. `Policies` must be empty: policies
+`ContractPermits` are the clauses the manager asks for. The node ignores `Policies`, which a manager sends empty: policies
 are removed, and a node answers the requests in SwarmState with
 [`user.answer_request`](../../user/ops/user.answer_request.md).
 
@@ -86,8 +86,6 @@ The operation returns one of:
   clause names a role
   ([`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md)
   answers the same).
-* An `error_message` object reading `policies are removed: send no Policies` if
-  `Policies` is not empty.
 * An `error_message` object reading `node is not fresh` if the node has a
   manager, has an active contract, or has held one before.
 * An `error_message` object if any later step failed. The node stays `fresh`.
