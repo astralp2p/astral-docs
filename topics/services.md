@@ -118,7 +118,7 @@ for range w.Changed() {
 
 | Signal | Meaning and consumer action |
 |--------|-----------------------------|
-| [`services.not_granted`](../protocols/services/types/services.not_granted.md) | The caller holds no discovery grant for the listed services on some contributing node; private offerings there are filtered, and open ones still arrive only to a [swarm caller](#who-sees-an-offering). Ask for a grant to see more. On a follow, a later one replaces the list after a grant or revoke; an empty list means every requested service is granted. |
+| [`services.not_granted`](../protocols/services/types/services.not_granted.md) | The caller holds no discovery clause for the listed services on some contributing node; private offerings there are filtered, and open ones still arrive only to a [swarm caller](#who-sees-an-offering). No app can obtain the clause, so an app is always listed. On a follow, a later one replaces the list after an authority change; an empty list means every requested service is granted. |
 | `services.update`, `Available: true` | Add or replace the offering for `(ProviderID, Name)`. |
 | `services.update`, `Available: false` | The provider withdraws a previously shown offering; remove that key. An initially unavailable offering is not sent. |
 | [`services.removed`](../protocols/services/types/services.removed.md) | The listed keys left the caller's view; remove them. `Cause` says why: `member_lost` (on a follow the node retries the swarm member, and the offerings may return as updates), `member_left`, `member_removed`, `binding_closed`, or `hidden`. |
@@ -150,9 +150,9 @@ for `S` on `N`.
 
 | Caller | Open `player` | Private `bitcoin-wallet` |
 |--------|---------------|--------------------------|
-| Swarm app without a grant | shown | hidden |
+| Swarm app | shown | hidden |
 | A swarm manager | shown | shown |
-| Friend's app without a grant | hidden | hidden |
+| Friend's app | hidden | hidden |
 | The user | shown | shown |
 
 Every provider of a discovered service is asked, so a private provider learns
@@ -208,7 +208,7 @@ checks that the sending node issued that contract, and checks its
 [`discover_service_action`](../protocols/services/types/mod.services.discover_service_action.md)
 for every named service, then evaluates all its providers for the app and tags
 each offering with the provider's visibility on the member. The hosting node filters
-the tagged offerings by the app's own grants. Forwarding stops there. The
+the tagged offerings by the visibility the member tagged. Forwarding stops there. The
 [discovery reference](../protocols/services/ops/services.discover.md) defines member failure, incomplete results, and follow retries.
 
 ## Using an offering

@@ -9,5 +9,6 @@
   [`App`](app.md).
 * A `Role` backs actions. A node's authorizer for an action asks whether the actor holds the
   `Role` that backs it.
-* There are five: swarm manager, swarm trusted member, swarm member, hosted identity and
-  hosted mailbox. See [Roles](../protocols/auth/README.md#roles).
+* There are six: swarm manager, swarm trusted member, swarm member, hosted identity,
+  hosted mailbox and VFS owner. Swarm trusted member and VFS owner are
+  [chain roots](../protocols/auth/README.md#chain-roots). See [Roles](../protocols/auth/README.md#roles).

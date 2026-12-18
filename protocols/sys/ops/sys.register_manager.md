@@ -30,16 +30,21 @@ The operation checks the request before it changes anything:
 No contract request is filed: the node signs the manager's contracts itself, and the
 manager's hosting contract carries every clause of `ContractPermits` beside the
 [`mod.apphost.hosted_identity_role`](../../apphost/types/mod.apphost.hosted_identity_role.md)
-clause that every hosting contract carries. The node is the issuer, and its rows answer for the direct caller alone, so the node roots no
-clause ([auth, Chain roots](../../auth/README.md#chain-roots)): every clause of `ContractPermits`
-is accepted and grants nothing. The
-manager's powers come from its appointment. The hosted identity role backs the actions the
+clause that every hosting contract carries. The node is the issuer. Its rows answer for the direct caller alone, but it holds two
+[chain roots](../../auth/README.md#chain-roots): [`mod.vfs.owner_role`](../../vfs/types/mod.vfs.owner_role.md)
+for its own VFS, which holds SwarmState, and, once it holds the swarm manager role, the
+[swarm trusted member role](../../user/types/mod.user.swarm_trusted_member_role.md). A clause of
+`ContractPermits` therefore grants what those two answer and nothing else: `mod.vfs.read_action` and
+`mod.vfs.write_action` that list the node's own VFS, and, on a claimed node, object read, object
+search and `mod.vfs.read_action` on any VFS. A `mod.vfs.write_action` clause that lists the node's
+identity lets the manager write the node's own VFS. Every other clause is accepted and grants
+nothing. The manager's powers come from its appointment, so it sends `ContractPermits` empty. The hosted identity role backs the actions the
 manager takes as itself, as it does for every app the node hosts: registering handlers,
 advertising services, reading and registering blueprints, and registering describers, finders,
 searchers and indexers. By its appointment the manager also passes the actions listed under
 [Manager](../README.md#manager), which no clause of `ContractPermits` may carry. A clause of
 `ContractPermits` for [`mod.crypto.register_signer_action`](../../crypto/types/mod.crypto.register_signer_action.md)
-is accepted and grants nothing, like every other. The manager registers signers while the node is
+is accepted and grants nothing: no chain root answers it. The manager registers signers while the node is
 `unclaimed` through its own row. No clause carries
 [`mod.shell.sudo_action`](../../shell/types/mod.shell.sudo_action.md) either: the manager acts as
 the node for a local query through a row of the sys module, which names the manager and the node

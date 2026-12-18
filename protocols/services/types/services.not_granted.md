@@ -13,9 +13,9 @@ caller holds every requested clause.
 on at least one contributing node. On those nodes a
 [swarm caller](../ops/services.discover.md#visibility) still receives the open
 offerings of those services and no private one; any other caller receives
-none. The list depends only on the caller's clauses, never on providers. An
-app asks its host for a clause with
-[`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md).
+none. The list depends only on the caller's clauses, never on providers. Only the user
+and a swarm manager hold the action, and no approver passes a request for it, so an
+app is always listed.
 
 ## Fields
 

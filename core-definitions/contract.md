@@ -8,8 +8,9 @@
   the `App` ([App Routing](../topics/app-routing.md#the-contract-a-host-issues)).
 * A `Contract` carries an `Issuer`, a `Subject`, a list of [`Clauses`](clause.md), an
   expiry time and an optional `RequestID` of the request it answers.
-* A [`Clause`](clause.md) names a [`Role`](role.md) the `Subject` holds, or a grantable action
-  the `Subject` may take. A `Contract` carries no other action.
+* A [`Clause`](clause.md) names a [`Role`](role.md) the `Subject` holds, or an action
+  the `Subject` may take. A `Clause` for an action grants only when a
+  [chain root](../protocols/auth/README.md#chain-roots) answers it for the issuer.
 * A `Contract` grants an action when one of its `Clauses` matches that action. A `Contract`
   grants a role when one of its `Clauses` names that role.
 * A `Contract` carries no signatures on its own; once co-signed by both the `Issuer`

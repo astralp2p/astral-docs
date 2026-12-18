@@ -15,7 +15,7 @@ that holds the [swarm manager](mod.user.swarm_manager_role.md) role, when all of
 * Each clause of the request is an action that a request may ask for
   ([`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md)), and a chain
   root answers it for the actor as issuer ([auth, Chain roots](../../auth/README.md#chain-roots)).
-  The actor roots no other clause, and the node's own authority roots none for it.
+  The actor roots no other clause.
 
 ## Fields
 

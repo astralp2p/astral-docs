@@ -6,13 +6,14 @@ for the identity's own VFS, and nothing else.
 
 The role is a [chain root](../../auth/README.md#chain-roots): it answers for the issuer of a contract
 that carries one of these two actions. A VFS owner may therefore lend a read or a write of its own
-VFS by a contract, and an approver that owns a VFS approves an app's request for them. The role
-answers only when the issuer is the VFS the action names, so a contract from an owner grants nothing
-on another identity's VFS.
+VFS by a contract it signs itself ([`auth.sign_contract`](../../auth/ops/auth.sign_contract.md)).
+The role answers only when the issuer is the VFS the action names, so a contract from an owner
+grants nothing on another identity's VFS. No approval of an app's request passes through the role:
+the approver asks the action without a VFS, so the role never answers it.
 
-It is held without a contract by an identity that has a VFS on this node, such as a hosted app. The
-node passes it to the direct caller only, so a contract that carries it grants nothing: a clause
-for the role is accepted and has no effect. A clause for the role has `Delegation` 0 and no
+It is held without a contract by an identity that has a VFS on this node, such as a hosted app, and
+by the node for its own VFS. The node passes it to the direct caller only, so a contract that
+carries it grants nothing: a clause for the role is accepted and has no effect. A clause for the role has `Delegation` 0 and no
 constraints. An app never requests it.
 
 ## Fields

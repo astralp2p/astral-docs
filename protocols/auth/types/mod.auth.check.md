@@ -11,8 +11,8 @@ own fields.
 
 A concrete type (e.g. `mod.shell.sudo_action`, `mod.user.swarm_member_role`) carries these
 fields plus any of its own. When the node evaluates a contract, it matches a
-[clause](mod.auth.clause.md) to the question by object type. A role or an action evaluates the
-clause's `Constraints` bundle; a type that evaluates none refuses a clause that carries one.
+[clause](mod.auth.clause.md) to the question by object type. A type that evaluates constraints
+checks the clause's `Constraints` bundle; a type that evaluates none refuses a clause that carries one.
 
 The auth module refuses every question whose `ActorID` is the anonymous identity, the zero
 identity that `anyone` and the empty name resolve to. The anonymous identity is not a party,

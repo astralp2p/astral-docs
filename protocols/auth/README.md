@@ -121,8 +121,8 @@ root, and from no other.
   expiring a party ends everything that passes through it.
 
 An authorizer tests only what its own module knows. A module registers its authorizers when
-it loads, and the auth module collects them. A type with no authorizer is refused unless a
-contract passes it, or the external authority, for the direct caller.
+it loads, and the auth module collects them. A type with no authorizer is refused unless the
+external authority passes it for the direct caller; no contract passes it.
 
 **Authorizers that ask a role.** The authorizer of a derived action asks the role that backs
 it, for the actor of the action. The authorizers of
@@ -141,8 +141,9 @@ pass them.
 **External authority.** An external authorizer is assigned to one action type, for one actor
 or for every actor
 ([`mod.auth.manage_authorizer_action`](types/mod.auth.manage_authorizer_action.md)). It is asked
-last, and for the direct caller only: it answers no issuer of a contract, because it is not a
-role. Actions that no module answers, such as `mod.messaging.send_message_action`, are decided by
+last, and for the direct caller only: it answers no issuer of a contract for an action, because it
+is not a role. A role question that a chain-root row asks about an issuer is a fresh walk, and
+there the authority assigned to that role is asked. Actions that no module answers, such as `mod.messaging.send_message_action`, are decided by
 it alone.
 
 ### Chain roots
