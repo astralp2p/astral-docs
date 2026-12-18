@@ -27,6 +27,7 @@ every frame, because the channel loop rebinds the signer key mid-stream.
 ## Returned objects
 
 An input of an unexpected type is answered with an `error_message` and the exchange continues. An explicit `eos` input is answered with a final `eos`; a stream ended by EOF is not. The operation returns one of:
+* An `error_message` object reading `origin not allowed: network` if the query arrived over a link, before any input is read.
 * An `error_message` object if the key cannot be decoded, no signer is available for the scheme, or signing fails.
 * An `ack` object acknowledging each `mod.crypto.public_key` sent on the stream.
 * A `mod.crypto.signature` object for each hash signed.
