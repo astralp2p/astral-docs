@@ -8,12 +8,17 @@ nothing until a provider answers an evaluation request.
 ## Admission
 
 The caller is the provider and must hold
-[`mod.auth.serve_apps_action`](../../auth/types/mod.auth.serve_apps_action.md).
-A query over a [Link](../../../core-definitions/link.md) is answered
-`origin not allowed: network`. The node identity, or a caller without that
-permit, is answered `not permitted`.
+[`mod.services.advertise_service_action`](../types/mod.services.advertise_service_action.md),
+which the operation asks once for each name of `services`. The node's user passes it, and so does
+every holder of the
+[hosted identity](../../apphost/types/mod.apphost.hosted_identity_role.md) role: the node, a swarm
+member, and an identity a host issued a hosting contract. One refused name refuses the whole
+set. A query over a [Link](../../../core-definitions/link.md) is answered
+`origin not allowed: network`. The node identity, which the router runs a local query that
+carries no identity as, and a caller that does not hold the action, are answered `not
+permitted`.
 
-The node checks the permit again after each contract indexed whose issuer or
+The node asks the action again after each contract indexed whose issuer or
 subject is the provider, and after each [`mod.user.swarm_member_joined`](../../user/types/mod.user.swarm_member_joined.md)
 or [`mod.user.swarm_member_left`](../../user/types/mod.user.swarm_member_left.md)
 event. A provider that no
@@ -22,10 +27,10 @@ without an error object, and streams that showed its offerings receive
 [`services.removed`](../types/services.removed.md) with cause `binding_closed`.
 
 An app this node hosts holds the action as itself from its registration on:
-the `apphost` module's hosting handler admits the issuer of an active relay
-contract to this node, which every
-[`apphost.register`](../../apphost/ops/apphost.register.md) signs. The node's
-token authenticates as the rejected node identity. Under default apphost
+the hosting contract every
+[`apphost.register`](../../apphost/ops/apphost.register.md) signs gives it the hosted identity
+role, and the role backs the action. The node's token authenticates as the rejected node
+identity. Under default apphost
 settings, a token-less session receives `error_msg{denied}` before routing.
 See [Session Identity](../../../topics/session-identity.md).
 
@@ -41,12 +46,12 @@ live binding refuses the entire set and leaves the existing binding untouched.
 `open` declares who may find the binding's offerings. An open binding is
 visible to every swarm caller. A private binding (`open: false`) is visible
 only to a caller holding
-[`mod.services.service_discovery_action`](../types/mod.services.service_discovery_action.md)
+[`mod.services.discover_service_action`](../types/mod.services.discover_service_action.md)
 for the service on this node. A swarm caller is the user, or an app hosted on
 this node or on a node of the user's
-[Local Swarm](../../../core-definitions/local-swarm.md) that holds
-[ManageSwarm](../../user/types/mod.user.manage_swarm_action.md); a node never is (see
-[Visibility](services.discover.md#visibility)). A permit makes a binding visible to its holder whether the
+[Local Swarm](../../../core-definitions/local-swarm.md) that holds the
+[swarm manager](../../user/types/mod.user.swarm_manager_role.md) role; a node never is (see
+[Visibility](services.discover.md#visibility)). The discovery action makes a binding visible to its holder whether the
 binding is open or private.
 
 The flag covers every name of the binding and stays fixed until the binding
@@ -62,7 +67,7 @@ binding's `open` otherwise.
 ## Arguments
 
 * services (string8, required) – The service names of the binding, comma-separated.
-* open (bool) – If true, swarm callers find the binding without a discovery permit. Defaults to true.
+* open (bool) – If true, swarm callers find the binding without the discovery action. Defaults to true.
 * in (string8) – Input format.
 * out (string8) – Output format.
 
@@ -127,7 +132,7 @@ $ astral-query services.advertise -services player -out text
 #[ack]
 ```
 
-A provider visible only to callers holding a discovery permit:
+A provider visible only to callers that hold the discovery action:
 
 ```shellsession
 $ astral-query services.advertise -services bitcoin-wallet -open false -out text

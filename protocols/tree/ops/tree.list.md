@@ -2,8 +2,9 @@
 
 List the child keys at a path.
 
-The caller must hold
-[`mod.auth.see_node_state_action`](../../auth/types/mod.auth.see_node_state_action.md).
+The caller must hold [`mod.tree.read_action`](../types/mod.tree.read_action.md) for the path.
+The node's user, the node and a holder of the
+[swarm manager](../../user/types/mod.user.swarm_manager_role.md) role hold it, for every path.
 The operation answers an `error_message` reading `not permitted` before any path
 is walked when the caller is not authorized.
 

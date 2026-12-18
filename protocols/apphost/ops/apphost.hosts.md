@@ -1,20 +1,23 @@
 # apphost.hosts
 
-List the nodes that host an app. A host is the issuer of an active
-[`mod.apphost.hosted_app_action`](../types/mod.apphost.hosted_app_action.md)
-contract whose subject is the app; this node is listed when it hosts the app. On a
+List the nodes that host an app. A host is the issuer of an active hosting contract, one that gives the
+app the [`mod.apphost.hosted_identity_role`](../types/mod.apphost.hosted_identity_role.md), whose subject is the app; this node is listed when it hosts the app. On a
 `claimed` node, only hosts that are current members of its
 [`Local Swarm`](../../../core-definitions/local-swarm.md) are listed: an expelled
 or lapsed former member is left out. A node that is not `claimed` lists every
 host.
 
 The caller must hold
-[`mod.user.see_swarm_action`](../../user/types/mod.user.see_swarm_action.md).
+[`mod.user.see_swarm_action`](../../user/types/mod.user.see_swarm_action.md), asked for the
+whole swarm. The node's user, the node and every member of the swarm hold it, through the
+[swarm member](../../user/types/mod.user.swarm_member_role.md) role; a swarm trusted member and a
+swarm manager are members too. An app this node hosts holds it for the entries that concern it
+alone, so it is answered `not permitted` here.
 The operation answers `not permitted` when the caller is not authorized. The
 operation also answers `origin not allowed: network` to a query that arrived
 over a [`Link`](../../../core-definitions/link.md), whatever the caller holds.
 
-A sibling node's app is known once its hosted_app contract reached this node: at a
+A sibling node's app is known once its hosting contract reached this node: at a
 new link to its host or to any other member that holds the contract, when a
 link to one of them closes while another remains, at the
 app's registration, or when the app runs swarm discovery.
@@ -27,7 +30,7 @@ app's registration, or when the app runs swarm discovery.
 ## Returned objects
 
 The operation returns one of:
-* An `error_message` object if the hosted_app contracts could not be read.
+* An `error_message` object if the hosting contracts could not be read.
 * An `identity` object for each host, each host listed once.
 * An `eos` object terminating the stream.
 

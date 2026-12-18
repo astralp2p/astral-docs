@@ -2,8 +2,9 @@
 
 Subscribe to the node's live log stream. The operation streams `astrald.log.entry` objects to the caller as log entries are produced. The stream runs until the caller disconnects or the node disconnects a stalled caller.
 
-The caller must hold
-[`mod.auth.see_node_state_action`](../../auth/types/mod.auth.see_node_state_action.md).
+The caller must hold [`mod.log.listen_action`](../types/mod.log.listen_action.md). The node's
+user, the node and a holder of the
+[swarm manager](../../user/types/mod.user.swarm_manager_role.md) role hold it.
 The operation answers an `error_message` reading `not permitted` before the
 caller is subscribed to the log when the caller is not authorized.
 

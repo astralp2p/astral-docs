@@ -2,12 +2,7 @@
 
 Enable or disable indexing for a named object repository. Pass `disable` to deactivate a previously enabled repo. The op returns `ErrRepositoryNotFound` if the repository name is not known to the objects module.
 
-The caller must hold
-[`mod.auth.store_objects_action`](../../auth/types/mod.auth.store_objects_action.md).
-Indexing state is node-wide, so changing it answers to the same action that
-guards writes in the [`objects`](../../objects/README.md) protocol. The
-operation answers an `error_message` reading `not permitted` when the caller is
-not authorized.
+The caller must hold [`mod.indexing.manage_indexing_action`](../types/mod.indexing.manage_indexing_action.md) for the repository named by `repo`. The node's user and the node pass it. No role backs it and no chain root answers it. Indexing state is node-wide, so enabling or disabling it is a separate action from writing to a repository in the [`objects`](../../objects/README.md) protocol. The operation answers an `error_message` reading `not permitted` before it looks up the repository when the caller is not authorized.
 
 ## Arguments
 

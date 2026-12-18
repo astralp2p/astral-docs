@@ -9,7 +9,7 @@ before storing or propagating it.
 that calls. An approver that auth allows approves it with
 [`user.answer_request`](../../user/ops/user.answer_request.md), as described for
 [`mod.apphost.approve_app_registration_action`](mod.apphost.approve_app_registration_action.md).
-The host then mints the identity of the app and signs its hosted_app contract to
+The host then mints the identity of the app and signs its hosting contract to
 the app, which names the entry ID of the signed request as its `RequestID`. That
 contract fulfils the request
 ([`mod.user.request_status`](../../user/types/mod.user.request_status.md)).

@@ -8,8 +8,8 @@ it minted for the app when it registered it. Wrap the body in
 storing or propagating it.
 
 [`apphost.raise_app_request`](../ops/apphost.raise_app_request.md) files it for
-the app that calls. The user, or a node that auth allows
-[`mod.user.manage_swarm_action`](../../user/types/mod.user.manage_swarm_action.md),
+the app that calls. The user, or a node that holds the
+[swarm manager](../../user/types/mod.user.swarm_manager_role.md) role,
 answers it with
 [`user.answer_request`](../../user/ops/user.answer_request.md), signing as that
 node or as the user: a
@@ -32,7 +32,7 @@ SwarmState admits it when all of these hold:
   to 64 printable ASCII bytes, and a `Timeout` after `FiledAt` and at most 1 hour
   after it. SwarmState reads no clock, so an expired request is admitted too.
 * The set holds the app's registration contract: a
-  [`mod.apphost.hosted_app_action`](mod.apphost.hosted_app_action.md)
+  [`mod.apphost.hosted_identity_role`](mod.apphost.hosted_identity_role.md)
   contract a swarm member issued to `FiledBy`.
 
 Until the set holds that contract, the request is `NotYet`: held, and added

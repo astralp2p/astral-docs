@@ -3,8 +3,9 @@
 List all currently active links, ordered by creation time.
 
 The caller must hold
-[`mod.auth.admin_network_action`](../../auth/types/mod.auth.admin_network_action.md).
-The operation answers an `error_message` reading `not permitted` before any link
+[`mod.nodes.see_links_action`](../types/mod.nodes.see_links_action.md), which the node's
+user, the node and a holder of the
+[swarm manager](../../user/types/mod.user.swarm_manager_role.md) role pass. The operation answers an `error_message` reading `not permitted` before any link
 is listed when the caller is not authorized.
 
 ## Arguments

@@ -1,7 +1,7 @@
 # mod.services.discovery_scope
 
 A constraint on
-[`mod.services.service_discovery_action`](mod.services.service_discovery_action.md).
+[`mod.services.discover_service_action`](mod.services.discover_service_action.md).
 A `(service, node)` pair is allowed when one rule matches both values; lists
 from different rules are never combined.
 

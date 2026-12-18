@@ -8,13 +8,13 @@ and is not part of the reply.
 
 The node refuses the query in these cases, in this order:
 
-* The query's origin is `network`, `mcp` or any origin other than local:
-  answered with an `error_message` reading `origin not allowed: <origin>`.
-* The node has no user (it is unclaimed): answered with `no mnemonic stored`,
-  whoever the caller is.
-* The caller is neither the node's user nor the node's
-  [manager](../../sys/README.md#manager): answered with
-  `not permitted`.
+* The caller does not hold
+  [`mod.user.manage_mnemonic_action`](../types/mod.user.manage_mnemonic_action.md):
+  answered with `not permitted`. The action is passed for the node's user and
+  for the node's [manager](../../sys/README.md#manager), and only on a query that
+  originates on this node, so a query over a link or from an MCP agent is
+  answered `not permitted` whoever the caller is.
+* The node has no user (it is unclaimed): answered with `no mnemonic stored`.
 
 The words stay stored until [`user.forget_mnemonic`](user.forget_mnemonic.md)
 deletes them. They are not a user asset and never sync to other nodes.

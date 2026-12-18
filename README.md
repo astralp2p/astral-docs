@@ -18,6 +18,7 @@ Contents:
   * [App](core-definitions/app.md)
   * [Bundle](core-definitions/bundle.md)
   * [Channel](core-definitions/channel.md)
+  * [Clause](core-definitions/clause.md)
   * [Contract](core-definitions/contract.md)
   * [Exonet](core-definitions/exonet.md)
   * [Identity](core-definitions/identity.md)
@@ -29,10 +30,10 @@ Contents:
   * [Object Stream](core-definitions/object-stream.md)
   * [Object Type](core-definitions/object-type.md)
   * [Op (Operation)](core-definitions/op.md)
-  * [Permit](core-definitions/permit.md)
   * [Protocol](core-definitions/protocol.md)
   * [Query](core-definitions/query.md)
   * [Query String](core-definitions/query-string.md)
+  * [Role](core-definitions/role.md)
   * [Stamp](core-definitions/stamp.md)
   * [Structure](core-definitions/structure.md)
   * [Swarm](core-definitions/swarm.md)
@@ -90,7 +91,7 @@ Contents:
   * [tree](protocols/tree/README.md) - hierarchical key-value configuration store
   * [user](protocols/user/README.md) - user identity, swarm membership
   * [utp](protocols/utp/README.md) - uTP-over-UDP transport
-  * [vfs](protocols/vfs/README.md) - per-identity trees of folders and files whose files are objects, with quotas and per-VFS permits
+  * [vfs](protocols/vfs/README.md) - per-identity trees of folders and files whose files are objects, with quotas and per-VFS clauses
 * [Tools](tools/README.md) – command-line tools
   * [astral-query](tools/astral-query.md) - send queries from the command line
 * Other topics

@@ -15,10 +15,10 @@ an access token for the user. The reply is a
 
 `user.bootstrap` is the one-call form of [node setup](../../../topics/user-and-swarm.md#one-call). The claim
 is one contract from the user to this node: a
-[Membership](../README.md#memberships) that carries the member permit and the
-[ManageSwarm](../types/mod.user.manage_swarm_action.md) and
-[ManageUserData](../types/mod.user.manage_user_data_action.md) permits
-([Powers](../README.md#powers)), with no constraints and no `RequestID`. It
+[Membership](../README.md#memberships) that carries the
+[`mod.user.swarm_member_role`](../types/mod.user.swarm_member_role.md) and
+[`mod.user.swarm_manager_role`](../types/mod.user.swarm_manager_role.md) clauses
+([Powers](../README.md#powers)), each with `Delegation` 0 and no constraints, and no `RequestID`. It
 expires 365 days after the call. The node signs it inside the operation and
 never through [`auth.sign_contract`](../../auth/ops/auth.sign_contract.md). A
 node restored from the words gets the same contract.
@@ -29,10 +29,11 @@ The node refuses the query in these cases, in this order:
   answered with an `error_message` reading `origin not allowed: <origin>`.
 * The node has an active contract: answered with an `error_message` reading
   `node already claimed`.
-* The caller is neither the node nor the node's
-  [manager](../../sys/README.md#manager): answered with `not permitted`. A
-  local caller that presents no identity is rewritten to the node's identity.
-  The manager calls with its App token.
+* The caller does not hold
+  [`mod.user.claim_node_action`](../types/mod.user.claim_node_action.md): answered
+  with `not permitted`. The action is passed for the node and for the node's
+  [manager](../../sys/README.md#manager). A local caller that presents no identity
+  is rewritten to the node's identity. The manager calls with its App token.
 
 The node signs the claim contracts as the node, whether the caller is the node
 or the manager. A user the node has had claims it again once its contract has

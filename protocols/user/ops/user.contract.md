@@ -12,15 +12,15 @@ The node refuses the query in these cases, in this order:
   `error_message` reading `not permitted`.
 * The node has no active contract: answered with `no active contract`.
 
-The operation asks for no action. `mod.user.see_swarm_action` does not gate
-it, and every caller with a direct link to the node passes the first check. A
+The operation asks no action: the direct link is the guard.
+`mod.user.see_swarm_action` does not gate it, and every caller with a direct link to the node passes the first check. A
 session that calls with a user token calls as the user, which holds no link to
 the node, and is answered `not permitted`.
 
 ## Disclosure
 
-The contract names the node's user. Its permits show whether the node is a
-management node ([user](../README.md)). Its expiry, by default 365 days after
+The contract names the node's user. Its clauses show whether the node is a
+[swarm manager](../types/mod.user.swarm_manager_role.md) or a [swarm trusted member](../types/mod.user.swarm_trusted_member_role.md) ([user, Memberships](../README.md#memberships)). Its expiry, by default 365 days after
 the contract was made, shows when the user claimed the node or the node joined the swarm. Every
 node that links to this node reads the contract, also a node outside the
 user's swarm. In mode `1` (Visible) every node on the local

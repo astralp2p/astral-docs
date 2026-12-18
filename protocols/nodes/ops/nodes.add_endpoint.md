@@ -6,8 +6,8 @@ whether or not the answer lists the endpoint
 ([Withdrawn endpoints](../README.md#withdrawn-endpoints)).
 
 The caller must hold
-[`mod.auth.admin_network_action`](../../auth/types/mod.auth.admin_network_action.md).
-The operation answers an `error_message` reading `not permitted` before the
+[`mod.nodes.manage_endpoints_action`](../types/mod.nodes.manage_endpoints_action.md), which
+the node's user and the node pass. The operation answers an `error_message` reading `not permitted` before the
 endpoint is parsed or stored when the caller is not authorized.
 
 ## Arguments

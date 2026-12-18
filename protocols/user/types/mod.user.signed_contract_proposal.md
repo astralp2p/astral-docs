@@ -25,8 +25,8 @@ streams it as an answer to a contract request.
       "Contract": {
         "Issuer": "0282fee8775757cdd8fda8b220195f5b8611312cd145c5a1a3aa55df210e779b2c",
         "Subject": "03a7c1f5b9d4e62a8f730ce15d2b4a9c11e8d77c3b5f04a6d92e1b8f72c4d3e5a6",
-        "Permits": [
-          { "Action": "mod.user.member_action", "Constraints": null, "Delegation": 0 }
+        "Clauses": [
+          { "Type": "mod.user.swarm_member_role", "Constraints": null, "Delegation": 0 }
         ],
         "ExpiresAt": "2027-12-09T10:00:00Z",
         "RequestID": "data1eotsgeey6k7os9bhn5c6aow7rqf7jqmayqyq87bwpfatmo7e8mdcp"

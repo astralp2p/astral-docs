@@ -28,11 +28,13 @@ the handler's token. A failed dial of a handler that another query already
 removed ends no session. A handler that records no owner has no session to
 end, and its failed dial removes only that handler.
 
-A session holding
-[`mod.auth.admin_manage_apps_action`](../../auth/types/mod.auth.admin_manage_apps_action.md)
-removes by token alone, whatever owner the handlers record. The action is
-submitted once, when the session binds, carrying the session's authenticated
-identity as its actor. A token-less session never reaches this path.
+A session whose identity holds
+[`mod.apphost.manage_handler_action`](../types/mod.apphost.manage_handler_action.md)
+removes by token alone, whatever owner the handlers record. The operation asks the action once,
+when the session binds, for the session's authenticated identity. The node's user, the node and
+the node's [manager](../../sys/README.md#manager) pass it, the manager only for a query that
+originates on this node. A session that does not hold it removes only its own handlers, and the
+operation still binds it. A token-less session never reaches this path.
 
 ## Arguments
 

@@ -39,12 +39,12 @@ or the event that moves the node.
 * The powers are chosen when the node gets its Membership.
   [`user.bootstrap`](../protocols/user/ops/user.bootstrap.md) claims the node
   with a Membership that carries the
-  [ManageSwarm](../protocols/user/types/mod.user.manage_swarm_action.md)
-  and
-  [ManageUserData](../protocols/user/types/mod.user.manage_user_data_action.md)
-  permits. [`user.join`](../protocols/user/ops/user.join.md) or
+  [swarm manager](../protocols/user/types/mod.user.swarm_manager_role.md)
+  role, which answers for the
+  [swarm trusted member](../protocols/user/types/mod.user.swarm_trusted_member_role.md)
+  role. [`user.join`](../protocols/user/ops/user.join.md) or
   [`user.adopt`](../protocols/user/ops/user.adopt.md) gets one Membership with
-  a permit for each power asked for, none when it names none. A node that
+  the clause of the highest power asked for, none when it names none. A node that
   is a member already gets no new request from
   [`user.carry_join`](../protocols/user/ops/user.carry_join.md), so a join
   never changes its powers while its Membership is in force. A node whose
@@ -136,7 +136,7 @@ and its `Subject`, which is the request's subject.
   `Subject` ends a join request or a contract request: the joiner's membership,
   or the contract to the identity a contract request names. One that names the
   request and has the request's filer as `Issuer` ends an app registration
-  request: the host's hosted_app contract to the new app. Every node that holds
+  request: the host's hosting contract to the new app. Every node that holds
   the proposal of a membership and both signatures on it assembles the
   membership
   ([user, Two signatures](../protocols/user/README.md#two-signatures)).

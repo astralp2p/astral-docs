@@ -14,8 +14,8 @@ to every caller, and leaves `NodeAlias`, `UserAlias`, `ContractID` and
 `Contract` empty. The [gate](../../apphost/README.md#gate) decides which
 sessions reach the operation.
 
-On a `claimed` node, the caller must hold `mod.user.see_swarm_action`; the user
-this node belongs to and every node in the same local swarm hold it by default.
+On a `claimed` node, the caller must hold [`mod.user.see_swarm_action`](../types/mod.user.see_swarm_action.md); the user
+this node belongs to, this node and every member of the swarm pass it.
 Answers `not permitted` if the caller is not authorized.
 
 `UserAlias` names the swarm's user, which the claim stored. The issuer of

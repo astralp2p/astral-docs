@@ -12,11 +12,12 @@ caller-supplied identity establishes no ownership.
 A query launched by a token-less session records no owner. No session owns
 such a query, so only the administrative path below cancels it.
 
-A caller holding
-[`mod.auth.admin_manage_apps_action`](../../auth/types/mod.auth.admin_manage_apps_action.md)
-cancels a query owned by another session or by none. The action carries the
-requesting session's authenticated identity as its actor, so a token-less
-session never reaches this path.
+A caller that holds
+[`mod.apphost.cancel_query_action`](../types/mod.apphost.cancel_query_action.md)
+cancels a query owned by another session or by none. The operation asks the action, naming the
+query, for the session's authenticated identity. The node's user, the node and the node's
+[manager](../../sys/README.md#manager) pass it, the manager only for a query that originates on
+this node. A token-less session carries no identity of its own, so it never reaches this path.
 
 A query the caller may not cancel is answered as a query that is not en route.
 The two responses are identical, so a caller learns nothing about the nonces

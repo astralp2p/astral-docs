@@ -5,14 +5,16 @@ inbound queries targeting the caller to the given endpoint. Local-only — a que
 from the network is answered `origin not allowed: network`.
 
 The caller must hold
-[`mod.auth.serve_apps_action`](../../auth/types/mod.auth.serve_apps_action.md).
-The operation answers an `error_message` reading `not permitted` before any
+[`mod.apphost.register_handler_action`](../types/mod.apphost.register_handler_action.md), which
+the node's user and every holder of the
+[hosted identity](../types/mod.apphost.hosted_identity_role.md) role pass: an app this node
+hosts passes it through its hosting contract. The operation refuses the node identity as
+caller, since the router runs a local query that carries no identity as the node, and answers it
+`not permitted`. It answers an `error_message` reading `not permitted` before any
 handler is installed when the caller is not authorized.
 
 The handler records the guest session that registered it, alongside the
-identity it answers for. The two differ when the session registers under an
-identity it holds a [`mod.auth.sudo_action`](../../auth/types/mod.auth.sudo_action.md)
-for. [`apphost.bind`](apphost.bind.md) matches the recorded session when it
+identity it answers for. [`apphost.bind`](apphost.bind.md) matches the recorded session when it
 removes handlers by token.
 
 The host does not dial the endpoint at registration. The host dials the

@@ -3,18 +3,18 @@
 Permission for `ActorID` to list and read `MailboxID`'s mail without changing
 read or collection stamps. It grants no sending, waiting, or archiving.
 
-The action has no built-in grant and refuses every permit. An `auth` handler or
-external authority must grant it to the reader. It is checked only for a
+No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)). No authorizer of a module answers
+it: the external authority must grant it to the reader. It is checked only for a
 [delegated read](../../../topics/mailbox-hosting.md#delegated-read), after
 hosting is checked.
 
 ## Fields
 
-* Action ([`mod.auth.action`](../../auth/types/mod.auth.action.md)) – The embedded base action carrying the Nonce and ActorID. ActorID is the reading identity.
+* Check ([`mod.auth.check`](../../auth/types/mod.auth.check.md)) – The embedded base check carrying the Nonce and ActorID. ActorID is the reading identity.
 * MailboxID (identity) – The identity whose mailbox the actor is asking to read.
 
-In JSON the embedded action's fields appear directly in the `Object` value,
-beside `MailboxID`, not under an `Action` key.
+In JSON the embedded check's fields appear directly in the `Object` value,
+beside `MailboxID`, not under a `Check` key.
 
 ## Example
 

@@ -7,9 +7,12 @@ change no stamps and send no receipts.
 
 A `network` or `mcp` query is answered `origin not allowed: <origin>`, and the
 zero caller or the node identity is answered `not permitted`, before the request
-is read. After the request arrives, hosting
-is checked first; another mailbox also requires
-[`mod.messaging.read_mailbox_action`](../types/mod.messaging.read_mailbox_action.md).
+is read. After the request arrives, a read of the caller's own mailbox needs
+[`mod.messaging.hosted_mailbox_role`](../types/mod.messaging.hosted_mailbox_role.md) for the caller, and
+answers `not a messaging participant` without it. A read of another mailbox checks hosting
+of that mailbox, then asks
+[`mod.messaging.read_mailbox_action`](../types/mod.messaging.read_mailbox_action.md); no module
+of the node passes that action, so the external authority decides it.
 A denied [delegated read](../../../topics/mailbox-hosting.md#delegated-read)
 closes without an answer. The reader need not have its own mailbox here.
 

@@ -21,8 +21,18 @@ neither. Participants use their apphost access tokens to reach their mail;
 * [`messaging.archive`](ops/messaging.archive.md) – archive a message or restore it.
 
 Operations reject network and MCP-origin queries. Mail operations use the
-caller's own mailbox; listing and reading also allow an authorized delegated
-read. The `messaging.message` and `messaging.receipt` queries carry deliveries
+caller's own mailbox, which they ask through
+[`mod.messaging.hosted_mailbox_role`](types/mod.messaging.hosted_mailbox_role.md);
+listing and reading also allow a delegated read of another mailbox, which asks
+[`mod.messaging.read_mailbox_action`](types/mod.messaging.read_mailbox_action.md).
+Sending asks [`mod.messaging.send_message_action`](types/mod.messaging.send_message_action.md)
+for the sender, and the recipient's node asks
+[`mod.messaging.receive_message_action`](types/mod.messaging.receive_message_action.md);
+no module of the node passes the send, receive and read actions, so only the
+external authority does. Creating and deleting a mailbox ask
+[`mod.messaging.manage_mailbox_action`](types/mod.messaging.manage_mailbox_action.md), and
+reading a mailbox record asks
+[`mod.messaging.see_mailbox_action`](types/mod.messaging.see_mailbox_action.md). The `messaging.message` and `messaging.receipt` queries carry deliveries
 and collection reports between nodes.
 
 ## Topics

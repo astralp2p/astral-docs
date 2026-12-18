@@ -2,7 +2,7 @@
 
 Raise a request for the calling app: ask the swarm for a yes or no about an `intent` for a `subject`. Used by an app that this node hosts. The node builds a [`mod.apphost.app_request`](../types/mod.apphost.app_request.md) with the caller as `FiledBy`, signs it with the key it minted for the app when it registered it, adds the signed request to SwarmState and answers its entry ID. The operation takes no timeout: the request's `Timeout` is 1 hour after its `FiledAt`.
 
-The caller must be an app this node hosts: the subject of an active [`mod.apphost.hosted_app_action`](../types/mod.apphost.hosted_app_action.md) contract whose issuer is this node. Any other caller is answered `not permitted`. Raising needs no permit.
+The caller must hold the [`mod.apphost.hosted_identity_role`](../types/mod.apphost.hosted_identity_role.md) role, asked for the caller itself. The node holds it, every swarm member holds it, and an app holds it through the active hosting contract its host issued. The operation answers `not permitted` to a caller that does not hold it, and to the node identity, which a local query that carries no identity runs as. The node signs the request with the key it minted for the caller, so the caller is an app this node hosts. It asks no other action.
 
 The operation answers a query of origin `network` with `origin not allowed: network`. A query from a web page, one that carries a web origin, is answered `origin not allowed: <origin>`: an app request records no origin, so its answerer cannot tell a page from the app.
 
@@ -23,12 +23,12 @@ The operation answers once the request is in SwarmState and does not wait for an
 
 The operation returns one of:
 * An `error_message` reading `origin not allowed: network` if the query arrived over a link, or `origin not allowed: <origin>` if it carries a web origin.
-* An `error_message` reading `not permitted` if the caller is not an app this node hosts.
+* An `error_message` reading `not permitted` if the caller does not hold the hosted identity role, or is the node identity.
 * An `error_message` reading `this node has no user` if this node has no user, or no user has claimed it.
 * An `error_message` if `subject` or `intent` is missing, or `subject` does not parse. Nothing is filed.
 * An `error_message` reading `invalid app request` if `intent` is empty, longer than 64 bytes or holds a byte that is not printable ASCII. Nothing is filed.
 * An `error_message` reading `too many open app requests` if the caller already has 64 open requests. Nothing is filed.
-* An `error_message` if the request cannot be signed or SwarmState refuses it, for example while SwarmState lacks the app's hosted_app contract.
+* An `error_message` if the request cannot be signed or SwarmState refuses it, for example while SwarmState lacks the app's hosting contract.
 * An `object_id.sha256` object, the entry ID of the request.
 
 ## Examples

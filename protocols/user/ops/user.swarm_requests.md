@@ -1,6 +1,6 @@
 # user.swarm_requests
 
-Stream every request in SwarmState with its status, in the order this node indexed the requests, terminated by `eos`. The caller must hold [`mod.user.see_swarm_action`](../types/mod.user.see_swarm_action.md); the operation answers an `error_message` reading `not permitted` otherwise.
+Stream every request in SwarmState with its status, in the order this node indexed the requests, terminated by `eos`. The caller must hold [`mod.user.see_swarm_action`](../types/mod.user.see_swarm_action.md), which the user, this node and every member of the swarm pass; the operation answers an `error_message` reading `not permitted` otherwise.
 
 A request is one of five kinds. Each kind has a signed form in SwarmState:
 

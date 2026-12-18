@@ -2,10 +2,7 @@
 
 Create a new in-memory repository and attach it to the `memory` repo group.
 
-The caller must hold
-[`mod.auth.store_objects_action`](../../auth/types/mod.auth.store_objects_action.md).
-The operation answers an `error_message` reading `not permitted` before any
-repository is opened when the caller is not authorized.
+The caller must hold [`mod.objects.manage_repository_action`](../types/mod.objects.manage_repository_action.md) for the repository named by `name`. The node's user and the node pass it. No role backs it and no chain root answers it. The operation answers an `error_message` reading `not permitted` before any repository is opened when the caller is not authorized.
 
 ## Arguments
 

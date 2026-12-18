@@ -2,6 +2,8 @@
 
 Derive a `secp256k1` private key from a BIP-39 seed along a BIP-32 derivation path. The seed is treated as the root for `hdkeychain.NewMaster` on Bitcoin MainNet parameters.
 
+The operation asks no action: a pure function of the caller's input.
+
 ## Arguments
 
 * path (string, required) – BIP-32 derivation path, e.g. `m/44'/0'/0'/0/0`. The leading `m/` is optional. Hardened indices may be marked with `'` or `h`. An empty path or `m` returns the master key.

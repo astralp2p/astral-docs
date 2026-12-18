@@ -2,14 +2,15 @@
 
 The node's list of providers made private by the user. An entry makes every
 binding it covers private, whatever the binding advertised. An entry never
-makes a binding open. To show a private provider to an app, the user grants
-the app [`mod.services.service_discovery_action`](mod.services.service_discovery_action.md).
+makes a binding open. Only a holder of
+[`mod.services.discover_service_action`](mod.services.discover_service_action.md), the user and a
+swarm manager, sees a private provider; no contract gives an app the action.
 
 The list is stored in the node's tree at `/mod/services/private`. It is set
 and read with [`tree.set`](../../tree/ops/tree.set.md) and
 [`tree.get`](../../tree/ops/tree.get.md), which require
-[`mod.auth.configure_node_state_action`](../../auth/types/mod.auth.configure_node_state_action.md)
-and [`mod.auth.see_node_state_action`](../../auth/types/mod.auth.see_node_state_action.md).
+[`mod.tree.write_action`](../../auth/README.md#tree-dir-log-mcp)
+and [`mod.tree.read_action`](../../auth/README.md#tree-dir-log-mcp).
 An absent value is an empty list. Each node's list covers only the providers it
 hosts.
 

@@ -2,10 +2,7 @@
 
 Delete the objects of a repository that no holder holds and that no caller has committed or read within a window. A group is purged once per leaf repository, and each leaf is purged in order of last touch, the least recently touched object first.
 
-The caller must hold
-[`mod.auth.admin_objects_action`](../../auth/types/mod.auth.admin_objects_action.md).
-The operation answers an `error_message` reading `not permitted` before the
-repository is looked up when the caller is not authorized.
+The caller must hold [`mod.objects.delete_object_action`](../types/mod.objects.delete_object_action.md) for the repository named by `repo`; the action names no object. The node's user and the node pass it. No role backs it and no chain root answers it. The operation answers an `error_message` reading `not permitted` before the repository is looked up when the caller is not authorized.
 
 ## Arguments
 

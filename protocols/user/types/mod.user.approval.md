@@ -22,7 +22,8 @@ the kind decides: for an app registration,
 [`mod.apphost.approve_app_registration_action`](../../apphost/types/mod.apphost.approve_app_registration_action.md),
 and for a contract request,
 [`mod.user.approve_contract_request_action`](mod.user.approve_contract_request_action.md),
-and for an app request, [`mod.user.manage_swarm_action`](mod.user.manage_swarm_action.md).
+and for an app request, a holder of the
+[swarm manager](mod.user.swarm_manager_role.md) role.
 [`user.answer_request`](../ops/user.answer_request.md) signs an approval of an
 app registration, a contract request or an app request with the key that `as`
 names, this node's or the user's. It signs none

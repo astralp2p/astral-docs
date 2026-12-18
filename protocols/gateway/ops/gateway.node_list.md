@@ -2,6 +2,8 @@
 
 Stream the identities of all publicly registered nodes. Nodes registered with `"private"` visibility are excluded from the stream.
 
+The operation asks no action: it lists only nodes that registered with public visibility, which is their request to be listed, and it changes no state.
+
 ## Arguments
 
 No arguments.

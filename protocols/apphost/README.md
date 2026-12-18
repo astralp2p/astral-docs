@@ -17,58 +17,87 @@ A guest arriving over the WebSocket endpoint carries its browser origin under
 the `origin-web` key in the query's `Extra`; per-origin authorization is left
 to the individual operations.
 
-## Permits
+## Clauses
 
-An app holds no node-local grant. Every action an app takes, on its own node or
-another, is authorized by its contract chain: a contract from its host, back through the
-approver's contract to the host, to a handler or the external authority that allows the action
-([user, App grants](../user/README.md#app-grants)). Every contract in the chain
-carries both signatures ([auth, Authority in a
-swarm](../auth/README.md#authority-in-a-swarm)). The node keeps no
-grant table; a node upgraded from a release that kept one drops
-`apphost__grants` at start.
+An app holds no node-local grant. The node keeps no grant table; a node upgraded from a
+release that kept one drops `apphost__grants` at start. An app holds what its contracts give it:
+
+* its hosting contract, which its host issues when it mints the app and which carries
+  [`mod.apphost.hosted_identity_role`](types/mod.apphost.hosted_identity_role.md) and no other
+  clause. The role backs the actions an app takes as itself: registering a handler, advertising
+  a service, reading and registering blueprints, and registering describers, finders, searchers
+  and indexers;
+* the actions it asks for with
+  [`apphost.request_contract`](ops/apphost.request_contract.md): a contract from its host, back
+  through the approver's contract to the host, to a [chain root](../auth/README.md#chain-roots)
+  that allows the action ([user, App grants](../user/README.md#app-grants)). Every contract in the
+  chain carries both signatures ([auth, Authority](../auth/README.md#authority)).
+
+A clause names a role or an action, and nothing else
+([auth, Kinds of type](../auth/README.md#kinds-of-type)). A role clause has `Delegation` 0. An
+app never asks for a role, since the host issues the roles an app holds. Any registered action
+type may be a clause, but a clause grants only when the approver roots it: the user and a swarm
+manager approve reads of objects and of any VFS, through the swarm trusted member role. No one
+approves `mod.vfs.write_action`, `mod.crypto.register_signer_action` or
+`mod.services.discover_service_action` for an app, and the node's own rows root nothing for it.
+A VFS owner lends a read or a write of its own VFS only in a contract it signs itself
+([`auth.sign_contract`](../auth/ops/auth.sign_contract.md)), not through an app's request.
 
 `apphost.request_contract` and
-[`sys.register_manager`](../sys/ops/sys.register_manager.md) check every permit
-they receive before anything is filed or signed. A permit that fails the check
-refuses the whole call with an `error_message` reading `invalid permit:
-<action>: <detail>`, and nothing is filed or signed. The check refuses:
+[`sys.register_manager`](../sys/ops/sys.register_manager.md) check every clause they receive
+before anything is filed or signed. A clause that fails the check refuses the whole call with an
+`error_message`, and nothing is filed or signed. The check refuses:
 
-* a permit without an action, as `invalid permit: missing action`;
-* an action the node does not know, as `invalid permit: <action>: unknown
-  action`;
+* a clause without a type, as `invalid clause: missing type`;
+* a type the node does not know, as `invalid clause: <type>: unknown type`;
 * an action that allows nothing unconstrained, sent without constraints, as
-  `invalid permit: <action>: requires constraints`;
-* a `mod.services.service_discovery_action` permit whose constraints do not
-  hold exactly one `mod.services.discovery_scope`, as `invalid permit:
-  mod.services.service_discovery_action: constraints must hold exactly one
-  discovery scope`, or whose scope names no service, as `invalid permit:
-  mod.services.service_discovery_action: discovery scope names no service`.
+  `invalid clause: <type>: requires constraints`;
+* a `mod.services.discover_service_action` clause whose constraints do not hold exactly one
+  [`mod.services.discovery_scope`](../services/types/mod.services.discovery_scope.md), or whose
+  scope names no service, as `invalid clause: mod.services.discover_service_action: <detail>`;
+* an action that carries constraints it does not evaluate, `mod.crypto.register_signer_action`
+  among them, as `invalid clause: <type>: takes no constraints`;
+* a bare `mod.auth.role_check`, as `invalid clause: <type>: a bare role check is not a role`;
+* a role, as `invalid clause: <type>: a role is not requestable`.
 
-The check also refuses a permit that carries constraints for an action that
-evaluates none, as `invalid permit: <action>: constraints the action ignores`.
-Such an action would ignore the constraints when it authorizes, so the permit
-would allow the action in full, wider than the request shows
-([auth](../auth/README.md)).
+The check does not ask whether the clause can be approved. An action that no approver roots is
+filed, and nobody approves it ([user, `user.answer_request`](../user/ops/user.answer_request.md)).
+
+## What the operations ask
+
+Each operation asks a role or an action before it acts, or asks nothing and says why on its
+page.
+
+| Operation | Asks | Passed by |
+|-----------|------|-----------|
+| [`apphost.register_handler`](ops/apphost.register_handler.md) | [`mod.apphost.register_handler_action`](types/mod.apphost.register_handler_action.md) | the user; a holder of the hosted identity role |
+| [`apphost.bind`](ops/apphost.bind.md) | [`mod.apphost.manage_handler_action`](types/mod.apphost.manage_handler_action.md), to remove the handlers of other identities | the user, the node, the manager for a local query |
+| [`apphost.cancel`](ops/apphost.cancel.md) | [`mod.apphost.cancel_query_action`](types/mod.apphost.cancel_query_action.md), to cancel the query of another identity | the user, the node, the manager for a local query |
+| [`apphost.create_token`](ops/apphost.create_token.md), [`apphost.list_tokens`](ops/apphost.list_tokens.md), [`apphost.delete_token`](ops/apphost.delete_token.md) | [`mod.apphost.manage_token_action`](types/mod.apphost.manage_token_action.md) | the user, the node, the manager for a local query |
+| [`apphost.hold_object`](ops/apphost.hold_object.md) | [`mod.apphost.hold_object_action`](types/mod.apphost.hold_object_action.md) | the user, the node; no app |
+| [`apphost.request_contract`](ops/apphost.request_contract.md), [`apphost.raise_app_request`](ops/apphost.raise_app_request.md) | [`mod.apphost.hosted_identity_role`](types/mod.apphost.hosted_identity_role.md) | the node, a swarm member, an identity its host issued a hosting contract |
+| [`apphost.hosts`](ops/apphost.hosts.md) | [`mod.user.see_swarm_action`](../user/types/mod.user.see_swarm_action.md) | the user, the node, a swarm member |
+| [`apphost.register`](ops/apphost.register.md) | nothing of the caller; the approval asks [`mod.apphost.approve_app_registration_action`](types/mod.apphost.approve_app_registration_action.md) of the signer | the user, a holder of the swarm manager role, the node while `register_self_approve` is on |
+| [`apphost.unhold_object`](ops/apphost.unhold_object.md), [`apphost.list_held_objects`](ops/apphost.list_held_objects.md), [`apphost.whoami`](ops/apphost.whoami.md) | nothing: each reads or deletes the caller's own rows | |
 
 ## Contract requests
 
 [`apphost.request_contract`](ops/apphost.request_contract.md) files a
 [`mod.user.signed_contract_request`](../user/types/mod.user.signed_contract_request.md)
 into SwarmState for an app the node hosts
-([SwarmState entries](../user/README.md#swarmstate-entries)). A node that auth
-allows approves it with [`user.answer_request`](../user/ops/user.answer_request.md):
+([SwarmState entries](../user/README.md#swarmstate-entries)). A node that holds the
+[swarm manager](../user/types/mod.user.swarm_manager_role.md) role approves it with [`user.answer_request`](../user/ops/user.answer_request.md):
 it writes an approval, the proposal of the approver's contract to the host and
 the approver's issuer signature. The approver is the node, or the user when the
 answer is `as=user`, and then the contract's issuer is the user. The host signs that contract as subject and then signs the contract
 to the app, so the app's authority is the chain app, host, approver, and on
-through the approver's issuers to the handler or the external authority that
+through the approver's issuers to the chain root that
 allows the action ([user, App grants](../user/README.md#app-grants)). The host
 never signs for a request another node filed.
 
-A registration asks for no permits. [`apphost.register`](ops/apphost.register.md)
+A registration asks for no clauses. [`apphost.register`](ops/apphost.register.md)
 issues the identity and the access token once a registration request is
-approved, and the app asks for other permits with `apphost.request_contract`.
+approved, and the app asks for actions with `apphost.request_contract`.
 `register_self_approve` in `apphost.yaml` lets the host approve its own apps'
 registrations; it is off by default ([Node Policies](../../topics/node-policies.md#the-switch)).
 
@@ -85,8 +114,8 @@ request once it holds the app's registration contract
 operation gates as `apphost.request_contract` does, and caps one app at 64 open
 requests.
 
-The user, or a node that auth allows
-[`mod.user.manage_swarm_action`](../user/types/mod.user.manage_swarm_action.md),
+The user, or a node that holds the
+[swarm manager](../user/types/mod.user.swarm_manager_role.md) role,
 answers it with [`user.answer_request`](../user/ops/user.answer_request.md), signing as
 that node or as the user: a
 [`mod.user.signed_approval`](../user/types/mod.user.signed_approval.md) or a
@@ -117,8 +146,7 @@ entry with [`vfs.read`](../vfs/ops/vfs.read.md) of the path the entry's
 [`mod.user.swarm_state_ref`](../user/types/mod.user.swarm_state_ref.md) names,
 in the node's VFS ([user, SwarmState files](../user/README.md#swarmstate-files)).
 It sees the requests whose `FiledBy` or `Subject` is the app, the answers that
-name such a request whose issuer is the swarm user or passes
-`mod.user.manage_swarm_action` through the auth walk, and the contracts whose
+name such a request whose issuer is the swarm user or holds the swarm manager role, and the contracts whose
 `Issuer` or `Subject` is the app, and no other entry. It lists no folder of
 `/swarmstate`. A
 `Subject` may be another app, which then sees the request and its answers too
@@ -177,11 +205,11 @@ The `unclaimed` list holds [`apphost.bind`](ops/apphost.bind.md),
 claim. The `tokenless` list holds none of the three.
 
 The `unclaimed` list holds
-[`nodes.resolve_endpoints`](../nodes/ops/nodes.resolve_endpoints.md), so the
-manager reads the node's endpoints before the claim, and another device claims
-the node by address. The operation requires
-[`mod.nodes.connect_action`](../nodes/types/mod.nodes.connect_action.md)
-itself. The `tokenless` list does not hold it.
+[`nodes.resolve_endpoints`](../nodes/ops/nodes.resolve_endpoints.md), so a caller that passes
+[`mod.nodes.resolve_endpoints_action`](../nodes/types/mod.nodes.resolve_endpoints_action.md) reads
+the node's endpoints before the claim. The operation asks the action itself, and only the user,
+the node and a swarm member pass it: the node's manager holds none of the three, so it is
+answered `not permitted`. The `tokenless` list does not hold the operation.
 
 The `unclaimed` list holds
 [`crypto.register_signer`](../crypto/ops/crypto.register_signer.md), so the

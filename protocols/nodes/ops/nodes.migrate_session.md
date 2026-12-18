@@ -3,10 +3,11 @@
 Migrate an existing session onto a different link. Used to move traffic between links, e.g. to switch networks or shed pressure.
 
 Without `start`, the caller must hold
-[`mod.nodes.connect_action`](../types/mod.nodes.connect_action.md). With
+[`mod.nodes.migrate_session_action`](../types/mod.nodes.migrate_session_action.md), which a
+holder of the [swarm member](../../user/types/mod.user.swarm_member_role.md) role passes. With
 `start`, the node starts the migration itself, and the caller must hold
-[`mod.auth.admin_network_action`](../../auth/types/mod.auth.admin_network_action.md)
-instead. The operation answers an `error_message` reading `not permitted` before
+[`mod.nodes.manage_sessions_action`](../types/mod.nodes.manage_sessions_action.md) instead,
+which the node's user and the node pass. The operation answers an `error_message` reading `not permitted` before
 the session or the link is looked up when the caller is not authorized.
 
 Without `start`, the operation is the responder side of a migration initiated
@@ -17,7 +18,7 @@ unless the caller is the link's `RemoteIdentity`
 `RemoteIdentity` ([`mod.nodes.session_info`](../types/mod.nodes.session_info.md))
 does not pass in its place: for a session the link's `RemoteIdentity` relays in
 for an app, or a session routed to an app, it names that app, and that app is
-refused. With `start`, `mod.auth.admin_network_action` is the only permission
+refused. With `start`, `mod.nodes.manage_sessions_action` is the only permission
 check.
 
 ## Arguments

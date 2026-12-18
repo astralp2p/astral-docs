@@ -2,6 +2,8 @@
 
 Construct a zero-valued instance of a registered astral type.
 
+The operation asks no action: it reads the type registry and touches no repository, so it refuses no caller.
+
 ## Arguments
 
 * type (string8, required) – The astral type name to instantiate (e.g. `string8`, `mod.objects.probe`).

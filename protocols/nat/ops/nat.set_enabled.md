@@ -3,8 +3,8 @@
 Enable or disable NAT hole-punching on the node. The value is stored as a node setting; when disabled, the node stops participating in traversal. The operation always accepts and acknowledges.
 
 The caller must hold
-[`mod.auth.admin_network_action`](../../auth/types/mod.auth.admin_network_action.md).
-The operation answers an `error_message` reading `not permitted` before the
+[`mod.nat.configure_nat_action`](../types/mod.nat.configure_nat_action.md), which the node's
+user and the node pass. The operation answers an `error_message` reading `not permitted` before the
 setting changes when the caller is not authorized.
 
 ## Arguments

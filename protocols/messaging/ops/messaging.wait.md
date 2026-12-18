@@ -3,9 +3,11 @@
 Wait for matching, unarchived inbox envelopes without reading bodies or changing
 stamps. Concurrent waiters can receive the same messages.
 
-A `network` or `mcp` query is answered `origin not allowed: <origin>`. A caller
-without a [hosted mailbox](../../../topics/mailbox-hosting.md#hosting) is
-answered `not permitted`. Otherwise the node checks hosting again,
+A `network` or `mcp` query is answered `origin not allowed: <origin>`. The caller
+must hold [`mod.messaging.hosted_mailbox_role`](../types/mod.messaging.hosted_mailbox_role.md): this node hosts its
+[mailbox](../../../topics/mailbox-hosting.md#hosting) under an active hosting
+contract. The node holds the role itself, but a caller that arrives as the node is
+not a hosted participant. A caller without the role is answered `not permitted`. Otherwise the node checks hosting again,
 validates `since`, resolves `from`, then waits.
 
 The wait ends on a match, timeout, or channel close. Closing returns no answer;

@@ -3,6 +3,8 @@
 List objects currently held by the calling app. Local-only — a query from the
 network is answered `origin not allowed: network`.
 
+The operation asks no action: it lists only the caller's own holds.
+
 ## Arguments
 
 This operation takes no arguments.

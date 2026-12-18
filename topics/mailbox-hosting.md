@@ -10,16 +10,16 @@ separate permissions.
 [`messaging.create_mailbox`](../protocols/messaging/ops/messaging.create_mailbox.md)
 mints an identity, an optional alias, an apphost access token, and two signed
 contracts. Both contracts have this node as issuer and the mailbox identity as
-subject. Each lasts ten 365-day years and has one unconstrained permit with
+subject. Each lasts ten 365-day years and has one unconstrained role clause with
 `Delegation` 0:
 
-* [`mod.apphost.hosted_app_action`](../protocols/apphost/types/mod.apphost.hosted_app_action.md),
+* [`mod.apphost.hosted_identity_role`](../protocols/apphost/types/mod.apphost.hosted_identity_role.md),
   from the mint: the node hosts the identity, and siblings route to the
   identity through it ([App Routing](app-routing.md#the-contract-a-host-issues)).
-* [`mod.messaging.host_mailbox_action`](../protocols/messaging/types/mod.messaging.host_mailbox_action.md),
-  the hosting contract: the node hosts the identity's mailbox.
+* [`mod.messaging.hosted_mailbox_role`](../protocols/messaging/types/mod.messaging.hosted_mailbox_role.md),
+  the mailbox hosting contract: the node hosts the identity's mailbox.
 
-They are two contracts, not one with two permits, so an identity can hold a
+They are two contracts, not one with two clauses, so an identity can hold a
 mailbox contract from a node later than its mint. The node holds the new
 identity's key and signs for both parties. The identity is a mailbox
 participant, not a node user; creating the mailbox signs it no claim contract.
@@ -33,8 +33,8 @@ object ID and expiry in its mailbox index. Hosting requires both:
    whose subject is the identity.
 
 The zero identity and the node's own identity cannot have hosted mailboxes.
-No handler answers `host_mailbox_action`: the node reads the contract to find
-the host and walks no authority for it. A hosting contract another node issued
+The node reads the mailbox hosting contract to find the host and walks no
+authority for it. A hosting contract another node issued
 hosts nothing here. An indexed contract alone does not provision a mailbox.
 
 ## Expiry and deletion
@@ -47,7 +47,7 @@ the owner. An admitted delivery, receipt, or wait runs to its normal end.
 [`messaging.delete_mailbox`](../protocols/messaging/ops/messaging.delete_mailbox.md)
 revokes tokens, withdraws local grants, unsets the alias, then removes the
 mailbox index entry and owned mail together. Correspondents' copies remain.
-The signed `hosted_app` and hosting contracts remain valid until expiry;
+The two signed hosting contracts remain valid until expiry;
 deletion removes this node's mailbox rather than revoking those contracts.
 
 A failure before the final write keeps the index entry for retry. If that write
@@ -59,13 +59,16 @@ with `not a messaging participant` and writes nothing.
 ## Authorization
 
 The sending node asks
-[`mod.messaging.send_action`](../protocols/messaging/types/mod.messaging.send_action.md)
-with the sender as actor. The receiving node asks
-[`mod.messaging.receive_action`](../protocols/messaging/types/mod.messaging.receive_action.md)
+[`mod.messaging.send_message_action`](../protocols/messaging/types/mod.messaging.send_message_action.md)
+with the sender as actor, after it checks that the sender holds the
+[hosted mailbox](../protocols/messaging/types/mod.messaging.hosted_mailbox_role.md) role.
+The receiving node asks
+[`mod.messaging.receive_message_action`](../protocols/messaging/types/mod.messaging.receive_message_action.md)
 with the recipient as actor. Both must be granted. The node defines no tenant
-relationships; `auth` handlers, contracts, or an external authority decide.
-With no grant, no message is sent or admitted. Nonempty permit constraints are
-refused for both actions. Permission changes apply to subsequent checks.
+relationships, and no chain root answers either action, so no contract carries it: the
+external authority alone decides, for the direct caller.
+With no grant, no message is sent or admitted. Permission changes apply to
+subsequent checks.
 
 A denied send returns `unknown recipient: <to>` and writes no outbox row. A
 denied receive is answered `not admitted`; the sender reads
@@ -86,10 +89,11 @@ mailbox. Another identity selects a delegated read, checked in this order:
    is granted with the caller as actor and the selected `MailboxID`.
 
 The reader authenticates as itself and needs no mailbox here. The action has
-no built-in grant and refuses every permit, including unconstrained permits.
-Only an `auth` handler or external authority grants it directly to the reader.
-This restriction does not prevent `sudo_action` from allowing an identity to
-act as another identity.
+no built-in grant and no chain root answers it, so no contract carries it. Only the
+external authority grants it directly to the reader.
+This restriction does not prevent
+[`mod.shell.sudo_action`](../protocols/shell/types/mod.shell.sudo_action.md) from
+allowing an identity to act as itself.
 
 A delegated read changes no `ReadAt`, `ReceiptDueAt`, or `FetchedAt`, sends no
 receipt, and follows the usual read bounds. It permits no sending, waiting, or
@@ -106,7 +110,7 @@ caller or submitting an action, and answer `origin not allowed: <origin>`.
 Missing required arguments and malformed argument types are answered earlier
 with an `error_message` naming the argument.
 
-Own-mailbox operations require a hosted caller. Listing, sending, waiting, and
+Own-mailbox operations require a caller that holds the hosted mailbox role. Listing, sending, waiting, and
 archiving check hosting after the origin check and again on entering the
 module. `read_messages` answers `not permitted` to the zero and node identities before
 reading its request;
@@ -114,8 +118,11 @@ after reading its request it checks hosting and returns
 `not a messaging participant` for an unhosted own mailbox. Hosting checks
 precede all mailbox reads and writes.
 
-Creation and deletion require `admin_manage_apps_action`; `messaging.mailbox`
-requires `see_node_state_action`. A participant holds neither by default.
+Creation and deletion require
+[`mod.messaging.manage_mailbox_action`](../protocols/messaging/types/mod.messaging.manage_mailbox_action.md);
+`messaging.mailbox` requires
+[`mod.messaging.see_mailbox_action`](../protocols/messaging/types/mod.messaging.see_mailbox_action.md).
+A participant holds neither.
 
 Apphost endpoints authenticate the mailbox's token. The IPC and WebSocket
 endpoints, and the HTTP endpoint for a loopback client, stamp no origin, so

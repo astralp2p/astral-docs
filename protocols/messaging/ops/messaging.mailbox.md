@@ -3,10 +3,13 @@
 Read a mailbox's identity and alias without credentials. The mailbox index
 is read even when its hosting contract has expired.
 
-Requires
-[`mod.auth.see_node_state_action`](../../auth/types/mod.auth.see_node_state_action.md).
+The caller must hold
+[`mod.messaging.see_mailbox_action`](../types/mod.messaging.see_mailbox_action.md) for the
+mailbox. The node's user, the node and a holder of the
+[swarm manager](../../user/types/mod.user.swarm_manager_role.md) role hold it, for every mailbox.
 A `network` or `mcp` query is answered `origin not allowed: <origin>` before
-authorization; a denied caller is answered `not permitted`.
+authorization; a denied caller is answered `not permitted`, also for a name that does not
+resolve, so `unknown identity` reaches an authorized caller only.
 
 ## Arguments
 

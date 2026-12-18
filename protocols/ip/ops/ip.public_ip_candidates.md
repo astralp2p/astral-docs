@@ -3,8 +3,9 @@
 Stream the candidate public IP addresses for the local node, collected from all registered `PublicIPCandidateProvider` sources.
 
 The caller must hold
-[`mod.auth.admin_network_action`](../../auth/types/mod.auth.admin_network_action.md).
-The operation answers an `error_message` reading `not permitted` before any
+[`mod.ip.see_addresses_action`](../types/mod.ip.see_addresses_action.md), which the node's
+user, the node and a holder of the
+[swarm manager](../../user/types/mod.user.swarm_manager_role.md) role pass. The operation answers an `error_message` reading `not permitted` before any
 candidate is collected when the caller is not authorized.
 
 ## Arguments

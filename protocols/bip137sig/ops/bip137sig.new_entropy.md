@@ -2,6 +2,8 @@
 
 Generate fresh random entropy of a given size, suitable for producing a BIP-39 mnemonic.
 
+The operation asks no action: the node keeps no copy of the entropy.
+
 ## Arguments
 
 * bits (int) – Entropy size in bits. Must be one of `128`, `160`, `192`, `224`, `256`. Defaults to `128` if omitted or `0`.

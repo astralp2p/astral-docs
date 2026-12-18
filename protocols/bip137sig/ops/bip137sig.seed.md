@@ -2,6 +2,8 @@
 
 Convert a BIP-39 mnemonic phrase into a 64-byte seed using PBKDF2-HMAC-SHA512 (2048 iterations, salt `mnemonic` + passphrase). The mnemonic is validated against the BIP-39 checksum before derivation.
 
+The operation asks no action: a pure function of the caller's input.
+
 ## Arguments
 
 * passphrase (string) – Optional BIP-39 passphrase ("25th word"). Defaults to empty.

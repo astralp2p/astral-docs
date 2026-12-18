@@ -97,12 +97,15 @@ Caller authorization:
 - zero `Caller` from an anonymous guest → routed as the node, within the
   gate;
 - nonzero `Caller` from an anonymous guest → `error_msg{denied}`, the node's
-  identity included; the anonymous identity holds no `SudoAction`
-  ([`mod.auth.action`](../protocols/auth/types/mod.auth.action.md));
+  identity included; the anonymous identity holds no
+  [`mod.shell.sudo_action`](../protocols/shell/types/mod.shell.sudo_action.md);
 - zero `Caller` from a guest bound to `GuestID` → set to `GuestID`;
 - `Caller == GuestID` → allowed;
-- otherwise the guest must hold a `SudoAction` for `Caller`, else
-  `error_msg{denied}`.
+- otherwise the guest must hold `mod.shell.sudo_action` for `Caller`, else
+  `error_msg{denied}`. The action passes when the guest and `Caller` are the same
+  identity, and for the node when the guest is the node's manager and the query is local, so no
+  other guest routes as another identity. A manager that routes as the node holds everything the
+  node holds.
 
 Error codes returned for `route_query`: `route_not_found`,
 `target_not_allowed`, `canceled`, `timeout`, `internal_error`, `denied`.
@@ -134,15 +137,17 @@ A query in flight can be cancelled by a separate session authenticated as the
 same identity, routing
 [`apphost.cancel`](../protocols/apphost/ops/apphost.cancel.md)`?query_id=<Nonce>`
 to the host. A query launched without a token is cancellable only under
-[`mod.auth.admin_manage_apps_action`](../protocols/auth/types/mod.auth.admin_manage_apps_action.md).
+[`mod.apphost.cancel_query_action`](../protocols/apphost/types/mod.apphost.cancel_query_action.md).
 
 ## Receiving queries
 
 There are two ways to register as a handler for an identity. Both require an
 authenticated session and the same authorization: the registered identity
-must equal `GuestID`, or the guest must hold a `SudoAction` for it. The
+must equal `GuestID`, or the guest must hold `mod.shell.sudo_action` for it. The
 registered identity must also hold
-[`mod.auth.serve_apps_action`](../protocols/auth/types/mod.auth.serve_apps_action.md).
+[`mod.apphost.register_handler_action`](../protocols/apphost/types/mod.apphost.register_handler_action.md),
+which the user and a holder of the
+[hosted identity](../protocols/apphost/types/mod.apphost.hosted_identity_role.md) role pass.
 The host refuses a registration that fails either check before any handler is
 installed.
 

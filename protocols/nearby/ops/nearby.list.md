@@ -5,8 +5,9 @@ Returns the current cached set of nearby nodes as a stream of `mod.nearby.status
 Each `Identity` is the node identity the node established for the entry, from a recognizer or from the peer's `mod.nearby.public_profile`. It is null for a Stealth status that no recognizer matched. `Attachments` are the attachments as received, the `mod.nearby.status_proof` included.
 
 The caller must hold
-[`mod.auth.admin_network_action`](../../auth/types/mod.auth.admin_network_action.md).
-The operation answers an `error_message` reading `not permitted` before the
+[`mod.nearby.see_nearby_action`](../types/mod.nearby.see_nearby_action.md), which the node's
+user, the node and a holder of the
+[swarm manager](../../user/types/mod.user.swarm_manager_role.md) role pass. The operation answers an `error_message` reading `not permitted` before the
 cache is read when the caller is not authorized.
 
 ## Arguments

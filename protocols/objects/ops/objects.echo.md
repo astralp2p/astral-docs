@@ -2,10 +2,7 @@
 
 Echo received objects back to the caller, optionally filtered by type. Useful for debugging the object pipeline.
 
-The caller must hold
-[`mod.auth.store_objects_action`](../../auth/types/mod.auth.store_objects_action.md).
-The operation answers an `error_message` reading `not permitted` before any
-repository is opened when the caller is not authorized.
+The operation asks no action: it touches no repository, so it refuses no caller.
 
 ## Arguments
 

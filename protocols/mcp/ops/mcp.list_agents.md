@@ -4,8 +4,10 @@ Stream registered agents with their valid access tokens. This enumerates
 credentials across tenants; [`mcp.agent`](mcp.agent.md) reads one record
 without credentials.
 
-Requires
-[`mod.auth.admin_manage_apps_action`](../../auth/types/mod.auth.admin_manage_apps_action.md).
+The caller must hold [`mod.mcp.manage_agent_action`](../types/mod.mcp.manage_agent_action.md).
+The node's user, the node and the node's [manager](../../sys/README.md#manager) hold it. The
+manager holds it for a query that originates on this node only; a node that holds the swarm
+manager role does not hold it.
 A network query is answered `origin not allowed: network` before authorization;
 a denied caller is answered `not permitted`.
 

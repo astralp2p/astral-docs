@@ -2,7 +2,7 @@
 
 List the members of this node's local swarm, other than this node, that this
 node holds a link with, whoever opened the link. The caller must hold
-`mod.user.see_swarm_action`; answered `not permitted` otherwise.
+[`mod.user.see_swarm_action`](../types/mod.user.see_swarm_action.md): the user, this node and every member of the swarm pass it. Answered `not permitted` otherwise.
 
 ## Arguments
 

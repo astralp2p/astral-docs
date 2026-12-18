@@ -23,17 +23,22 @@ The caller is the signer. Each refusal below is answered with an
    [supported pairs](#supported-pairs). The node's own key is answered `cannot
    sign with the node's key`.
 5. The caller holds
-   [`mod.auth.register_signer_action`](../../auth/types/mod.auth.register_signer_action.md)
+   [`mod.crypto.register_signer_action`](../types/mod.crypto.register_signer_action.md)
    for every distinct key, or is answered `not permitted`.
 6. Admission claims every pair or none. A pair held by a live binding refuses
    the entire set with `key already claimed by a signer` and leaves the existing
    binding untouched.
 
-The manager holds the action while the node is `unclaimed`. After the claim, an
-app holds it through a contract its host signed, which it asks for with
-[`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md);
-the [action's page](../../auth/types/mod.auth.register_signer_action.md) lists
-the holders.
+The manager holds the action while the node is `unclaimed`. After the claim, the
+node's user and the external authority hold it, each for itself as the direct caller.
+The node itself never holds it, so a contract the node issues carries nothing for it. No
+[chain root](../../auth/README.md#chain-roots) answers the action, so no contract grants it: a
+hardware-signer app that asks for it with
+[`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md) is never approved. The user
+answers `no power` with `as=user`, and a
+[swarm manager](../../user/types/mod.user.swarm_manager_role.md) node answers it too. After the
+claim such an app holds the action only when the external authority allows it for the app itself.
+The [action's page](../types/mod.crypto.register_signer_action.md) lists the holders.
 
 ### Supported pairs
 

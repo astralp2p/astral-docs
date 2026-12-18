@@ -3,7 +3,8 @@
 Map a remote KCP endpoint to a local UDP port. The operation answers an `error_message` reading `invalid kcp endpoint` if `endpoint` cannot be parsed; otherwise the operation fails if a mapping already exists and `replace` is false.
 
 The caller must hold
-[`mod.nodes.connect_action`](../../nodes/types/mod.nodes.connect_action.md).
+[`mod.kcp.manage_endpoint_port_action`](../types/mod.kcp.manage_endpoint_port_action.md), which
+a holder of the [swarm member](../../user/types/mod.user.swarm_member_role.md) role passes.
 The operation answers an `error_message` reading `not permitted` before
 `endpoint` is parsed or any mapping changes when the caller is not authorized.
 

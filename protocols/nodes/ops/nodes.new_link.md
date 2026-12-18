@@ -3,8 +3,8 @@
 Establish a new link to the named node, either by dialing a specific endpoint or by running the configured link strategies until one succeeds.
 
 The caller must hold
-[`mod.auth.admin_network_action`](../../auth/types/mod.auth.admin_network_action.md).
-The operation answers an `error_message` reading `not permitted` before
+[`mod.nodes.manage_links_action`](../types/mod.nodes.manage_links_action.md), which the
+node's user and the node pass. The operation answers an `error_message` reading `not permitted` before
 `identity` is resolved or any link task is scheduled when the caller is not
 authorized.
 

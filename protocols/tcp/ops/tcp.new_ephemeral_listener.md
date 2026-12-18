@@ -3,8 +3,8 @@
 Start an ephemeral TCP listener on the given port. The operation fails if a listener already exists on that port.
 
 The caller must hold
-[`mod.auth.admin_network_action`](../../auth/types/mod.auth.admin_network_action.md).
-The operation answers an `error_message` reading `not permitted` before any
+[`mod.tcp.manage_listener_action`](../types/mod.tcp.manage_listener_action.md), which the
+node's user and the node pass. The operation answers an `error_message` reading `not permitted` before any
 socket is opened when the caller is not authorized.
 
 ## Arguments

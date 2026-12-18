@@ -4,12 +4,15 @@ Sign a text message with a private key held by the node, or through the app that
 
 A local private key signs first. A signature from a binding may wait for a person to approve it, for up to `signer_timeout` (`crypto.yaml`, default 5 minutes).
 
-Signing under any key other than the caller's identity requires
-[`mod.auth.sudo_action`](../../auth/types/mod.auth.sudo_action.md) for the
+Signing under the caller's own identity asks no action. Signing under any other key asks
+[`mod.shell.sudo_action`](../../shell/types/mod.shell.sudo_action.md) for the
 identity that key belongs to; without it the operation answers `cannot sign with
-another identity's key`. The node's own key is refused to a caller that
-arrives as the node and answers `cannot sign with the node's key`; a caller
-holding `mod.auth.sudo_action` for the node signs under it. The check runs on
+another identity's key`. The node allows that action to an identity for itself, and to the
+node's [manager](../../sys/README.md#manager) for the node, on a query that originates on this node.
+No chain root answers it, so no contract grants it, and for any other key only the external authority can allow a caller to
+sign. The node's own key is refused to a caller that
+arrives as the node and answers `cannot sign with the node's key`; the manager, or a caller
+the external authority allows to act as the node, signs under it. The check runs on
 every frame, because the channel loop rebinds the signer key mid-stream.
 
 ## Arguments
@@ -24,6 +27,7 @@ every frame, because the channel loop rebinds the signer key mid-stream.
 ## Returned objects
 
 An input of an unexpected type is answered with an `error_message` and the exchange continues. An explicit `eos` input is answered with a final `eos`; a stream ended by EOF is not. The operation returns one of:
+* An `error_message` object reading `origin not allowed: network` if the query arrived over a link, before any input is read.
 * An `error_message` object if the key cannot be decoded, no signer is available for the scheme, or signing fails.
 * An `ack` object acknowledging each `mod.crypto.public_key` sent on the stream.
 * A `mod.crypto.signature` object for each text signed.
