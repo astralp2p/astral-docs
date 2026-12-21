@@ -1,6 +1,6 @@
 # mod.vfs.write_action
 
-A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to change the VFS named by `VFSID` and `Name`. A contract may carry it, and an app may request it, but a clause grants only when a chain root answers it for the issuer ([auth, Chain roots](../../auth/README.md#chain-roots)). No approver passes an app's request for it: the approver asks the action without a VFS, so the [VFS owner](mod.vfs.owner_role.md) role never answers it, and the user and the swarm managers hold no write of any VFS through a chain root. [`vfs.write`](../ops/vfs.write.md), [`vfs.mkdir`](../ops/vfs.mkdir.md), [`vfs.move`](../ops/vfs.move.md), [`vfs.remove`](../ops/vfs.remove.md) and [`vfs.touch`](../ops/vfs.touch.md) submit this action before they look up the VFS. An operation answers `not permitted` when the action is denied.
+A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to change the VFS named by `VFSID` and `Name`. A contract may carry it, and an app may request it, but a clause grants only when a chain root answers it for the issuer ([auth, Chain roots](../../auth/README.md#chain-roots)). No approver passes an app's request for it: the approver asks the action without a VFS, so the [VFS owner](mod.vfs.owner_role.md) role never answers it, and the user and the swarm managers hold no write of any VFS through a chain root. [`vfs.write`](../ops/vfs.write.md), [`vfs.mkdir`](../ops/vfs.mkdir.md), [`vfs.move`](../ops/vfs.move.md), [`vfs.remove`](../ops/vfs.remove.md), [`vfs.touch`](../ops/vfs.touch.md) and [`vfs.chtimes`](../ops/vfs.chtimes.md) submit this action before they look up the VFS. An operation answers `not permitted` when the action is denied.
 
 The action does not imply [`mod.vfs.read_action`](mod.vfs.read_action.md). A caller that reads and changes a VFS holds both.
 
@@ -12,7 +12,7 @@ The `Constraints` bundle of a clause holds `identity` and [`mod.vfs.ref`](mod.vf
 
 * Check ([`mod.auth.check`](../../auth/types/mod.auth.check.md)) – The embedded base check carrying the Nonce and ActorID.
 * VFSID (identity) – The VFS identity the actor asks to change.
-* Name (string8) – The name of the VFS. An operation given no `name` asks with `default`, and an empty `Name` never stands for `default` ([vfs, Names](../README.md#names)).
+* Name (string8) – The name of the VFS. An operation given no `name` asks with `default`, and otherwise with the name as sent: authorization runs before the name is checked, so the name may break the rules ([vfs, Names](../README.md#names)). An empty `Name` never stands for `default`.
 * Path (string16) – The path the operation names in the VFS, as sent. [`vfs.move`](../ops/vfs.move.md) submits one action for its source and one for its target, and needs both. A clause does not read the path; an [evaluator](../README.md#evaluator) may.
 
 In JSON the embedded check's fields appear directly in the `Object` value, beside `VFSID`, `Name` and `Path`, not under a `Check` key.

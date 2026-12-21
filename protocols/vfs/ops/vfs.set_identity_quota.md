@@ -14,16 +14,16 @@ Asks [`mod.vfs.manage_action`](../types/mod.vfs.manage_action.md)`{VFSID}`, with
 
 ## Arguments
 
-* vfs (identity, required) – The identity whose cap is set.
+* vfs (identity, required) – The identity whose cap is set. The zero identity is refused.
 * bytes (uint64) – The byte cap. Defaults to 0, which means no cap.
 * inodes (uint64) – The inode cap. Defaults to 0, which means no cap.
 
-The operation takes no `name`: the cap bounds every VFS of the identity together. The usage it bounds is the sum of `Usage`, and the sum of `Inodes`, over the VFSes of the identity, so content that two of them hold counts in each. The operation sets both caps, so an omitted argument removes that cap. The identity needs no VFS: the operation succeeds for an identity that has none, and a cap set before its first VFS applies to it. A cap below the current usage is accepted. It refuses further growth and removes nothing. The cap does not replace the limits of each VFS, which [`vfs.set_quota`](vfs.set_quota.md) sets: a change must fit both.
+The operation takes no `name`: the cap bounds every VFS of the identity together. The usage it bounds is the sum of `Usage`, and the sum of `Inodes`, over the VFSes of the identity, so content that two of them hold counts in each. The operation sets both caps, so an omitted argument removes that cap. The identity needs no VFS: the operation succeeds for an identity that has none, and a cap set before its first VFS applies to it. A cap below the current usage is accepted. It refuses further growth and removes nothing. A cap above `9223372036854775807` is stored as `9223372036854775807`. The cap does not replace the limits of each VFS, which [`vfs.set_quota`](vfs.set_quota.md) sets: a change must fit both.
 
 ## Returned objects
 
 The operation returns one of:
-* An `error_message` object reading `not permitted` if the query comes from the network or the caller is not authorized.
+* An `error_message` object reading `not permitted` if the query comes from the network, the caller is not authorized, or `vfs` is the zero identity.
 * An `ack` object if the caps were set.
 
 ## Examples
