@@ -25,7 +25,7 @@ The default gate admits `apphost.register`, with a token or without, on an
 ([Gate](../README.md#gate)). A `fresh` node appoints a manager first with
 [`sys.register_manager`](../../sys/ops/sys.register_manager.md).
 
-After the access token is minted, the operation creates the
+After the access token is minted, the operation creates the `default`
 [`VFS`](../../vfs/README.md) of the new identity with the default quotas: the
 `byte_limit` and `inode_limit` of the `vfs` module configuration, `1073741824`
 bytes and `1000000` inodes by default. The request holds the asks, and the operation reads them from the request, not from the call. The VFS names the app its

@@ -4,7 +4,7 @@ List the entries of a folder of a VFS in ascending byte order of `Name`.
 
 ## Authorization
 
-Asks [`mod.vfs.read_action`](../types/mod.vfs.read_action.md)`{VFSID, Path}` before it looks up the VFS. If no row passes and the VFS's [evaluator](../README.md#evaluator) does not answer yes, it returns `error_message` `not permitted`.
+Asks [`mod.vfs.read_action`](../types/mod.vfs.read_action.md)`{VFSID, Name, Path}` before it looks up the VFS. If no row passes and the VFS's [evaluator](../README.md#evaluator) does not answer yes, it returns `error_message` `not permitted`.
 
 | Module | Who passes? |
 |--------|-------------|
@@ -17,12 +17,13 @@ Asks [`mod.vfs.read_action`](../types/mod.vfs.read_action.md)`{VFSID, Path}` bef
 ## Arguments
 
 * vfs (identity) – The VFS to list. Defaults to the caller.
+* name (string8) – The name of the VFS. Defaults to `default`.
 * path (string) – The folder to list. Defaults to `/`.
 
 ## Returned objects
 
 The operation returns one of:
-* An `error_message` object reading `not permitted` if the caller is not authorized, `no such vfs` if the identity has no VFS, `invalid path` if `path` breaks the rules of a path, `not found` if no entry is at `path`, or `not a folder` if `path`, or a parent in it, names a file. An `error_message` ends the stream and follows any entries already sent.
+* An `error_message` object reading `not permitted` if the caller is not authorized, `invalid name` if `name` is empty or breaks the rules of a [name](../README.md#names), `no such vfs` if the identity has no VFS of that name, `invalid path` if `path` breaks the rules of a path, `not found` if no entry is at `path`, or `not a folder` if `path`, or a parent in it, names a file. An `error_message` ends the stream and follows any entries already sent.
 * A [`mod.vfs.entry`](../types/mod.vfs.entry.md) object for each entry of the folder. The `ID` of a folder entry is the `Object ID` of its [`mod.vfs.directory`](../types/mod.vfs.directory.md).
 * An `eos` object terminating the stream.
 

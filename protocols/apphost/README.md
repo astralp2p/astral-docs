@@ -40,7 +40,7 @@ type may be a clause, but a clause grants only when the approver roots it: the u
 manager approve reads of objects and of any VFS, through the swarm trusted member role. No one
 approves `mod.vfs.write_action`, `mod.crypto.register_signer_action` or
 `mod.services.discover_service_action` for an app, and the node's own rows root nothing for it.
-A VFS owner lends a read or a write of its own VFS only in a contract it signs itself
+A VFS owner lends a read or a write of its own VFSes only in a contract it signs itself
 ([`auth.sign_contract`](../auth/ops/auth.sign_contract.md)), not through an app's request.
 
 `apphost.request_contract` and
@@ -147,7 +147,7 @@ An app follows SwarmState itself with
 [`user.follow_swarm_state`](../user/ops/user.follow_swarm_state.md) and reads an
 entry with [`vfs.read`](../vfs/ops/vfs.read.md) of the path the entry's
 [`mod.user.swarm_state_ref`](../user/types/mod.user.swarm_state_ref.md) names,
-in the node's VFS ([user, SwarmState files](../user/README.md#swarmstate-files)).
+in the node's `default` VFS ([user, SwarmState files](../user/README.md#swarmstate-files)).
 It sees the requests whose `FiledBy` or `Subject` is the app, the answers that
 name such a request whose issuer is the swarm user or holds the swarm manager role, and the contracts whose
 `Issuer` or `Subject` is the app, and no other entry. It lists no folder of

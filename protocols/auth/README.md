@@ -55,7 +55,7 @@ grants a role to its subject alone, and its issuer must hold the role itself.
 | [Swarm member](../user/types/mod.user.swarm_member_role.md) | `mod.user.swarm_member_role` | the user; the node; a swarm trusted member |
 | [Hosted identity](../apphost/types/mod.apphost.hosted_identity_role.md) | `mod.apphost.hosted_identity_role` | the node; a swarm member |
 | [Hosted mailbox](../messaging/types/mod.messaging.hosted_mailbox_role.md) | `mod.messaging.hosted_mailbox_role` | the node |
-| [VFS owner](../vfs/types/mod.vfs.owner_role.md) | `mod.vfs.owner_role` | an identity that has a VFS on this node, for the direct caller only |
+| [VFS owner](../vfs/types/mod.vfs.owner_role.md) | `mod.vfs.owner_role` | an identity that has one or more VFSes on this node, for the direct caller only |
 
 A role answers for the roles below it: a swarm manager is a swarm trusted member, and a
 swarm trusted member is a swarm member. The user passes all three.
@@ -74,7 +74,7 @@ within an optional limit. It asks the role through a
 | Swarm member | `user.see_swarm_action`<br>`nodes.resolve_endpoints_action`, `nodes.migrate_session_action`<br>`nat.traverse_action`, `kcp.manage_endpoint_port_action` |
 | Hosted identity | `apphost.register_handler_action`, `services.advertise_service_action`<br>`objects.read_blueprint_action`, `objects.register_blueprint_action`<br>`objects.register_describer_action`, `objects.register_finder_action`, `objects.register_searcher_action`, `indexing.register_indexer_action`<br>asked directly by [`apphost.request_contract`](../apphost/ops/apphost.request_contract.md) and [`apphost.raise_app_request`](../apphost/ops/apphost.raise_app_request.md) |
 | Hosted mailbox | asked directly by `messaging.send_message`, `messaging.list_messages`, `messaging.read_messages`, `messaging.wait` and `messaging.archive`, for the actor's own mailbox |
-| VFS owner, a chain root | `vfs.read_action` and `vfs.write_action` on the actor's own VFS |
+| VFS owner, a chain root | `vfs.read_action` and `vfs.write_action` on each of the actor's own VFSes, whatever its name |
 
 The manager does not expel: only the user does. An identity acts as itself; no role is asked
 for that. The sys manager also acts as the node for a local query, through a row of the sys
@@ -161,11 +161,11 @@ roles are chain roots, and every other row answers for the direct caller alone:
 | Chain root | Roots | Held by |
 |------------|-------|---------|
 | [`mod.user.swarm_trusted_member_role`](../user/types/mod.user.swarm_trusted_member_role.md) | `objects.read_object_action`, `objects.search_object_action`, `vfs.read_action` on any VFS | the user, through its row for the role; a swarm trusted member; a swarm manager |
-| [`mod.vfs.owner_role`](../vfs/types/mod.vfs.owner_role.md) | `vfs.read_action` and `vfs.write_action` on the issuer's own VFS | an identity that has a VFS on this node, asked at hop 0 |
+| [`mod.vfs.owner_role`](../vfs/types/mod.vfs.owner_role.md) | `vfs.read_action` and `vfs.write_action` on the issuer's own VFSes | an identity that has one or more VFSes on this node, asked at hop 0 |
 
 The swarm manager role is not a chain root: a manager's rows pass its own actions and no
 contract passes them on. So the user may root a contract for an object read or a VFS read,
-through the trusted member role, and a VFS owner may lend a read or a write of its own VFS. Nobody
+through the trusted member role, and a VFS owner may lend a read or a write of its own VFSes. Nobody
 roots a contract for any other action. The rows of the user, the node, the sys manager, a swarm
 manager, a hosted identity and a swarm member answer for the direct caller alone, so a clause for
 `mod.vfs.write_action` on another identity's VFS, for `mod.crypto.register_signer_action`,
@@ -209,8 +209,10 @@ the user.
 
 Only three action types evaluate a clause's `Constraints` bundle:
 
-* `mod.vfs.read_action` and `mod.vfs.write_action` read a bundle of `identity` objects and
-  cover exactly the VFSes it lists. A clause without constraints covers none.
+* `mod.vfs.read_action` and `mod.vfs.write_action` read a bundle of `identity` and
+  [`mod.vfs.ref`](../vfs/types/mod.vfs.ref.md) objects. An `identity` covers every VFS of that
+  identity, and a `mod.vfs.ref` covers the one VFS of its `VFS` and `Name`. A clause without
+  constraints covers none.
 * `mod.services.discover_service_action` reads exactly one
   [`mod.services.discovery_scope`](../services/types/mod.services.discovery_scope.md).
 
@@ -241,7 +243,7 @@ root](#chain-roots) also answer for the issuer of a contract.
 
 | Object type | Arguments | Allows the identity to | Passed by |
 |-------------|-----------|------------------------|-----------|
-| [`mod.objects.read_object_action`](../objects/types/mod.objects.read_object_action.md) | `ObjectID`, `Repo` | read, load and probe an object | user, node, swarm trusted member (chain root), a VFS identity for an object its VFS holds |
+| [`mod.objects.read_object_action`](../objects/types/mod.objects.read_object_action.md) | `ObjectID`, `Repo` | read, load and probe an object | user, node, swarm trusted member (chain root), a VFS identity for an object any of its VFSes holds |
 | [`mod.objects.search_object_action`](../objects/types/mod.objects.search_object_action.md) | `ObjectID`, `Repo` | learn where objects are: contains, find, describe, search, scan | as `read_object_action` |
 | [`mod.objects.list_repositories_action`](../objects/types/mod.objects.list_repositories_action.md) | | list repositories | user, node |
 | [`mod.objects.store_object_action`](../objects/types/mod.objects.store_object_action.md) | `Repo` | create and store objects | user, node; no app |
@@ -255,9 +257,9 @@ root](#chain-roots) also answer for the issuer of a contract.
 | [`mod.indexing.register_indexer_action`](../indexing/types/mod.indexing.register_indexer_action.md) | | register an indexer and subscribe to it | user, node, hosted identity |
 | [`mod.indexing.manage_indexing_action`](../indexing/types/mod.indexing.manage_indexing_action.md) | `Repo` | enable indexing of a repository and unregister another identity's indexer | user, node |
 | [`mod.fs.attach_path_action`](../fs/types/mod.fs.attach_path_action.md) | `Repo`, `Path` | expose a host path as a repository or a watch | user, node |
-| [`mod.vfs.read_action`](../vfs/types/mod.vfs.read_action.md) | `VFSID`, `Path` | list, stat and read on a VFS | user, node, sys manager, VFS owner (chain root; its own VFS), swarm trusted member (chain root; any VFS) |
-| [`mod.vfs.write_action`](../vfs/types/mod.vfs.write_action.md) | `VFSID`, `Path` | write, mkdir, move, remove and touch on a VFS | user, node, VFS owner (chain root; its own VFS) |
-| [`mod.vfs.manage_action`](../vfs/types/mod.vfs.manage_action.md) | `VFSID` | list volumes, create a VFS, set its quota and its evaluator | user, node, sys manager |
+| [`mod.vfs.read_action`](../vfs/types/mod.vfs.read_action.md) | `VFSID`, `Name`, `Path` | list, stat and read on a VFS | user, node, sys manager, VFS owner (chain root; its own VFSes), swarm trusted member (chain root; any VFS) |
+| [`mod.vfs.write_action`](../vfs/types/mod.vfs.write_action.md) | `VFSID`, `Name`, `Path` | write, mkdir, move, remove and touch on a VFS | user, node, VFS owner (chain root; its own VFSes) |
+| [`mod.vfs.manage_action`](../vfs/types/mod.vfs.manage_action.md) | `VFSID`, `Name` | list volumes, create a VFS, set its quota and its evaluator, and set the cap of an identity | user, node, sys manager |
 
 ### tree, dir, log, mcp
 
