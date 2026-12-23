@@ -11,7 +11,7 @@ Asks [`mod.objects.read_object_action`](../types/mod.objects.read_object_action.
 | user | `actor == LocalUser` |
 | user | `actor` holds [`SwarmTrustedMemberRole`](../../user/types/mod.user.swarm_trusted_member_role.md), [chain root](../../auth/README.md#chain-roots) |
 | objects | `actor == Node` |
-| vfs | `actorVFS.HasID(ObjectID)` |
+| vfs | `actorVFSes.HasID(ObjectID)` |
 
 ## Arguments
 

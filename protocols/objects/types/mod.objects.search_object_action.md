@@ -5,7 +5,7 @@ A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission f
 The action is allowed for the node's user, the node, and a holder of the
 [swarm trusted member](../../user/types/mod.user.swarm_trusted_member_role.md) role, which a
 [swarm manager](../../user/types/mod.user.swarm_manager_role.md) also holds. A VFS identity is
-allowed for an object its VFS holds, for itself as the direct caller: it cannot lend the right by a
+allowed for an object any of its VFSes holds, for itself as the direct caller: it cannot lend the right by a
 contract. Any other identity holds it through a signed contract that carries it, issued by an
 identity that holds it through the swarm trusted member role, such as the user. The node's, the
 user's own and a VFS identity's rows answer for the direct caller alone.

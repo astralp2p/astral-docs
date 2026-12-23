@@ -4,7 +4,7 @@ Answer the entry at a path of a VFS.
 
 ## Authorization
 
-Asks [`mod.vfs.read_action`](../types/mod.vfs.read_action.md)`{VFSID, Path}` before it looks up the VFS. If no row passes and the VFS's [evaluator](../README.md#evaluator) does not answer yes, it returns `error_message` `not permitted`.
+Asks [`mod.vfs.read_action`](../types/mod.vfs.read_action.md)`{VFSID, Name, Path}` before it looks up the VFS. If no row passes and the [evaluator](../README.md#evaluator) of the VFS identity does not answer yes, it returns `error_message` `not permitted`.
 
 | Module | Who passes? |
 |--------|-------------|
@@ -17,12 +17,13 @@ Asks [`mod.vfs.read_action`](../types/mod.vfs.read_action.md)`{VFSID, Path}` bef
 ## Arguments
 
 * vfs (identity) – The VFS to read. Defaults to the caller.
+* name (string8) – The name of the VFS. Defaults to `default`.
 * path (string, required) – The entry. The path `/` names the root.
 
 ## Returned objects
 
 The operation returns one of:
-* An `error_message` object reading `not permitted` if the caller is not authorized, `no such vfs` if the identity has no VFS, `invalid path` if `path` breaks the rules of a path, `not found` if no entry is at `path`, or `not a folder` if a parent in `path` names a file.
+* An `error_message` object reading `not permitted` if the caller is not authorized, `invalid name` if `name` is empty or breaks the rules of a [name](../README.md#names), `no such vfs` if the identity has no VFS of that name, `invalid path` if `path` breaks the rules of a path, `not found` if no entry is at `path`, or `not a folder` if a parent in `path` names a file.
 * A [`mod.vfs.entry`](../types/mod.vfs.entry.md) object for the entry. For `/` the entry has an empty `Name`, the folder flag, the `Object ID` of the root directory, the modification time of the root and no creation time.
 
 ## Examples

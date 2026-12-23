@@ -23,6 +23,7 @@ status.
     "RegisterIdentityRequest": {
       "FiledBy": "0282fee8775757cdd8fda8b220195f5b8611312cd145c5a1a3aa55df210e779b2c",
       "Name": "notes",
+      "Icon": null,
       "Origin": "https://notes.example",
       "RegistrantHash": "XvSuBgVxxq1dvwdDvJ7iTiiyu8WmxJcrS513p7hhuyo=",
       "RequestsVFS": true,

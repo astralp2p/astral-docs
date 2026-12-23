@@ -91,7 +91,7 @@ Contents:
   * [tree](protocols/tree/README.md) - hierarchical key-value configuration store
   * [user](protocols/user/README.md) - user identity, swarm membership
   * [utp](protocols/utp/README.md) - uTP-over-UDP transport
-  * [vfs](protocols/vfs/README.md) - per-identity trees of folders and files whose files are objects, with quotas and per-VFS clauses
+  * [vfs](protocols/vfs/README.md) - named trees of folders and files, several per identity, whose files are objects, with byte, inode and VFS limits per identity, and clauses that can cover one VFS
 * [Tools](tools/README.md) – command-line tools
   * [astral-query](tools/astral-query.md) - send queries from the command line
 * Other topics
