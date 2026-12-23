@@ -26,7 +26,7 @@ Asks [`mod.objects.search_object_action`](../types/mod.objects.search_object_act
 | user | `actor == LocalUser` |
 | user | `actor` holds [`SwarmTrustedMemberRole`](../../user/types/mod.user.swarm_trusted_member_role.md), [chain root](../../auth/README.md#chain-roots) |
 | objects | `actor == Node` |
-| vfs | `actorVFS.HasID(ObjectID)` |
+| vfs | `actorVFSes.HasID(ObjectID)` |
 
 **[`mod.objects.register_searcher_action`](../types/mod.objects.register_searcher_action.md)**
 

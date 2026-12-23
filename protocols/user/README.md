@@ -647,7 +647,7 @@ SwarmState: the node signs the proposal and the issuer signs the approval.
 
 ### Synchronisation
 
-Each node's copy of SwarmState lives in the node's own [VFS](../vfs/README.md),
+Each node's copy of SwarmState lives in the node's own `default` [VFS](../vfs/README.md),
 owned by the node identity, under `/swarmstate/<object type>/<object id>`. A
 merge is a union: nothing is overwritten or deleted. The node checks every entry
 from every route before it stores it, and every stored entry again when it
@@ -708,8 +708,8 @@ node indexes the files of its copy that were written without its store.
 
 ### SwarmState files
 
-The node is the [evaluator](../vfs/README.md#the-nodes-own-vfs) of its own VFS,
-and the user module answers it for `/swarmstate`. The node's own rules come first: the user,
+The node is the [evaluator](../vfs/README.md#the-nodes-own-vfs) of its own identity and
+answers only for its `default` VFS, where the user module answers it for `/swarmstate`. The node's own rules come first: the user,
 this node, the node's [manager](../sys/README.md#manager) and a
 [swarm trusted member](types/mod.user.swarm_trusted_member_role.md), a swarm manager among them,
 read any file of the VFS through [`mod.vfs.read_action`](../vfs/types/mod.vfs.read_action.md), the
@@ -724,7 +724,7 @@ trusted member and a hosted app, is allowed:
   the entry files it may see.
 
 A file whose ObjectID is not the `<id>` in its name is refused, and so is every
-other path of the node's VFS and every write. The rule reads the file as it is
+other path of the node's `default` VFS, every other VFS of the node, and every write. The rule reads the file as it is
 and does not ask whether the set admitted it: a member may read a file under
 `/swarmstate` that did not come through the store, and its reader does not admit
 it. An expelled node and a node that is no member are refused.

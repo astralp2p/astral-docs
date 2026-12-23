@@ -4,7 +4,7 @@ Remove an entry of a VFS.
 
 ## Authorization
 
-Asks [`mod.vfs.write_action`](../types/mod.vfs.write_action.md)`{VFSID, Path}` before it looks up the VFS. If no row passes and the VFS's [evaluator](../README.md#evaluator) does not answer yes, it returns `error_message` `not permitted`.
+Asks [`mod.vfs.write_action`](../types/mod.vfs.write_action.md)`{VFSID, Name, Path}` before it looks up the VFS. If no row passes and the [evaluator](../README.md#evaluator) of the VFS identity does not answer yes, it returns `error_message` `not permitted`.
 
 | Module | Who passes? |
 |--------|-------------|
@@ -15,6 +15,7 @@ Asks [`mod.vfs.write_action`](../types/mod.vfs.write_action.md)`{VFSID, Path}` b
 ## Arguments
 
 * vfs (identity) – The VFS to change. Defaults to the caller.
+* name (string8) – The name of the VFS. Defaults to `default`.
 * path (string, required) – The entry to remove.
 * recursive (bool) – When `true`, a folder is removed with everything below it. Defaults to `false`.
 
@@ -23,7 +24,7 @@ The folder that held the entry gets the node's time. The root cannot be removed.
 ## Returned objects
 
 The operation returns one of:
-* An `error_message` object reading `not permitted` if the caller is not authorized, `no such vfs` if the identity has no VFS, `invalid path` if `path` breaks the rules of a path or names the root, `not found` if no entry is at `path`, `not a folder` if a parent in `path` names a file, or `folder not empty` if a folder has entries and `recursive` is not set.
+* An `error_message` object reading `not permitted` if the caller is not authorized, `invalid name` if `name` is empty or breaks the rules of a [name](../README.md#names), `no such vfs` if the identity has no VFS of that name, `invalid path` if `path` breaks the rules of a path or names the root, `not found` if no entry is at `path`, `not a folder` if a parent in `path` names a file, or `folder not empty` if a folder has entries and `recursive` is not set.
 * An `ack` object if the entry was removed.
 
 ## Examples

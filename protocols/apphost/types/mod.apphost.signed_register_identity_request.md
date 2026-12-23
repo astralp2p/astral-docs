@@ -27,7 +27,6 @@ status.
       "RegistrantHash": "XvSuBgVxxq1dvwdDvJ7iTiiyu8WmxJcrS513p7hhuyo=",
       "RequestsVFS": true,
       "RequestsEvaluator": false,
-      "Attachments": null,
       "FiledAt": "2026-12-09T10:00:00Z",
       "Timeout": "2026-12-09T11:00:00Z"
     },

@@ -29,12 +29,13 @@ manager's hosting contract carries every clause of `ContractPermits` beside the
 [`mod.apphost.hosted_identity_role`](../../apphost/types/mod.apphost.hosted_identity_role.md)
 clause that every hosting contract carries. The node is the issuer. Its rows answer for the direct caller alone, but it holds two
 [chain roots](../../auth/README.md#chain-roots): [`mod.vfs.owner_role`](../../vfs/types/mod.vfs.owner_role.md)
-for its own VFS, which holds SwarmState, and, once it holds the swarm manager role, the
+for its own VFSes, among them its `default` VFS, which holds SwarmState, and, once it holds the swarm manager role, the
 [swarm trusted member role](../../user/types/mod.user.swarm_trusted_member_role.md). A clause of
 `ContractPermits` therefore grants what those two answer and nothing else: `mod.vfs.read_action` and
-`mod.vfs.write_action` that list the node's own VFS, and, on a claimed node, object read, object
+`mod.vfs.write_action` that cover the node's own VFSes, and, on a claimed node, object read, object
 search and `mod.vfs.read_action` on any VFS. A `mod.vfs.write_action` clause that lists the node's
-identity lets the manager write the node's own VFS. Every other clause is accepted and grants
+identity lets the manager write every VFS of the node, and one that lists a
+[`mod.vfs.ref`](../../vfs/types/mod.vfs.ref.md) of the node lets it write that VFS alone. Every other clause is accepted and grants
 nothing. The manager's powers come from its appointment, so it sends `ContractPermits` empty. The hosted identity role backs the actions the
 manager takes as itself, as it does for every app the node hosts: registering handlers,
 advertising services, reading and registering blueprints, and registering describers, finders,
