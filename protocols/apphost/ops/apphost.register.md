@@ -4,9 +4,9 @@ Register an app on this node: file a registration request in SwarmState, wait un
 
 After accepting the query, the operation reads one
 [`mod.apphost.register_request`](../types/mod.apphost.register_request.md) from
-the channel. The request carries the name the app gives itself, `Name`, its optional `Icon`, and two optional asks, `Vfs` and `Evaluator`. The request asks for no clauses: the app holds only the hosting contract this node issues it, which carries the [`mod.apphost.hosted_identity_role`](../types/mod.apphost.hosted_identity_role.md) role and nothing else, and asks for actions with [`apphost.request_contract`](apphost.request_contract.md).
+the channel. The request carries the name the app gives itself, `Name`, and its optional `Icon`. The request asks for no clauses: the app holds only the hosting contract this node issues it, which carries the [`mod.apphost.hosted_identity_role`](../types/mod.apphost.hosted_identity_role.md) role and nothing else, and asks for actions with [`apphost.request_contract`](apphost.request_contract.md).
 
-The operation files a `mod.apphost.signed_register_identity_request` that this node signs. The request names this node as `FiledBy` and holds `Name`, `Icon`, the web origin of the caller (empty for a local IPC caller), the asks, and a `Timeout` 1 hour after the time of filing. The node verifies none of `Name`, `Icon` and the origin: they are display fields for the approver.
+The operation files a `mod.apphost.signed_register_identity_request` that this node signs. The request names this node as `FiledBy` and holds `Name`, `Icon`, the web origin of the caller (empty for a local IPC caller), and a `Timeout` 1 hour after the time of filing. The node verifies none of `Name`, `Icon` and the origin: they are display fields for the approver.
 
 When the app sends an `Icon`, the operation stores its bytes as one object, after the caps below pass, and the request names the ObjectID. The object stays on this node, which holds it against purge for 1 hour, the time the request is open, and for the app, with no end, once it mints the app. A call that re-attaches to a request stores nothing. A node that no user has claimed files no request and drops the icon.
 
@@ -27,21 +27,13 @@ The default gate admits `apphost.register`, with a token or without, on an
 ([Gate](../README.md#gate)). A `fresh` node appoints a manager first with
 [`sys.register_manager`](../../sys/ops/sys.register_manager.md).
 
-The operation creates no [`VFS`](../../vfs/README.md): the app creates each of its
-VFSes, `default` included, by using it ([vfs, Creation](../../vfs/README.md#creation)).
-After the access token is minted, the operation names the app the
-[evaluator](../../vfs/README.md#evaluator) of its own identity, with the endpoint
-`astral://<app identity>:vfs.authorize`, so the node asks the app about a read
-or a write of any VFS of the app that the built-in rules refuse. The evaluator
-belongs to the identity, so it answers for every VFS the app creates. The filed request holds the asks, and the operation reads them from the request, not from the call. Either of two fields, both on when absent, leaves the evaluator empty when it is false: `Evaluator` and `Vfs`.
-`Vfs` has no other effect.
-
-Naming the evaluator asks no action. A failure to name it answers an `error_message`
-and no token, though the identity, its contract and its token exist by then. An app registered with
-the defaults serves `vfs.authorize`; an app that does not registers with
-`Evaluator` false.
+The operation creates no [`VFS`](../../vfs/README.md) and names no
+[evaluator](../../vfs/README.md#evaluator). The app creates each of its VFSes,
+`default` included, by using it ([vfs, Creation](../../vfs/README.md#creation)), and an
+app that decides who else reads or writes them names the evaluator with
+[`vfs.set_evaluator`](../../vfs/ops/vfs.set_evaluator.md).
 [`sys.register_manager`](../../sys/ops/sys.register_manager.md) provisions the
-manager app without a request and without an evaluator.
+manager app without a request.
 
 ## Authorization
 
@@ -58,7 +50,7 @@ Asks [`mod.apphost.approve_app_registration_action`](../types/mod.apphost.approv
 * out (string8) – Output format.
 * nonce (string) – Binds the call to its registration request, as described above. At least 128 random bits; a nonce shorter than 26 characters is refused. Without it, the call never re-attaches.
 
-The registration travels as the channel's single input object, with the name and the asks in it,
+The registration travels as the channel's single input object, with the name and the icon in it,
 not in arguments. A query that names an argument other than `in`, `out` and `nonce`, `name`
 among them, is answered `unknown argument: <name>`, and no request is filed.
 
@@ -89,20 +81,13 @@ The operation returns one of:
 ## Examples
 
 ```shellsession
-$ echo '{"Type":"mod.apphost.register_request","Object":{"Name":"notes","Vfs":true,"Evaluator":true}}' | astral-query apphost.register -in json -out json
+$ echo '{"Type":"mod.apphost.register_request","Object":{"Name":"notes"}}' | astral-query apphost.register -in json -out json
 {"Type":"apphost.access_token","Object":{"Identity":"03864ef025fde8fb587d989186ce6a4a186895ee44a926bfc370e2c366597a3f8f","Token":"b9c2e1a3d4f5867a","ExpiresAt":"2036-05-25T12:00:00+02:00"}}
 ```
 
 Registering with a nonce, so that a repeated call after a dropped connection receives a token of the same app:
 
 ```shellsession
-$ echo '{"Type":"mod.apphost.register_request","Object":{"Name":"notes","Vfs":true,"Evaluator":true}}' | astral-query apphost.register -nonce 7d3f9c1e5a2b40868e1f0c3b9a6d2e47 -in json -out json
-{"Type":"apphost.access_token","Object":{"Identity":"03864ef025fde8fb587d989186ce6a4a186895ee44a926bfc370e2c366597a3f8f","Token":"b9c2e1a3d4f5867a","ExpiresAt":"2036-05-25T12:00:00+02:00"}}
-```
-
-Registering without the evaluator, so the new VFS asks no one:
-
-```shellsession
-$ echo '{"Type":"mod.apphost.register_request","Object":{"Name":"notes","Vfs":true,"Evaluator":false}}' | astral-query apphost.register -in json -out json
+$ echo '{"Type":"mod.apphost.register_request","Object":{"Name":"notes"}}' | astral-query apphost.register -nonce 7d3f9c1e5a2b40868e1f0c3b9a6d2e47 -in json -out json
 {"Type":"apphost.access_token","Object":{"Identity":"03864ef025fde8fb587d989186ce6a4a186895ee44a926bfc370e2c366597a3f8f","Token":"b9c2e1a3d4f5867a","ExpiresAt":"2036-05-25T12:00:00+02:00"}}
 ```
