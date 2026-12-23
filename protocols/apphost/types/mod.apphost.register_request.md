@@ -18,14 +18,15 @@ from its host alone, and the app asks for actions with
 * Icon (bytes16) – The bytes of the app's icon, an image file, empty for none.
   At most 65535 bytes. The node stores them as one object and neither reads nor
   verifies them.
-* Vfs (bool, optional) – `true` asks the node to create the `default`
-  [`VFS`](../../vfs/README.md) of the new identity, `false` registers the app
-  without one. Absent means `true`.
+* Vfs (bool, optional) – `false` leaves the evaluator empty, whatever `Evaluator`
+  says. Absent means `true`. The node creates no [`VFS`](../../vfs/README.md) at
+  registration, whatever the value: the app creates its own by
+  [using it](../../vfs/README.md#creation).
 * Evaluator (bool, optional) – `true` names the app the
   [evaluator](../../vfs/README.md#evaluator) of its own identity, which answers for
   every VFS of the app, with the endpoint
   `astral://<app identity>:vfs.authorize`; `false` leaves the evaluator empty.
-  Absent means `true`. Without a VFS it has no effect.
+  Absent means `true`.
 
 In JSON, `Icon` is base64, and an absent or `null` `Icon` means none.
 

@@ -23,7 +23,7 @@ Asks [`mod.vfs.read_action`](../types/mod.vfs.read_action.md)`{VFSID, Name, Path
 ## Returned objects
 
 The operation returns one of:
-* An `error_message` object reading `not permitted` if the caller is not authorized, `invalid name` if `name` is empty or breaks the rules of a [name](../README.md#names), `no such vfs` if the identity has no VFS of that name, `invalid path` if `path` breaks the rules of a path, `not found` if no entry is at `path`, or `not a folder` if `path`, or a parent in it, names a file. An `error_message` ends the stream and follows any entries already sent.
+* An `error_message` object reading `not permitted` if the caller is not authorized, `invalid name` if `name` is empty or breaks the rules of a [name](../README.md#names), `no such vfs` if the identity has no VFS of that name and the call does not [create it](../README.md#creation), `no vfses left` if the call would create one above the VFS limit, `invalid path` if `path` breaks the rules of a path, `not found` if no entry is at `path`, or `not a folder` if `path`, or a parent in it, names a file. An `error_message` ends the stream and follows any entries already sent.
 * A [`mod.vfs.entry`](../types/mod.vfs.entry.md) object for each entry of the folder. The `ID` of a folder entry is the `Object ID` of its [`mod.vfs.directory`](../types/mod.vfs.directory.md).
 * An `eos` object terminating the stream.
 

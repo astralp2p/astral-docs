@@ -55,7 +55,7 @@ grants a role to its subject alone, and its issuer must hold the role itself.
 | [Swarm member](../user/types/mod.user.swarm_member_role.md) | `mod.user.swarm_member_role` | the user; the node; a swarm trusted member |
 | [Hosted identity](../apphost/types/mod.apphost.hosted_identity_role.md) | `mod.apphost.hosted_identity_role` | the node; a swarm member |
 | [Hosted mailbox](../messaging/types/mod.messaging.hosted_mailbox_role.md) | `mod.messaging.hosted_mailbox_role` | the node |
-| [VFS owner](../vfs/types/mod.vfs.owner_role.md) | `mod.vfs.owner_role` | an identity that has one or more VFSes on this node, for the direct caller only |
+| [VFS owner](../vfs/types/mod.vfs.owner_role.md) | `mod.vfs.owner_role` | an identity that has one or more VFSes on this node, or holds the hosted identity role, for the direct caller only |
 
 A role answers for the roles below it: a swarm manager is a swarm trusted member, and a
 swarm trusted member is a swarm member. The user passes all three.
@@ -161,7 +161,7 @@ roles are chain roots, and every other row answers for the direct caller alone:
 | Chain root | Roots | Held by |
 |------------|-------|---------|
 | [`mod.user.swarm_trusted_member_role`](../user/types/mod.user.swarm_trusted_member_role.md) | `objects.read_object_action`, `objects.search_object_action`, `vfs.read_action` on any VFS | the user, through its row for the role; a swarm trusted member; a swarm manager |
-| [`mod.vfs.owner_role`](../vfs/types/mod.vfs.owner_role.md) | `vfs.read_action` and `vfs.write_action` on the issuer's own VFSes | an identity that has one or more VFSes on this node, asked at hop 0 |
+| [`mod.vfs.owner_role`](../vfs/types/mod.vfs.owner_role.md) | `vfs.read_action` and `vfs.write_action` on the issuer's own VFSes | an identity that has one or more VFSes on this node, or holds the hosted identity role, asked at hop 0 |
 
 The swarm manager role is not a chain root: a manager's rows pass its own actions and no
 contract passes them on. So the user may root a contract for an object read or a VFS read,

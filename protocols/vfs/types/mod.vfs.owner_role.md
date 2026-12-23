@@ -1,6 +1,7 @@
 # mod.vfs.owner_role
 
-A [role](../../../core-definitions/role.md): the identity has one or more VFSes on this node. It backs
+A [role](../../../core-definitions/role.md): the identity has one or more VFSes on this node, or may
+[create its own](../README.md#creation). It backs
 [`mod.vfs.read_action`](mod.vfs.read_action.md) and [`mod.vfs.write_action`](mod.vfs.write_action.md)
 for the identity's own VFSes, and nothing else. The role belongs to the identity, not to one VFS:
 an identity owns every VFS it holds, whatever its name, and the role carries no name.
@@ -14,8 +15,9 @@ The role answers only when the issuer is the identity of the VFS the action name
 contract from an owner grants nothing on another identity's VFS. No approval of an app's request passes through the role:
 the approver asks the action without a VFS, so the role never answers it.
 
-It is held without a contract by an identity that has at least one VFS on this node, such as a
-hosted app, and by the node for its own VFSes. The node passes it to the direct caller only, so a contract that
+It is held by an identity that has at least one VFS on this node, by a holder of
+[`mod.apphost.hosted_identity_role`](../../apphost/types/mod.apphost.hosted_identity_role.md), which creates its
+VFSes by using them, and by the node for its own VFSes. The node passes it to the direct caller only, so a contract that
 carries it grants nothing: a clause for the role is accepted and has no effect. A clause for the role has `Delegation` 0 and no
 constraints. An app never requests it.
 
