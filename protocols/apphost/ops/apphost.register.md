@@ -4,9 +4,11 @@ Register an app on this node: file a registration request in SwarmState, wait un
 
 After accepting the query, the operation reads one
 [`mod.apphost.register_request`](../types/mod.apphost.register_request.md) from
-the channel. The request carries the name the app gives itself, `Name`, and two optional asks, `Vfs` and `Evaluator`. The request asks for no clauses: the app holds only the hosting contract this node issues it, which carries the [`mod.apphost.hosted_identity_role`](../types/mod.apphost.hosted_identity_role.md) role and nothing else, and asks for actions with [`apphost.request_contract`](apphost.request_contract.md).
+the channel. The request carries the name the app gives itself, `Name`, its optional `Icon`, and two optional asks, `Vfs` and `Evaluator`. The request asks for no clauses: the app holds only the hosting contract this node issues it, which carries the [`mod.apphost.hosted_identity_role`](../types/mod.apphost.hosted_identity_role.md) role and nothing else, and asks for actions with [`apphost.request_contract`](apphost.request_contract.md).
 
-The operation files a `mod.apphost.signed_register_identity_request` that this node signs. The request names this node as `FiledBy` and holds `Name`, the web origin of the caller (empty for a local IPC caller), the asks, and a `Timeout` 1 hour after the time of filing. The node verifies neither `Name` nor the origin: they are display fields for the approver.
+The operation files a `mod.apphost.signed_register_identity_request` that this node signs. The request names this node as `FiledBy` and holds `Name`, `Icon`, the web origin of the caller (empty for a local IPC caller), the asks, and a `Timeout` 1 hour after the time of filing. The node verifies none of `Name`, `Icon` and the origin: they are display fields for the approver.
+
+When the app sends an `Icon`, the operation stores its bytes as one object, after the caps below pass, and the request names the ObjectID. The object stays on this node, which holds it against purge for 1 hour, the time the request is open, and for the app, with no end, once it mints the app. A call that re-attaches to a request stores nothing. A node that no user has claimed files no request and drops the icon.
 
 An approval decides the registration. While `register_auto_approve` is on in the `apphost` module's configuration, this node approves its own request automatically, with no [`user.answer_request`](../../user/ops/user.answer_request.md); the setting is off by default. A decline that this node or the swarm user issued stops that automatic approval. No node approves the registration of another host on its own, whatever role it holds, the swarm manager role included. Otherwise the registration waits for an approval with `user.answer_request`: by the user, `as=user` on a node that can sign with the user key, or by a holder of the swarm manager role, `as=node`. With the setting off, this node waits for that answer also when it holds the swarm manager role itself, as a node a claim made does. A decline does not end the wait: the request's `Timeout` does, and the operation then answers `registration declined`.
 
@@ -77,6 +79,8 @@ The operation returns one of:
   arrived over a link.
 * An `error_message` object reading `nonce shorter than 26 characters` if
   `nonce` is not empty and shorter than 26 characters. No request is filed.
+* An `error_message` object reading `icon larger than 65535 bytes` if `Icon` is
+  larger. No request is filed.
 * An `error_message` object reading `unknown argument: <name>` if the query
   names an argument other than `in`, `out` and `nonce`.
 * An `error_message` object reading `unexpected object: <type>` if the input

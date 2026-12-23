@@ -20,6 +20,7 @@ SwarmState admits it once FiledBy is a member of the swarm.
 
 * FiledBy (identity) – Identity of the node that hosts the app, files the request and signs it.
 * Name (string8) – The name the app gave itself. A display field for the approver; the host does not verify it.
+* Icon (object_id, optional) – The ID of the object that holds the bytes of the icon the app sent, absent when it sent none. A display field for the approver; the host does not verify it. FiledBy stores the object, and SwarmState carries the ID alone, so another node reads the icon from FiledBy with [`objects.read`](../../objects/ops/objects.read.md).
 * Origin (string8) – The web origin of the caller, empty for a local IPC caller. A display field for the approver; the host copies it from the call and does not verify it.
 * RegistrantHash (bytes8) – The SHA-256 of the nonce the registrant passed to `apphost.register`, empty when it passed none. A later call that presents the same nonce re-attaches to the request. A call without a nonce never re-attaches. The request holds the hash, never the nonce, because every member reads the request.
 * RequestsVFS (bool) – Whether the registration asks for the `default` [`VFS`](../../vfs/README.md) of the new identity, with the default of its [`mod.apphost.register_request`](mod.apphost.register_request.md) resolved.
@@ -47,6 +48,7 @@ text, and a text signature still covers them.
   "Object": {
     "FiledBy": "0282fee8775757cdd8fda8b220195f5b8611312cd145c5a1a3aa55df210e779b2c",
     "Name": "notes",
+    "Icon": null,
     "Origin": "https://notes.example",
     "RegistrantHash": "XvSuBgVxxq1dvwdDvJ7iTiiyu8WmxJcrS513p7hhuyo=",
     "RequestsVFS": true,

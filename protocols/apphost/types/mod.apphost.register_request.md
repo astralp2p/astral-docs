@@ -15,6 +15,9 @@ from its host alone, and the app asks for actions with
 ## Fields
 
 * Name (string8) – The name the app gives itself. The node does not verify it.
+* Icon (bytes16) – The bytes of the app's icon, an image file, empty for none.
+  At most 65535 bytes. The node stores them as one object and neither reads nor
+  verifies them.
 * Vfs (bool, optional) – `true` asks the node to create the `default`
   [`VFS`](../../vfs/README.md) of the new identity, `false` registers the app
   without one. Absent means `true`.
@@ -23,6 +26,8 @@ from its host alone, and the app asks for actions with
   every VFS of the app, with the endpoint
   `astral://<app identity>:vfs.authorize`; `false` leaves the evaluator empty.
   Absent means `true`. Without a VFS it has no effect.
+
+In JSON, `Icon` is base64, and an absent or `null` `Icon` means none.
 
 In JSON, an absent or `null` `Vfs` or `Evaluator` means `true`. The binary
 encoding writes a presence flag before each of the two fields, so a binary
@@ -39,6 +44,7 @@ write the built-in rules refuse otherwise waits for the question to time out.
   "Type": "mod.apphost.register_request",
   "Object": {
     "Name": "smithd",
+    "Icon": null,
     "Vfs": true,
     "Evaluator": false
   }
