@@ -22,7 +22,7 @@ Asks [`mod.vfs.read_action`](../types/mod.vfs.read_action.md)`{VFSID, Name}` bef
 ## Returned objects
 
 The operation returns one of:
-* An `error_message` object reading `not permitted` if the caller is not authorized, `invalid name` if `name` is empty or breaks the rules of a [name](../README.md#names), or `no such vfs` if the identity has no VFS of that name.
+* An `error_message` object reading `not permitted` if the caller is not authorized, `invalid name` if `name` is empty or breaks the rules of a [name](../README.md#names), `no such vfs` if the identity has no VFS of that name and the call does not [create it](../README.md#creation), or `no vfses left` if the call would create one above the VFS limit.
 * A [`mod.vfs.info`](../types/mod.vfs.info.md) object for the VFS.
 
 ## Examples
