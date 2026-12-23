@@ -46,13 +46,15 @@ An event for a parent carries the name of the entry. The order is the one Linux 
 
 The node never waits for a caller. A query holds a bounded number of unsent events. The events of a change that do not all fit are dropped together, and one `IN_Q_OVERFLOW` event with `WD` `-1` takes their place. Later changes are dropped without another mark until one fits. A caller that receives `IN_Q_OVERFLOW` lists the watched folders again with [`vfs.ls`](vfs.ls.md). An event equal to the unsent event before it is merged into it. An answer, and the `IN_IGNORED` event before the `ack` of an `rm_watch`, is never dropped.
 
+A query also holds a bounded number of unsent answers. A request past that number ends the query. When the caller closes its side of the channel, the query ends and its unsent answers and events are dropped.
+
 The limits are keys of the module configuration. A value of `0` is replaced by its default.
 
 | Key | Default | Meaning |
 |-----|---------|---------|
 | `watch_instance_limit` | `128` | The open `vfs.watch` queries on one VFS. |
 | `watch_limit` | `8192` | The watches of one query. |
-| `watch_queue_limit` | `16384` | The unsent events of one query. |
+| `watch_queue_limit` | `16384` | The unsent events of one query, and separately its unsent answers. |
 
 ## Returned objects
 
