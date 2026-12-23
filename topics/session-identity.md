@@ -31,7 +31,7 @@ list a query to the node must appear on
 ([Node states](../protocols/sys/README.md#node-states)). A session without
 a token also needs the operation on `gate.tokenless`. By default:
 
-| [Node](../core-definitions/node.md) state | Without a token | With a token |
+| Node state | Without a token | With a token |
 |------------|-----------------|--------------|
 | `fresh` | `.spec`, [`sys.register_manager`](../protocols/sys/ops/sys.register_manager.md), [`user.info`](../protocols/user/ops/user.info.md) | the same |
 | `unclaimed` | `.spec`, `user.info`, [`apphost.register`](../protocols/apphost/ops/apphost.register.md) | `.spec`, `user.info`, [`user.derive_identity`](../protocols/user/ops/user.derive_identity.md), [`user.bootstrap`](../protocols/user/ops/user.bootstrap.md), [`user.join`](../protocols/user/ops/user.join.md), `apphost.register`, [`apphost.bind`](../protocols/apphost/ops/apphost.bind.md), [`apphost.register_handler`](../protocols/apphost/ops/apphost.register_handler.md), [`apphost.cancel`](../protocols/apphost/ops/apphost.cancel.md), [`nodes.resolve_endpoints`](../protocols/nodes/ops/nodes.resolve_endpoints.md), [`crypto.register_signer`](../protocols/crypto/ops/crypto.register_signer.md) |
@@ -72,6 +72,6 @@ that identity `not permitted`. A service provider uses its app token: the hosted
 | Purpose | Session |
 |---------|---------|
 | Appoint the manager of a `fresh` node | No token, or any token: `sys.register_manager`. |
-| Claim a node | The manager's [App](../core-definitions/app.md) token, or the node's token, on an `unclaimed` node. |
+| Claim a node | The manager's App token, or the node's token, on an `unclaimed` node. |
 | Obtain an app identity | No token: `apphost.register`. An Approval of the registration request decides it: a `user.answer_request` by the user or by a holder of the swarm manager role, or the host's own while `register_auto_approve` is on. An `unclaimed` node decides it with `register_auto_approve`. |
 | Run app queries, handlers, or [services](services.md) | The app's token. The hosted identity role passes the operations it backs; anything else needs a grant from `apphost.request_contract`. |

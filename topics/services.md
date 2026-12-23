@@ -31,7 +31,7 @@ Provider app                  Node                         Consumer app
 [`services.advertise`](../protocols/services/ops/services.advertise.md) binds the
 calling app to a fixed set of names on its hosting node. Admission claims every
 `(provider, name)` pair or none; an existing binding for any pair refuses the
-whole set. The initial [`ack`](../primitive-types/ack.md) confirms readiness.
+whole set. The initial `ack` confirms readiness.
 
 ### Provider rules
 
@@ -100,7 +100,7 @@ local providers for the discovered services, plus swarm members when
 `reach=swarm`. The node evaluates them for the caller and streams the visible
 available offerings as they arrive. A `follow` requires `services`.
 
-An [`eos`](../primitive-types/eos.md) ends the initial attempt. Without `follow`, the channel then closes.
+An `eos` ends the initial attempt. Without `follow`, the channel then closes.
 With `follow`, it stays open for updated offerings, withdrawals, new providers,
 and provider removals. Updates replace the complete offering for a key; slow
 readers receive the latest value, not every intermediate value. A write timeout
@@ -124,7 +124,7 @@ for range w.Changed() {
 | [`services.removed`](../protocols/services/types/services.removed.md) | The listed keys left the caller's view; remove them. `Cause` says why: `member_lost` (on a follow the node retries the swarm member, and the offerings may return as updates), `member_left`, `member_removed`, `binding_closed`, or `hidden`. |
 | `eos` without `services.incomplete` | Initial evaluation completed, including unavailable and filtered answers. No offerings can mean no providers, no available answers, or no visible ones. |
 | [`services.incomplete`](../protocols/services/types/services.incomplete.md), then `eos` | Some initial work timed out, lost its provider, or failed at a swarm member. Keep current offerings; the named services may lack results. |
-| [`error_message`](../primitive-types/error_message.md), then close before any update | Invalid arguments, or `follow` without `services`; no provider was evaluated. |
+| `error_message`, then close before any update | Invalid arguments, or `follow` without `services`; no provider was evaluated. |
 | apphost `error_msg{denied}` | Session admission failed; a token-less session cannot discover under the default gate. |
 | Close before `eos` | Discovery failed; this is not a successful empty result. |
 
@@ -150,7 +150,7 @@ for `S` on `N`.
 
 | Caller | Open `player` | Private `bitcoin-wallet` |
 |--------|---------------|--------------------------|
-| [Swarm](../core-definitions/swarm.md) app | shown | hidden |
+| Swarm app | shown | hidden |
 | A swarm manager | shown | shown |
 | Friend's app | hidden | hidden |
 | The user | shown | shown |
@@ -238,7 +238,7 @@ until its binding ends.
 
 The [advertise reference](../protocols/services/ops/services.advertise.md) limits
 one binding to 1–64 distinct names: each name is non-empty, contains no comma
-or surrounding whitespace, and fits [`string8`](../primitive-types/string8.md). Only one live binding owns each
+or surrounding whitespace, and fits `string8`. Only one live binding owns each
 `(provider, name)` pair; a reconnect can conflict until the old binding closes.
 
 A node restart ends all bindings and discovery streams. Providers advertise
