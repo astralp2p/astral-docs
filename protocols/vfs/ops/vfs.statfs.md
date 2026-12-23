@@ -1,6 +1,6 @@
 # vfs.statfs
 
-Answer the facts about one VFS: its root, usage, inodes and limits, and the usage and the cap of its identity, so the caller sees the room left at both [levels](../README.md#limits).
+Answer the facts about one VFS: its root, its own usage and inodes, and the usage and the limits of its identity, so the caller sees the room the identity has left ([Limits](../README.md#limits)).
 
 ## Authorization
 
@@ -29,5 +29,5 @@ The operation returns one of:
 
 ```shellsession
 $ astral-query vfs.statfs -out json
-{"Type":"mod.vfs.info","Object":{"Evaluator":"astral://0282fee8775757cdd8fda8b220195f5b8611312cd145c5a1a3aa55df210e779b2c:vfs.authorize","IdentityInodeLimit":0,"IdentityInodes":1,"IdentityQuota":0,"IdentityUsage":6,"InodeLimit":1000000,"Inodes":1,"Name":"default","Quota":1073741824,"Root":"data1fysiashf4okmwa1g9o54m3h41m1i6xgjt39as4ws39q5hfyxuo8iq","Usage":6,"VFS":"0282fee8775757cdd8fda8b220195f5b8611312cd145c5a1a3aa55df210e779b2c"}}
+{"Type":"mod.vfs.info","Object":{"Evaluator":"astral://0282fee8775757cdd8fda8b220195f5b8611312cd145c5a1a3aa55df210e779b2c:vfs.authorize","InodeLimit":1000000,"Inodes":1,"Name":"default","Quota":1073741824,"Root":"data1fysiashf4okmwa1g9o54m3h41m1i6xgjt39as4ws39q5hfyxuo8iq","Usage":6,"VFS":"0282fee8775757cdd8fda8b220195f5b8611312cd145c5a1a3aa55df210e779b2c","VFSCount":1,"VFSInodes":1,"VFSLimit":16,"VFSUsage":6}}
 ```

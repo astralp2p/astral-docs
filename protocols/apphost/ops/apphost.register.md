@@ -26,9 +26,10 @@ The default gate admits `apphost.register`, with a token or without, on an
 [`sys.register_manager`](../../sys/ops/sys.register_manager.md).
 
 After the access token is minted, the operation creates the `default`
-[`VFS`](../../vfs/README.md) of the new identity with the default quotas: the
-`byte_limit` and `inode_limit` of the `vfs` module configuration, `1073741824`
-bytes and `1000000` inodes by default. The request holds the asks, and the operation reads them from the request, not from the call. The VFS names the app its
+[`VFS`](../../vfs/README.md) of the new identity. The VFS counts toward the limits
+of the identity, which follow the `byte_limit`, `inode_limit` and `vfs_limit` keys of
+the `vfs` module configuration until [`vfs.set_quota`](../../vfs/ops/vfs.set_quota.md)
+sets them ([vfs, Limits](../../vfs/README.md#limits)). The request holds the asks, and the operation reads them from the request, not from the call. The VFS names the app its
 [evaluator](../../vfs/README.md#evaluator), with the endpoint
 `astral://<app identity>:vfs.authorize`, so the node asks the app about a read
 or a write of the VFS that the built-in rules refuse. Two fields of the

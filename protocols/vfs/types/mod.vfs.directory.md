@@ -27,7 +27,7 @@ An entry is 59 bytes plus the bytes of its name. It carries no type header and n
 * The `ID` of a file in a directory is the `Object ID` of its content. The `ID` of a sub-folder is the `Object ID` of its directory.
 * Each state of a folder has exactly one directory. All empty folders have the directory with a count of 0 and share one `Object ID`.
 * A directory with entries out of order, a repeated name, an invalid name, or a flag bit other than bit 0 set is invalid.
-* The flags, the modification times and the creation times of the entries are part of the hashed bytes, so a change of any of them changes the `Object ID` of the root. Two folders with the same files have different `Object ID`s when their entries were created at different times. The VFS identity, the VFS name, the limits, the usage, the clauses and the modification time of the root itself are not hashed.
+* The flags, the modification times and the creation times of the entries are part of the hashed bytes, so a change of any of them changes the `Object ID` of the root. Two folders with the same files have different `Object ID`s when their entries were created at different times. The VFS identity, the VFS name, the limits of the identity, the usage, the clauses and the modification time of the root itself are not hashed.
 
 ## Examples
 

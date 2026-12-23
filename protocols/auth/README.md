@@ -259,7 +259,7 @@ root](#chain-roots) also answer for the issuer of a contract.
 | [`mod.fs.attach_path_action`](../fs/types/mod.fs.attach_path_action.md) | `Repo`, `Path` | expose a host path as a repository or a watch | user, node |
 | [`mod.vfs.read_action`](../vfs/types/mod.vfs.read_action.md) | `VFSID`, `Name`, `Path` | list, stat and read on a VFS | user, node, sys manager, VFS owner (chain root; its own VFSes), swarm trusted member (chain root; any VFS) |
 | [`mod.vfs.write_action`](../vfs/types/mod.vfs.write_action.md) | `VFSID`, `Name`, `Path` | write, mkdir, move, remove, touch and chtimes on a VFS | user, node, VFS owner (chain root; its own VFSes) |
-| [`mod.vfs.manage_action`](../vfs/types/mod.vfs.manage_action.md) | `VFSID`, `Name` | list volumes, create a VFS, set its quota and its evaluator, and set the cap of an identity | user, node, sys manager |
+| [`mod.vfs.manage_action`](../vfs/types/mod.vfs.manage_action.md) | `VFSID`, `Name` | list volumes, create a VFS, set its evaluator, and set the limits of an identity | user, node, sys manager |
 
 ### tree, dir, log, mcp
 
