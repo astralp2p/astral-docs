@@ -54,8 +54,8 @@ The manager:
   [`dir.set_alias`](../dir/ops/dir.set_alias.md);
 * holds [`mod.vfs.manage_action`](../vfs/types/mod.vfs.manage_action.md) and
   [`mod.vfs.read_action`](../vfs/types/mod.vfs.read_action.md) for every VFS of
-  the node, so it lists, creates and limits every VFS, sets
-  its [evaluator](../vfs/README.md#evaluator) and reads its content; it holds no
+  the node, so it lists and creates every VFS, sets the limits and
+  the [evaluator](../vfs/README.md#evaluator) of any identity and reads every VFS; it holds no
   [`mod.vfs.write_action`](../vfs/types/mod.vfs.write_action.md) by this rule,
   and the apphost [gate](../apphost/README.md#gate) admits the `vfs` operations
   only in the states whose list names them, by default `claimed` alone. The read is the

@@ -22,8 +22,8 @@ SwarmState admits it once FiledBy is a member of the swarm.
 * Name (string8) – The name the app gave itself. A display field for the approver; the host does not verify it.
 * Origin (string8) – The web origin of the caller, empty for a local IPC caller. A display field for the approver; the host copies it from the call and does not verify it.
 * RegistrantHash (bytes8) – The SHA-256 of the nonce the registrant passed to `apphost.register`, empty when it passed none. A later call that presents the same nonce re-attaches to the request. A call without a nonce never re-attaches. The request holds the hash, never the nonce, because every member reads the request.
-* RequestsVFS (bool) – Whether the registration asks for a [`VFS`](../../vfs/README.md) of the new identity, with the default of its [`mod.apphost.register_request`](mod.apphost.register_request.md) resolved.
-* RequestsEvaluator (bool) – Whether the registration asks to name the app the [evaluator](../../vfs/README.md#evaluator) of its VFS, with the default resolved. It has no effect without a VFS.
+* RequestsVFS (bool) – Whether the registration asks for the `default` [`VFS`](../../vfs/README.md) of the new identity, with the default of its [`mod.apphost.register_request`](mod.apphost.register_request.md) resolved.
+* RequestsEvaluator (bool) – Whether the registration asks to name the app the [evaluator](../../vfs/README.md#evaluator) of its own identity, which answers for every VFS of the app, with the default resolved. It has no effect without a VFS.
 * FiledAt (time) – Time the request was filed.
 * Timeout (time) – Time after which the request can no longer be answered. It
   is after FiledAt and at most 1 hour after it; a new request defaults to

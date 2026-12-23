@@ -13,7 +13,7 @@ channel until an `eos`. Each clause carries its constraints. The operation sets 
 * A clause with no type is answered `invalid clause: missing type`, and one with an unknown type `invalid clause: <type>: unknown type`. A bare role check is answered `invalid clause: <type>: a bare role check is not a role`. Constraints that the action does not evaluate are answered `invalid clause: <type>: takes no constraints`.
 * A clause for a role is answered `invalid clause: <type>: a role is not requestable`.
 
-When a live chain covers the clauses, the operation answers it at once, with no request: a contract from this node to the app that holds each clause and names a request as its `RequestID`, whose parent link is active too. The parent link is a contract to this node, from the user or a swarm member, that names the same request. A node that holds the [swarm manager](../../user/types/mod.user.swarm_manager_role.md) role needs no parent link: it heads the chain of a link it issues, and the link grants only what the node's own chain roots answer (reads of objects and of any VFS, and reads and writes of its own VFS). For any other clause it answers a link that grants nothing.
+When a live chain covers the clauses, the operation answers it at once, with no request: a contract from this node to the app that holds each clause and names a request as its `RequestID`, whose parent link is active too. The parent link is a contract to this node, from the user or a swarm member, that names the same request. A node that holds the [swarm manager](../../user/types/mod.user.swarm_manager_role.md) role needs no parent link: it heads the chain of a link it issues, and the link grants only what the node's own chain roots answer (reads of objects and of any VFS, and reads and writes of its own VFSes). For any other clause it answers a link that grants nothing.
 
 Otherwise the node files a
 [`mod.user.signed_contract_request`](../../user/types/mod.user.signed_contract_request.md)
@@ -88,7 +88,7 @@ an `error_message` rather than a rejection.
 
 ## Examples
 
-Read of one VFS, with the chain live:
+Read of every VFS of one identity, with the chain live:
 
 ```shellsession
 $ printf '%s\n' '{"Type":"mod.auth.clause","Object":{"Type":"mod.vfs.read_action","Constraints":[{"Type":"identity","Object":"02bef8840eb35ef2ae3c83c07cb5779278904f99cb4103f71e37cc69931ae5e15f"}],"Delegation":0}}' '{"Type":"eos","Object":""}' | astral-query apphost.request_contract -in json -out json

@@ -25,20 +25,22 @@ The default gate admits `apphost.register`, with a token or without, on an
 ([Gate](../README.md#gate)). A `fresh` node appoints a manager first with
 [`sys.register_manager`](../../sys/ops/sys.register_manager.md).
 
-After the access token is minted, the operation creates the
-[`VFS`](../../vfs/README.md) of the new identity with the default quotas: the
-`byte_limit` and `inode_limit` of the `vfs` module configuration, `1073741824`
-bytes and `1000000` inodes by default. The request holds the asks, and the operation reads them from the request, not from the call. The VFS names the app its
-[evaluator](../../vfs/README.md#evaluator), with the endpoint
+After the access token is minted, the operation creates the `default`
+[`VFS`](../../vfs/README.md) of the new identity. The VFS counts toward the limits
+of the identity, which follow the `byte_limit`, `inode_limit` and `vfs_limit` keys of
+the `vfs` module configuration until [`vfs.set_quota`](../../vfs/ops/vfs.set_quota.md)
+sets them ([vfs, Limits](../../vfs/README.md#limits)). The request holds the asks, and the operation reads them from the request, not from the call. The operation then names the app the
+[evaluator](../../vfs/README.md#evaluator) of its own identity, with the endpoint
 `astral://<app identity>:vfs.authorize`, so the node asks the app about a read
-or a write of the VFS that the built-in rules refuse. Two fields of the
-request turn this off, and both are on when absent:
+or a write of any VFS of the app that the built-in rules refuse. The evaluator
+belongs to the identity, so it also answers for the VFSes the app is given later
+under other names. Two fields of the request turn this off, and both are on when absent:
 
 * `Vfs` false creates no VFS, and `Evaluator` then has no effect.
-* `Evaluator` false creates the VFS with an empty evaluator.
+* `Evaluator` false creates the VFS and leaves the evaluator of the app empty.
 
-Creating the VFS and naming its evaluator ask no action. A
-failure to create the VFS or to name its evaluator answers an `error_message`
+Creating the VFS and naming the evaluator ask no action. A
+failure to create the VFS or to name the evaluator answers an `error_message`
 and no token, though the identity, its contract and its token exist by then. An app registered with
 the defaults serves `vfs.authorize`; an app that does not registers with
 `Evaluator` false.
