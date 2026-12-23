@@ -44,7 +44,7 @@ An event for a parent carries the name of the entry. The order is the one Linux 
 
 ## Slow callers
 
-The node never waits for a caller. A query holds a bounded number of unsent events. The events of a change that do not all fit are dropped together, and one `IN_Q_OVERFLOW` event with `WD` `-1` takes their place. Later changes are dropped without another mark until one fits. A caller that receives `IN_Q_OVERFLOW` lists the watched folders again with [`vfs.ls`](vfs.ls.md). An event equal to the unsent event before it is merged into it. An answer is never dropped.
+The node never waits for a caller. A query holds a bounded number of unsent events. The events of a change that do not all fit are dropped together, and one `IN_Q_OVERFLOW` event with `WD` `-1` takes their place. Later changes are dropped without another mark until one fits. A caller that receives `IN_Q_OVERFLOW` lists the watched folders again with [`vfs.ls`](vfs.ls.md). An event equal to the unsent event before it is merged into it. An answer, and the `IN_IGNORED` event before the `ack` of an `rm_watch`, is never dropped.
 
 The limits are keys of the module configuration. A value of `0` is replaced by its default.
 
@@ -68,7 +68,7 @@ The answer to `mod.vfs.rm_watch` is one of:
 * An `ack` object. The `IN_IGNORED` event of the watch precedes it.
 * An `error_message` object reading `invalid watch` if the query has no such watch.
 
-The answer to any other object is an `error_message` reading `unexpected object: <type>`. An `error_message` after the `ack` answers one request and leaves the query open.
+The answer to any other object is an `error_message` reading `unexpected object: <type>`. An `error_message` after the `ack` answers one request and leaves the query open. An object whose type has no blueprint ends the query without an answer.
 
 ## Examples
 
