@@ -1,6 +1,6 @@
 # mod.vfs.info
 
-The facts about one VFS: its identity, name, root and evaluator, its own usage, and the usage and the limits of its identity ([vfs, Limits](../README.md#limits)). Two VFSes of one identity have separate facts, told apart by `Name`, and both report the same usage and limits of the identity.
+The facts about one VFS: its identity, name and root, its own usage, and the usage, the limits and the evaluator of its identity ([vfs, Limits](../README.md#limits)). Two VFSes of one identity have separate facts, told apart by `Name`, and both report the same usage, limits and evaluator of the identity.
 
 ## Fields
 
@@ -11,7 +11,7 @@ The facts about one VFS: its identity, name, root and evaluator, its own usage, 
 * Quota (uint64) – The byte limit of the identity in effect. `0` means no limit.
 * Inodes (uint64) – The inodes of the identity: the sum of `VFSInodes` over every VFS of the identity.
 * InodeLimit (uint64) – The inode limit of the identity in effect. `0` means no limit.
-* Evaluator (string8) – The endpoint of the [evaluator](../README.md#evaluator), of the form `astral://<identity-or-alias>:<op>`, as it was set. Empty when the VFS names no evaluator.
+* Evaluator (string8) – The endpoint of the [evaluator](../README.md#evaluator) of the identity, of the form `astral://<identity-or-alias>:<op>`, as it was set. The evaluator answers for every VFS of the identity, so every VFS of one identity reports the same endpoint. Empty when the identity names no evaluator.
 * VFSUsage (uint64) – The bytes of file content this VFS holds. Each distinct file `Object ID` counts once, and a folder counts no bytes.
 * VFSInodes (uint64) – The number of inodes in use in this VFS: one per entry. The root uses no inode.
 * VFSCount (uint64) – The number of VFSes of the identity, `default` included.

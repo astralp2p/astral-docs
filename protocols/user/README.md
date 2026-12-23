@@ -708,8 +708,8 @@ node indexes the files of its copy that were written without its store.
 
 ### SwarmState files
 
-The node is the [evaluator](../vfs/README.md#the-nodes-own-vfs) of its own `default` VFS,
-and the user module answers it for `/swarmstate`. The node's own rules come first: the user,
+The node is the [evaluator](../vfs/README.md#the-nodes-own-vfs) of its own identity and
+answers only for its `default` VFS, where the user module answers it for `/swarmstate`. The node's own rules come first: the user,
 this node, the node's [manager](../sys/README.md#manager) and a
 [swarm trusted member](types/mod.user.swarm_trusted_member_role.md), a swarm manager among them,
 read any file of the VFS through [`mod.vfs.read_action`](../vfs/types/mod.vfs.read_action.md), the

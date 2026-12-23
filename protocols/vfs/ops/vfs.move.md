@@ -4,7 +4,7 @@ Move or rename an entry of a VFS.
 
 ## Authorization
 
-Asks [`mod.vfs.write_action`](../types/mod.vfs.write_action.md)`{VFSID, Name, Path}` twice, first with `from` as `Path` and then with `to`, before it moves the entry; the first check comes before it looks up the VFS. If no row passes a check and the VFS's [evaluator](../README.md#evaluator) does not answer yes to it, it returns `error_message` `not permitted`.
+Asks [`mod.vfs.write_action`](../types/mod.vfs.write_action.md)`{VFSID, Name, Path}` twice, first with `from` as `Path` and then with `to`, before it moves the entry; the first check comes before it looks up the VFS. If no row passes a check and the [evaluator](../README.md#evaluator) of the VFS identity does not answer yes to it, it returns `error_message` `not permitted`.
 
 | Module | Who passes? |
 |--------|-------------|
