@@ -4,7 +4,7 @@ Watch a VFS for changes, as Linux inotify(7) watches a filesystem. The operation
 
 ## Authorization
 
-Asks [`mod.vfs.read_action`](../types/mod.vfs.read_action.md)`{VFSID, Name}` before it looks up the VFS, and [`mod.vfs.read_action`](../types/mod.vfs.read_action.md)`{VFSID, Name, Path}` for each [`mod.vfs.add_watch`](../types/mod.vfs.add_watch.md). If no row passes and the [evaluator](../README.md#evaluator) of the VFS identity does not answer yes, it returns `error_message` `not permitted`. A watch that was added stays when the caller loses the read.
+Asks [`mod.vfs.read_action`](../types/mod.vfs.read_action.md)`{VFSID, Name}` before it looks up the VFS, and [`mod.vfs.read_action`](../types/mod.vfs.read_action.md)`{VFSID, Name, Path}` for each [`mod.vfs.add_watch`](../types/mod.vfs.add_watch.md). If no row passes and the [evaluator](../README.md#evaluator) of the VFS identity does not answer yes, it returns `error_message` `not permitted`. Each question may ask the evaluator once. The opening names no path, so an evaluator that allows some paths only refuses it. A watch that was added stays when the caller loses the read.
 
 | Module | Who passes? |
 |--------|-------------|
@@ -45,7 +45,7 @@ An event for a parent carries the name of the entry. The order is the one Linux 
 
 ## Slow callers
 
-The node never waits for a caller. A query holds a bounded number of unsent events. The events of a change that do not all fit are dropped together, and one `IN_Q_OVERFLOW` event with `WD` `-1` takes their place. Later changes are dropped without another mark until one fits. A caller that receives `IN_Q_OVERFLOW` lists the watched folders again with [`vfs.ls`](vfs.ls.md). An event equal to the unsent event before it is merged into it. An answer, and the `IN_IGNORED` event before the `ack` of an `rm_watch`, is never dropped.
+The node never waits for a caller. A query holds a bounded number of unsent events. The events of a change that do not all fit are dropped together, and one `IN_Q_OVERFLOW` event with `WD` `-1` takes their place. Later changes are dropped without another mark until the mark is sent or a change fits. A caller that receives `IN_Q_OVERFLOW` lists the watched folders again with [`vfs.ls`](vfs.ls.md). An event equal to the unsent event before it is merged into it. An answer, and the `IN_IGNORED` event before the `ack` of an `rm_watch`, is never dropped.
 
 A query also holds a bounded number of unsent answers. A request past that number ends the query. When the caller closes its side of the channel, the query ends and its unsent answers and events are dropped.
 
