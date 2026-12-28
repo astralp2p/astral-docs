@@ -709,11 +709,13 @@ The node watches `/swarmstate` and the folder of each object type it knows with
 [`vfs.watch`](../vfs/ops/vfs.watch.md), and creates the folders that are missing,
 so a folder may be empty. 1 second after a change it lists the files of its copy,
 indexes the ones that were written without its store, and writes back the ones
-that were removed. Changes within that second share one listing. A listing or a
-write that fails is tried again after a delay that starts at 2 seconds and
-doubles up to 1 minute. A watch that ends, such as one whose folder is removed or
-one that receives `IN_Q_OVERFLOW`, reopens after a delay that starts at 1 second
-and doubles up to 1 minute, and the node lists the files on each reopening.
+that were removed. Changes within that second share one listing.
+
+When a listing, a read or a write fails, the node lists the files again after a
+delay that grows from 2 seconds to 1 minute, or after the next change. A watch
+ends when a watched folder is removed or moved, or when it receives
+`IN_Q_OVERFLOW`, and reopens after 1 second. While no watch opens, that delay
+doubles up to 1 minute. The node lists the files on each reopening.
 
 ### SwarmState files
 
