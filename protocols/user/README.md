@@ -705,19 +705,25 @@ Follower                                             Peer
 The peer answers the holders of `mod.user.see_swarm_action`: the user, itself and
 every member of the swarm. The follower adds its watches before it lists the
 files, so it misses no entry that is written in between. It reads each entry it
-lacks, one entry per query, and admits it only when the ObjectID of the bytes it
-read is the name of the file. It skips an entry the peer does not serve, and
-reads no entry larger than 64 KiB, the largest the store admits.
+lacks, the oldest file first and one entry per query, and admits it only when the
+ObjectID of the bytes it read is the name of the file. It skips an entry the peer
+does not serve, and reads no entry larger than 64 KiB, the largest the store
+admits.
 
 A peer may lack the folder of an object type. The follower does not watch or list
 that folder. It ends the follow when the folder appears, when a watched folder is
 removed or moved, and when it receives `IN_Q_OVERFLOW`: each may hide an entry,
-and the listing of the next follow finds it.
+and the listing of the next follow finds it. It also ends the follow when the
+listings name more than 131072 files.
 
 A follow that ends while the node stays linked reopens after a delay that starts
-at 1 second and doubles up to 1 minute. After refusals by a node that is not a
-member it reopens after 1 and 2 seconds and then no more, until the next link, a
-new member or a claim. It does not reopen when the copy is full.
+at 1 second and doubles up to 1 minute. After three refusals in a row by a node
+that is not a member it does not reopen until the next link, a new member or a
+claim. It does not reopen when the copy is full.
+
+Each follow holds one of the open `vfs.watch` queries of the peer's VFS
+([`watch_instance_limit`](../vfs/ops/vfs.watch.md), 128 by default), and the peer
+holds one itself. A follower beyond that limit is refused and tries again.
 
 The node watches `/swarmstate` and the folder of each object type it knows with
 [`vfs.watch`](../vfs/ops/vfs.watch.md), and creates the folders that are missing,
