@@ -419,7 +419,7 @@ A relay that passes the membership check but that a `claimed` node cannot
 authorize yet waits up to 5 s for a contract that permits it, since SwarmState
 can deliver that contract after the frame. A node that is not `claimed` never
 waits, and no node waits when the wrapped `CallerID` is its user, the node
-itself or a member of its Local [Swarm](../core-definitions/swarm.md): no contract that permits such a relay
+itself or a member of its Local Swarm: no contract that permits such a relay
 can arrive. No node waits either when it already holds a hosting contract
 that the peer issued to the wrapped `CallerID`, active or expired: that
 contract already arrived, so a wait would end in the same refusal. A hosting

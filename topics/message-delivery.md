@@ -49,7 +49,7 @@ A receiving node checks in this order:
 3. **Hosting:** an unhosted target returns `route_not_found`.
 4. **Admission:** a receipt needs no action; a message requires
    [`receive_message_action`](../protocols/messaging/types/mod.messaging.receive_message_action.md).
-   Denial answers the delivery with an [`error_message`](../primitive-types/error_message.md) reading `not admitted`.
+   Denial answers the delivery with an `error_message` reading `not admitted`.
 
 The node reads the one object a refused query carries before it answers the
 refusal, because the sender writes it before reading the answer.
@@ -62,7 +62,7 @@ An accepted delivery reads one object within `delivery_timeout` and answers:
 
 | Result | Condition |
 | --- | --- |
-| [`ack`](../primitive-types/ack.md) | Stored, or the same sender repeats an ID already in this inbox. |
+| `ack` | Stored, or the same sender repeats an ID already in this inbox. |
 | `not a message` | Wrong object type. |
 | `the message names no id` | Zero ID. |
 | `message too large` | Body exceeds `max_payload_bytes`. |
@@ -74,7 +74,7 @@ An accepted delivery reads one object within `delivery_timeout` and answers:
 Failures return `error_message`; storage failures carry the store's error.
 A read timeout closes the delivery without an answer. Repeated delivery IDs
 are stored once; this does not make separate `send_message` calls idempotent.
-[Nodes](../core-definitions/node.md) exchanging mail must share query names and positional wire layouts;
+Nodes exchanging mail must share query names and positional wire layouts;
 the message frame has no version marker, and fields are only appended.
 
 ## The sender's record
@@ -82,7 +82,7 @@ the message frame has no version marker, and fields are only appended.
 The sender's outbox and recipient's inbox are separately owned copies with
 their own timestamps. The outbox records these facts:
 
-| [Stamp](../core-definitions/stamp.md) | Meaning |
+| Stamp | Meaning |
 | --- | --- |
 | `CreatedAt` | Delivery attempted. |
 | `LandedAt` | Recipient's node acknowledged storage. |

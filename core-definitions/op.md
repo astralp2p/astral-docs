@@ -9,7 +9,7 @@
 * Only `Object Types` that support type-specific [`Text Encoding`](../topics/text-encoding.md) can be used as
   `Op Parameters`.
 * A `Query` that omits a required `Op Parameter` is accepted and answered with one
-  [`error_message`](../primitive-types/error_message.md) reading `argument required: <names>`. `<names>` lists every
+  `error_message` reading `argument required: <names>`. `<names>` lists every
   omitted required `Op Parameter` in declaration order, separated by `, `.
 * When that `Query` also carries keys no `Op Parameter` declares, the
   `error_message` continues with `; unknown argument: <keys>`, sorted and
