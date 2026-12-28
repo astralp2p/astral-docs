@@ -127,6 +127,10 @@ An offering withheld from the sending node is never sent, and one that turns
 private on an open stream is removed with
 [`services.removed`](../types/services.removed.md), cause `hidden`. The
 `services.incomplete` of a member can name a service whose provider is private.
+The stream carries no other sign of a withheld offering. So the user, who sees
+every private provider through a manager node, sees through any other node the
+private providers of that node alone, and `services.not_granted` does not name
+the service.
 With `tagged`, the member sends each offering as a
 [`services.tagged_update`](../types/services.tagged_update.md) carrying the
 provider's effective visibility on the member, and re-sends a shown offering
