@@ -16,7 +16,7 @@ Once an approval stands, this node mints the app: it generates the keypair of th
 
 On a node that no user has claimed, the operation files no request. SwarmState admits no entry there. The node mints the app at once when auth allows this node to approve a registration that names no request. The contract of an app minted before the claim stays out of SwarmState, also once the node is claimed, so the siblings never learn that app. A claimed node adds the contract of every app it mints to SwarmState.
 
-The optional `nonce` argument binds the call to its request. A nonce is at least 128 random bits, such as 32 hex digits. The request holds the SHA-256 of the nonce, never the nonce, and every member of the swarm reads the request, so a short nonce could be guessed from the hash offline. The node therefore refuses a nonce shorter than 26 characters with `nonce shorter than 26 characters`, before it reads the registration or files anything. A later call that presents the same nonce, while the request's `Timeout` has not passed, re-attaches to the request: it waits for the same result, and it receives an access token of the same app, also after the app was minted. A call without a nonce, or with another one, never re-attaches: it files a request of its own.
+The optional `nonce` argument binds the call to its request. A nonce is at least 128 random bits, such as 32 hex digits. The request holds the SHA-256 of the nonce, never the nonce, and every member of the swarm reads the request, so a short nonce could be guessed from the hash offline. The node therefore refuses a nonce shorter than 26 characters with `nonce shorter than 26 characters`, before it reads the registration or files anything. A later call that presents the same nonce, while the request's `Timeout` has not passed, re-attaches to the request: it waits for the same result, and it receives an access token of the same app, also after the app was minted. Once [`apphost.delete_token`](apphost.delete_token.md) has deleted a token of the app, such a call is answered `registration declined` and receives no token, also after a restart of the node. A call without a nonce, or with another one, never re-attaches: it files a request of its own.
 
 The astral-go and astral-py clients draw a nonce of their own and send it on every call. Once a token arrives, they draw a new nonce, so the next call registers another app. A call that ends without a token keeps the nonce, so a retry re-attaches.
 
@@ -74,7 +74,7 @@ The operation returns one of:
   `unexpected object: eos` for an `eos`.
 * An `error_message` object reading `registration declined: this node is unclaimed and register_auto_approve is off` if no user has claimed the node and auth does not allow the node to approve the registration.
 * An `error_message` object reading `registration declined: 4 requests of this name and origin are open` or `registration declined: 64 registration requests of this node are open` if a cap refuses the call.
-* An `error_message` object reading `registration declined` if the request's `Timeout` passes with no result.
+* An `error_message` object reading `registration declined` if the request's `Timeout` passes with no result, or if a token of the app was deleted with [`apphost.delete_token`](apphost.delete_token.md).
 * An `error_message` object if any later step failed.
 * An `apphost.access_token` object containing the new app's token.
 
