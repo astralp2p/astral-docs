@@ -7,6 +7,9 @@ A claim makes the node `claimed`
 ([User and Swarm, Claiming a node](../../topics/user-and-swarm.md#claiming-a-node)).
 [Node Setup](../../topics/node-setup.md) narrates the lifecycle.
 
+The protocol also describes the device the node runs on, through the native
+service `sys` ([Device](#device)).
+
 ## Node states
 
 A node is in one of three states.
@@ -105,6 +108,47 @@ and no clause of its contract carries
 
 [`user.info`](../user/ops/user.info.md) reports the manager in `Manager`.
 
+## Device
+
+A node offers a native [service](../../topics/services.md) named `sys`. Its
+[offering](../services/types/services.update.md) describes the device the node
+runs on. `ProviderID` is the node identity. The offering lists no operations.
+
+`Info` holds one attachment per fact, in this order:
+
+| Attachment | Fact | Present |
+|------------|------|---------|
+| [`mod.sys.device_class`](types/mod.sys.device_class.md) | the physical form of the device | always |
+| [`mod.sys.device_os`](types/mod.sys.device_os.md) | the operating system family | always |
+| [`mod.sys.device_arch`](types/mod.sys.device_arch.md) | the CPU architecture | always |
+| [`mod.sys.os_version`](types/mod.sys.os_version.md) | the operating system release | when the node can read it |
+| [`mod.sys.hardware`](types/mod.sys.hardware.md) | the CPU count and the total memory | always |
+| [`mod.sys.power_source`](types/mod.sys.power_source.md) | where the device draws power | always |
+| [`mod.sys.battery`](types/mod.sys.battery.md) | the charge and the state of the battery | exactly when the device has a battery |
+| [`mod.sys.astrald_version`](types/mod.sys.astrald_version.md) | the astrald build the node runs | always |
+
+* A missing attachment means the fact is not reported. A missing
+  `mod.sys.battery` means the device has no battery.
+* A reader takes a `Class`, `Source` or `State` value it does not know as
+  `unknown`.
+* The node takes `Class` from the first of these sources that names one: the
+  `device_class` key of `sys.yaml`, the host platform, the build, the hardware.
+  Without such a source `Class` is `unknown`.
+* The offering follows the [visibility](../services/ops/services.discover.md#visibility)
+  rules of a native service. An entry for `sys` in the
+  [private list](../services/types/mod.services.private_list.md) hides the whole
+  offering. No entry hides a single attachment.
+* An app can advertise a service named `sys` too. A consumer keeps only the
+  offerings whose `ProviderID` is a node of its swarm.
+
+A follow of `sys` receives an update when a fact changes:
+
+* A change of `Class`, of `Source`, of the battery `State`, or of the presence of
+  a battery sends an update at once.
+* A change of the battery `Level` alone sends at most one update per 60 s, with
+  the latest level.
+* An offering that did not change sends no update.
+
 ## Operations
 
 * [`sys.register_manager`](ops/sys.register_manager.md) – provision a fresh App identity and appoint it the node's manager
@@ -113,3 +157,11 @@ and no clause of its contract carries
 
 * [`mod.sys.register_manager_request`](types/mod.sys.register_manager_request.md) – the registration an app sends to become the manager
 * [`mod.sys.policy_binding`](types/mod.sys.policy_binding.md) – the wire form of one policy binding, which the node ignores
+* [`mod.sys.device_class`](types/mod.sys.device_class.md) – the physical form of the device
+* [`mod.sys.device_os`](types/mod.sys.device_os.md) – the operating system family
+* [`mod.sys.device_arch`](types/mod.sys.device_arch.md) – the CPU architecture
+* [`mod.sys.os_version`](types/mod.sys.os_version.md) – the operating system release
+* [`mod.sys.hardware`](types/mod.sys.hardware.md) – the CPU count and the total memory
+* [`mod.sys.power_source`](types/mod.sys.power_source.md) – where the device draws power
+* [`mod.sys.battery`](types/mod.sys.battery.md) – the charge and the state of the battery
+* [`mod.sys.astrald_version`](types/mod.sys.astrald_version.md) – the astrald build the node runs
