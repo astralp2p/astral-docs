@@ -204,10 +204,13 @@ The hosting node queries a member as itself with `for=App`. The member already
 holds the app's
 [hosting](../protocols/apphost/types/mod.apphost.hosted_identity_role.md)
 contract, which reaches every member through the SwarmState sync. The member
-checks that the sending node issued that contract, and checks its
+checks that the sending node issued that contract, evaluates all its providers
+for the app and tags each offering with the provider's visibility on the member.
+A hosting node that holds the
 [`discover_service_action`](../protocols/services/types/mod.services.discover_service_action.md)
-for every named service, then evaluates all its providers for the app and tags
-each offering with the provider's visibility on the member. The hosting node filters
+for every named service receives every offering. Any other member node receives
+the open ones alone, so an app on a node without a power still finds the open
+services of the whole swarm. The hosting node filters
 the tagged offerings by the visibility the member tagged. Forwarding stops there. The
 [discovery reference](../protocols/services/ops/services.discover.md) defines member failure, incomplete results, and follow retries.
 

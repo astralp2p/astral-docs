@@ -107,31 +107,41 @@ sends it nothing. The member admits the query only when:
   hosting contract to it, one that gives it the
   [hosted identity](../../apphost/types/mod.apphost.hosted_identity_role.md) role, or `for` names the sending node itself, or it is answered
   `not permitted to discover for this app`;
-* the sending node holds
+* the sending node is another member of the member's Local Swarm, with any
+  role, or it holds
   [`mod.services.discover_service_action`](../types/mod.services.discover_service_action.md)
-  on the member for every service that `services` names, or it is answered
-  `not permitted to discover "<service>"`. A query that names no service
-  needs a sending node that holds the
-  [swarm manager](../../user/types/mod.user.swarm_manager_role.md) role and is other than the member, or
-  it is answered `a discovery for an app without services requires a swarm manager`.
+  on the member for every service that `services` names. Any other node is
+  answered `not permitted to discover "<service>"`, or, when the query names no
+  service, `a discovery for an app without services requires a swarm manager`.
 
-Providers evaluate the identity in `for`. The member does not filter the
-stream: it sends every offering its providers make for that identity, and the
-requesting node applies [Visibility](#visibility) for its caller. With
-`tagged`, the member sends each offering as a
+What the sending node holds decides which offerings leave the member:
+
+| Sending node | The member sends |
+|--------------|------------------|
+| Holds the discovery action for every service that `services` names, or, when the query names none, the [swarm manager](../../user/types/mod.user.swarm_manager_role.md) role | every offering, open and private |
+| Any other member | open offerings alone |
+
+Providers evaluate the identity in `for`, private ones included. The requesting
+node applies [Visibility](#visibility) for its caller to what the member sends.
+An offering withheld from the sending node is never sent, and one that turns
+private on an open stream is removed with
+[`services.removed`](../types/services.removed.md), cause `hidden`. The
+`services.incomplete` of a member can name a service whose provider is private.
+With `tagged`, the member sends each offering as a
 [`services.tagged_update`](../types/services.tagged_update.md) carrying the
 provider's effective visibility on the member, and re-sends a shown offering
-when its visibility changes. Without `tagged`, the member sends plain
+when its visibility changes and the sending node may still see it. Without `tagged`, the member sends plain
 `services.update` objects. A query with `for` is never forwarded and never
 receives `services.not_granted`. A refused query receives its
 `error_message` before evaluation. A query with `tagged` and without `for` is
 answered `tagged is accepted only with for`.
 
 The member re-checks an open stream with `for` after the same changes as a
-follow, recorded for the identity in `for` or for the sending node. When the
-sending node no longer hosts that identity or no longer holds the discovery action for
-every named service, or is no longer a member of the local swarm, the member
-closes the stream without an error object.
+follow, recorded for the identity in `for` or for the sending node. It closes
+the stream without an error object when the sending node no longer hosts that
+identity, is no longer a member of the local swarm, or starts or stops holding
+the discovery action for every named service. The sending node's carry retries,
+and a node that is still a member is admitted with the offerings it may see now.
 A sending node that leaves the local swarm has its streams with `for` closed
 when the `mod.user.swarm_member_left` event arrives, whether or not the link
 stays up. The sending node's carry retries and is refused at admission.
@@ -211,7 +221,7 @@ followers of their services.
 
 Asks [`mod.services.discover_service_action`](../types/mod.services.discover_service_action.md)`{Service, NodeID}` for the caller, once for each pair of service and contributing node it filters, before it streams an offering of that pair. It also asks [`mod.user.swarm_manager_role`](../../user/types/mod.user.swarm_manager_role.md)`{}` for each other member of the Local Swarm that issued the caller a hosting contract, before it shows the caller open offerings as a swarm caller. Neither refuses the caller: if no row passes, the offering is filtered, and a requested service the caller lacks the discovery action for is listed in `services.not_granted`. A follow asks both again after each [authority change](#authority-changes). The node identity, which the router runs a local query that carries no identity as, is never asked and sees no offering.
 
-A discovery carried in an app's name (`for`) asks [`mod.services.discover_service_action`](../types/mod.services.discover_service_action.md)`{Service, NodeID}` for the sending node instead, for each named service on this node, before it evaluates providers. If no row passes, it returns `error_message` `not permitted to discover "<service>"`. A carried discovery that names no service asks [`mod.user.swarm_manager_role`](../../user/types/mod.user.swarm_manager_role.md)`{}` for the sending node; if no row passes, it returns `error_message` `a discovery for an app without services requires a swarm manager`. A sending node that is this node is refused without asking. Before it asks, the sending node must host the identity in `for`, or it is answered `not permitted to discover for this app`. An open carried stream asks again after each authority change, and closes without an error object when no row passes.
+A discovery carried in an app's name (`for`) asks [`mod.services.discover_service_action`](../types/mod.services.discover_service_action.md)`{Service, NodeID}` for the sending node instead, for each named service on this node, before it evaluates providers. A carried discovery that names no service asks [`mod.user.swarm_manager_role`](../../user/types/mod.user.swarm_manager_role.md)`{}` for the sending node. If no row passes, a sending node that is another member of the Local Swarm is served open offerings alone, and any other is refused with `error_message` `not permitted to discover "<service>"`, or `a discovery for an app without services requires a swarm manager`. A sending node that is this node is refused without asking. Before it asks, the sending node must host the identity in `for`, or it is answered `not permitted to discover for this app`. An open carried stream asks again after each authority change, and closes without an error object when the answer changes.
 
 **[`mod.services.discover_service_action`](../types/mod.services.discover_service_action.md)**
 
