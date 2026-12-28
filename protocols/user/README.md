@@ -94,6 +94,8 @@ member and the user ignore `EntryID` and see everything; an app sees the
 requests and answers that concern it, and the contracts whose issuer or subject
 it is ([apphost, App requests](../apphost/README.md#app-requests)).
 `user.contract` asks for no action and answers every directly linked caller.
+[`user.info`](ops/user.info.md) also answers an app that a member of the swarm
+hosts, without the action.
 
 The user passes the three roles of this protocol, a manager node passes the roles below it, and
 each role backs actions of other modules too ([auth, Roles](../auth/README.md#roles)). Expelling,
