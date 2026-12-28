@@ -118,7 +118,7 @@ runs on. `ProviderID` is the node identity. The offering lists no operations.
 
 | Attachment | Fact | Present |
 |------------|------|---------|
-| [`mod.sys.device_class`](types/mod.sys.device_class.md) | the physical form of the device | always |
+| [`mod.sys.device_class`](types/mod.sys.device_class.md) | the class of device the astrald build is made for | always |
 | [`mod.sys.device_os`](types/mod.sys.device_os.md) | the operating system family | always |
 | [`mod.sys.device_arch`](types/mod.sys.device_arch.md) | the CPU architecture | always |
 | [`mod.sys.os_version`](types/mod.sys.os_version.md) | the operating system release | when the node can read it |
@@ -131,9 +131,8 @@ runs on. `ProviderID` is the node identity. The offering lists no operations.
   `mod.sys.battery` means the device has no battery.
 * A reader takes a `Class`, `Source` or `State` value it does not know as
   `unknown`.
-* The node takes `Class` from the first of these sources that names one: the
-  `device_class` key of `sys.yaml`, the host platform, the build, the hardware.
-  Without such a source `Class` is `unknown`.
+* A distribution sets `Class` when it builds astrald. A build that sets none
+  reports `unknown`. `Class` does not change while the node runs.
 * The offering follows the [visibility](../services/ops/services.discover.md#visibility)
   rules of a native service. An entry for `sys` in the
   [private list](../services/types/mod.services.private_list.md) hides the whole
@@ -143,8 +142,8 @@ runs on. `ProviderID` is the node identity. The offering lists no operations.
 
 A follow of `sys` receives an update when a fact changes:
 
-* A change of `Class`, of `Source`, of the battery `State`, or of the presence of
-  a battery sends an update at once.
+* A change of `Source`, of the battery `State`, or of the presence of a battery
+  sends an update at once.
 * A change of the battery `Level` alone sends at most one update per 60 s, with
   the latest level.
 * An offering that did not change sends no update.
@@ -157,7 +156,7 @@ A follow of `sys` receives an update when a fact changes:
 
 * [`mod.sys.register_manager_request`](types/mod.sys.register_manager_request.md) – the registration an app sends to become the manager
 * [`mod.sys.policy_binding`](types/mod.sys.policy_binding.md) – the wire form of one policy binding, which the node ignores
-* [`mod.sys.device_class`](types/mod.sys.device_class.md) – the physical form of the device
+* [`mod.sys.device_class`](types/mod.sys.device_class.md) – the class of device the astrald build is made for
 * [`mod.sys.device_os`](types/mod.sys.device_os.md) – the operating system family
 * [`mod.sys.device_arch`](types/mod.sys.device_arch.md) – the CPU architecture
 * [`mod.sys.os_version`](types/mod.sys.os_version.md) – the operating system release

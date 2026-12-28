@@ -1,11 +1,11 @@
 # mod.sys.device_class
 
-The physical form of the device a node runs on.
+The class of device the astrald build of a node is made for.
 An attachment of the [`sys`](../README.md#device) offering.
 
 ## Fields
 
-* Class (string8) – `phone`, `tablet`, `laptop`, `desktop`, `server`, `tv`, `embedded` or `unknown`.
+* Class (string8) – `mobile`, `desktop`, `server`, `tv`, `embedded` or `unknown`. `unknown` when the build sets no class.
 
 ## Example
 
@@ -13,7 +13,7 @@ An attachment of the [`sys`](../README.md#device) offering.
 {
   "Type": "mod.sys.device_class",
   "Object": {
-    "Class": "laptop"
+    "Class": "desktop"
   }
 }
 ```
