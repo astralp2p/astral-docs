@@ -205,7 +205,9 @@ and [`mod.user.swarm_member_left`](../../user/types/mod.user.swarm_member_left.m
 events. A one-shot discovery keeps the members it was admitted with.
 
 A change to the private list re-evaluates the affected bindings for the
-followers of their services.
+followers of their services. A one-shot discovery that was shown an offering
+receives `services.removed` with cause `hidden` when the private list hides the
+offering before `eos`.
 
 ## Authorization
 
@@ -245,9 +247,9 @@ A contract whose clause names the role passes its subject when the contract's is
 * An optional `services.not_granted`, `services.update` objects (or
   `services.tagged_update` objects with `tagged`), an optional
   `services.incomplete`, then `eos`; with `follow`, later updates, removals and
-  `services.not_granted` lists until closure. Provider loss or an authority
-  change can also remove a shown offering, and an authority change can send a
-  new `services.not_granted`, before `eos`.
+  `services.not_granted` lists until closure. Provider loss, a change to the
+  private list or an authority change can also remove a shown offering, and an
+  authority change can send a new `services.not_granted`, before `eos`.
 
 ## Examples
 

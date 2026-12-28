@@ -16,6 +16,11 @@ In a [`services.answer`](services.answer.md), `Name` must equal the asked
 empty or equal to its identity; the node fills it. Native node services carry
 the node identity.
 
+A reader that does not know the type of an `Info` object keeps that object as
+raw bytes, and reads the rest of the offering and of the stream. A node that
+passes such an offering on leaves the object out for a consumer that reads JSON,
+because an object of an unknown type has no JSON form.
+
 ## Fields
 
 * Available (bool) – True if the provider offers the service to this caller.
