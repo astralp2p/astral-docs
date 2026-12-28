@@ -93,7 +93,8 @@ The operation returns one of:
 * An `error_message` object if any later step failed. The node stays `fresh`.
 * An `apphost.access_token` object containing the manager's token.
 
-The operation checks the request before it checks the node state.
+The operation checks the node state before it checks the clauses, so a node that
+is not `fresh` answers `node is not fresh` to a request with an invalid clause too.
 
 ## Examples
 
