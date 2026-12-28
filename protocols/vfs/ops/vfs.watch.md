@@ -49,19 +49,22 @@ The node never waits for a caller. A query holds a bounded number of unsent even
 
 A query also holds a bounded number of unsent answers. A request past that number ends the query. When the caller closes its side of the channel, the query ends and its unsent answers and events are dropped.
 
-The limits are keys of the module configuration. A value of `0` is replaced by its default.
+The node ends a query whose caller stops reading: a single write that stalls longer than the send timeout closes the channel, without an `error_message`. A caller that reads slowly keeps its query. A caller whose query ended opens a new one, adds its watches again and lists the watched folders.
+
+The limits are keys of the module configuration. A value of `0` or below is replaced by its default.
 
 | Key | Default | Meaning |
 |-----|---------|---------|
 | `watch_instance_limit` | `128` | The open `vfs.watch` queries on one VFS. |
 | `watch_limit` | `8192` | The watches of one query. |
 | `watch_queue_limit` | `16384` | The unsent events of one query, and separately its unsent answers. |
+| `watch_send_timeout` | `10s` | The time one write to the caller may take. |
 
 ## Returned objects
 
 The operation returns one of:
 * An `error_message` object reading `not permitted` if the caller is not authorized, `invalid name` if `name` is empty or breaks the rules of a [name](../README.md#names), `no such vfs` if the identity has no VFS of that name and the call does not [create it](../README.md#creation), `no vfses left` if the call would create one above the VFS limit, or `too many instances` if the VFS has its limit of open queries.
-* An `ack` object, then answers and events until the caller closes the channel.
+* An `ack` object, then answers and events until the query ends.
 
 The answer to `mod.vfs.add_watch` is one of:
 * A [`mod.vfs.watch_descriptor`](../types/mod.vfs.watch_descriptor.md) object. It precedes every event of a new watch, and every change that commits after it is reported.
