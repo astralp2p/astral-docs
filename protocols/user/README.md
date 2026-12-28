@@ -710,6 +710,12 @@ ObjectID of the bytes it read is the name of the file. It skips an entry the pee
 does not serve, and reads no entry larger than 64 KiB, the largest the store
 admits.
 
+A listing names every file, also one the peer itself does not admit, and an entry
+may come before the one it rests on. The follower keeps up to 256 entries that it
+may not admit yet and adds them again as its set grows. It reads the others again
+after the listing, then after a wait that starts at 1 second and doubles up to 10
+minutes while none is admitted.
+
 A peer may lack the folder of an object type. The follower does not watch or list
 that folder. It ends the follow when the folder appears, when a watched folder is
 removed or moved, and when it receives `IN_Q_OVERFLOW`: each may hide an entry,
@@ -718,8 +724,8 @@ listings name more than 131072 files.
 
 A follow that ends while the node stays linked reopens after a delay that starts
 at 1 second and doubles up to 1 minute. After three refusals in a row by a node
-that is not a member it does not reopen until the next link, a new member or a
-claim. It does not reopen when the copy is full.
+that is not a member it does not reopen until the next link, a new member, a
+claim or `user.introduce`. It does not reopen when the copy is full.
 
 Each follow holds one of the open `vfs.watch` queries of the peer's VFS
 ([`watch_instance_limit`](../vfs/ops/vfs.watch.md), 128 by default), and the peer
