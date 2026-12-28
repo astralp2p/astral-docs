@@ -49,7 +49,7 @@
 ## Swarm
 
 * With `network`, a `Node` reaches the other members of its swarm in two ways:
-  * Swarm providers are registered providers like any other. The swarm `Finder` asks every member
+  * [Swarm](../core-definitions/swarm.md) providers are registered providers like any other. The swarm `Finder` asks every member
     [`objects.contains`](../protocols/objects/ops/objects.contains.md); the swarm `Searcher` and
     swarm `Describer` forward the call to every member.
   * `sources` names `Nodes` the caller chooses, on `objects.search` and `objects.describe`.

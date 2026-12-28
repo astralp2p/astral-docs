@@ -108,7 +108,7 @@ the query without an answer. Neither path reads rows on denial.
 All messaging operations refuse `network` and `mcp` origins before checking the
 caller or submitting an action, and answer `origin not allowed: <origin>`.
 Missing required arguments and malformed argument types are answered earlier
-with an `error_message` naming the argument.
+with an [`error_message`](../primitive-types/error_message.md) naming the argument.
 
 Own-mailbox operations require a caller that holds the hosted mailbox role. Listing, sending, waiting, and
 archiving check hosting after the origin check and again on entering the

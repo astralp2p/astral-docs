@@ -18,7 +18,7 @@ The five built-in tools call the messaging module directly as the authenticated
 identity. They require its mailbox to be hosted on this node and expose no
 delegated mailbox read or `peek` option.
 
-| Tool | Operation | Result |
+| Tool | [Operation](../core-definitions/op.md) | Result |
 | --- | --- | --- |
 | `send_message` | [`messaging.send_message`](../protocols/messaging/ops/messaging.send_message.md) | Sent message's `id`. |
 | `list_messages` | [`messaging.list_messages`](../protocols/messaging/ops/messaging.list_messages.md) | Envelopes and paging cursors. |

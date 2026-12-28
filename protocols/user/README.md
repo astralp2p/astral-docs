@@ -703,8 +703,17 @@ skips an entry the peer does not serve. It reads no entry larger than 64 KiB,
 the largest the store admits. A follow that ends while
 the node stays linked reopens after a delay that starts at 1 second and doubles
 up to 1 minute. It does not reopen after a refusal by a node that is not a
-member, or when the copy is full. Every 30 seconds, plus up to 10 % of that, the
-node indexes the files of its copy that were written without its store.
+member, or when the copy is full.
+
+The node watches `/swarmstate` and the folder of each object type it knows with
+[`vfs.watch`](../vfs/ops/vfs.watch.md), and creates the folders that are missing,
+so a folder may be empty. 1 second after a change it lists the files of its copy,
+indexes the ones that were written without its store, and writes back the ones
+that were removed. Changes within that second share one listing. A listing or a
+write that fails is tried again after a delay that starts at 2 seconds and
+doubles up to 1 minute. A watch that ends, such as one whose folder is removed or
+one that receives `IN_Q_OVERFLOW`, reopens after a delay that starts at 1 second
+and doubles up to 1 minute, and the node lists the files on each reopening.
 
 ### SwarmState files
 
