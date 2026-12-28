@@ -23,8 +23,9 @@ not give it: a clause for the action may stand in a contract, and it grants noth
 discovery clause whose constraints do not hold exactly one scope naming a service, before it files
 the request.
 
-A node that carries an app's discovery to a member must hold the action on that
-member for every service it names; see
+A node that carries an app's discovery to a member receives private offerings
+only when it holds the action on that member for every service it names. Another
+member of the swarm that does not hold it receives open offerings alone; see
 [Discovery in an app's name](../ops/services.discover.md#discovery-in-an-apps-name).
 The hosting node then filters the member's offerings for the app by [Visibility](../ops/services.discover.md#visibility).
 

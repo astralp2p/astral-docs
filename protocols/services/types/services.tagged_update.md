@@ -9,7 +9,8 @@ and `tagged`. The requesting node reads `Open` to apply
 
 `Open` is true when the provider's binding is open and no entry of the member's
 [private list](mod.services.private_list.md) covers it. The member re-sends a
-shown offering when `Open` changes.
+shown offering when `Open` changes. A sending node that may see open offerings
+alone receives no offering with `Open` false.
 
 ## Fields
 

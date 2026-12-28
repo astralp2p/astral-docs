@@ -6,7 +6,7 @@ A nil `Actor` makes the assignment answer for every actor. An assignment with an
 
 ## Fields
 
-* Action (string8) – Object type of the action the authorizer answers for.
+* Action (string8) – Object type of the action the authorizer answers for. The node asks no authorizer about a [reserved type](../README.md#reserved-types).
 * Actor (identity, optional) – The actor the assignment answers for. Nil is every actor.
 * Endpoint (string8) – `http://` or `https://` URL the action is posted to as JSON, or `astral://<identity-or-alias>:<op>` for a query to an identity.
 * Timeout (duration) – Bound on one question. Zero takes the node's default, 250ms.

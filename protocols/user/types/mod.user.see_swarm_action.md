@@ -15,7 +15,8 @@ files of SwarmState ([user, SwarmState files](../README.md#swarmstate-files)) â€
 and `apphost.hosts`. Between them they answer one question: who belongs to this
 swarm and what its state holds. [`user.contract`](../ops/user.contract.md) asks
 for no action: it answers the active contract to every caller that holds a
-direct link to the node.
+direct link to the node. [`user.info`](../ops/user.info.md) also answers an app that a member of the
+swarm hosts, which does not hold this action.
 
 The user module's one authorizer backs it with
 [`mod.user.swarm_member_role`](mod.user.swarm_member_role.md), and only on a node with an

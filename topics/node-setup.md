@@ -219,7 +219,7 @@ shows both configurations.
 
 * Each operation checks whether the caller is authorized. The user and the
   user's other nodes are authorized for the swarm's own operations, such as
-  `user.info`. Other identities need a contract.
+  `user.info`. An app of the swarm reads `user.info` too. Other identities need a contract.
 * A caller without a token reaches only `.spec`, app registration, the manager
   appointment and `user.info`. The node is not `fresh`, so the appointment
   answers `node is not fresh`, and app registration files a request that

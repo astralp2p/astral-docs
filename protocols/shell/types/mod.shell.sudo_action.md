@@ -20,7 +20,8 @@ own. A signature outlives the node's decision to produce it: it verifies on
 every node for as long as the key lives, so a contract or grant signed under a
 key the caller does not hold is genuine rather than merely accepted.
 
-The authorizer refuses the zero identity as `AsID`. No chain root answers the action, so no
+The authorizer refuses the zero identity as `AsID`. No chain root answers the action, and the node
+asks no external authority about it ([auth, Reserved types](../../auth/README.md#reserved-types)), so no
 identity acts as another through a grant: the actor acts as itself, and only the manager acts
 as the node, with all the node's authority.
 
