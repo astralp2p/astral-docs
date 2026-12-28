@@ -60,8 +60,9 @@ the swarm of its own user is its [`Local Swarm`](../core-definitions/local-swarm
   [User State](user-state.md#swarmstate-entries) draws the entries and how they
   name the requests.
 * A node with a user pulls what it lacks from every linked peer, with
-  [`user.follow_swarm_state`](../protocols/user/ops/user.follow_swarm_state.md)
-  and [`vfs.read`](../protocols/vfs/ops/vfs.read.md) of each entry's file.
+  [`vfs.watch`](../protocols/vfs/ops/vfs.watch.md),
+  [`vfs.ls`](../protocols/vfs/ops/vfs.ls.md) and
+  [`vfs.read`](../protocols/vfs/ops/vfs.read.md) of its SwarmState files.
   A peer answers the user, itself and every node whose membership it holds.
   Memberships, expulsions and the hosting contracts of apps travel in the set and
   in no other way.
