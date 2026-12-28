@@ -2,6 +2,8 @@
 
 List the external authorizers assigned to action types. The operation sends one [`mod.auth.authorizer_assignment`](../types/mod.auth.authorizer_assignment.md) for each, then an `eos`. The list holds the assignments set with [`auth.set_authorizer`](auth.set_authorizer.md) and those named in `auth.yaml`.
 
+A saved assignment for a [reserved type](../README.md#reserved-types) is listed, and the node never asks its authorizer.
+
 A listed assignment never carries a token value: `TokenValue` is empty. A token file or variable is listed by name.
 
 ## Authorization

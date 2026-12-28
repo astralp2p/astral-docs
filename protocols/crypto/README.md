@@ -8,9 +8,9 @@ identity that key belongs to: an [`Identity`](../../core-definitions/identity.md
 is a public key, so signing under another party's key is that party acting. The
 node allows the action to an identity for itself, and to the node's
 [manager](../sys/README.md#manager) for the node on a local query. No chain root answers it, so no contract grants it, and
-only the external authority can allow another caller. The
-node's own key is refused to a caller that arrives as the node; the manager, or a caller the
-external authority allows to act as the node, signs under it.
+the node asks no external authority about it
+([auth, Reserved types](../auth/README.md#reserved-types)): no other caller passes. The
+node's own key is refused to a caller that arrives as the node; the manager signs under it.
 
 [`crypto.public_key`](ops/crypto.public_key.md),
 [`crypto.verify_hash_signature`](ops/crypto.verify_hash_signature.md) and

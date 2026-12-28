@@ -90,7 +90,8 @@ Each hop asks, in this order:
 * the authorizers registered for the type;
 * the contracts whose subject is the hop's identity, which continue the walk at
   the contract's issuer;
-* the external authority assigned to the type, for the direct caller only.
+* the external authority assigned to the type, for the direct caller only, and
+  never for a [reserved type](#reserved-types).
 
 The walk counts the hops below the identity it asks: 0 for the actor of the question, 1 for the
 first issuer, and so on. Every authorizer sees that count. A question that an authorizer asks of a
@@ -145,6 +146,24 @@ last, and for the direct caller only: it answers no issuer of a contract for an 
 is not a role. A role question that a chain-root row asks about an issuer is a fresh walk, and
 there the authority assigned to that role is asked. Actions that no module answers, such as `mod.messaging.send_message_action`, are decided by
 it alone.
+
+### Reserved types
+
+These types are powers of the user. The node never asks an external authority about them, for any
+actor, so only their authorizers and, for the role, a contract pass them:
+
+| Type | Power |
+|------|-------|
+| [`mod.shell.sudo_action`](../shell/types/mod.shell.sudo_action.md) | act, and sign, as another identity |
+| [`mod.user.expel_node_action`](../user/types/mod.user.expel_node_action.md) | expel a node from the swarm |
+| [`mod.user.adopt_node_action`](../user/types/mod.user.adopt_node_action.md) | bring a node into the swarm |
+| [`mod.user.introduce_node_action`](../user/types/mod.user.introduce_node_action.md) | make two members exchange memberships |
+| [`mod.user.swarm_manager_role`](../user/types/mod.user.swarm_manager_role.md) | count as a swarm manager |
+
+[`auth.set_authorizer`](ops/auth.set_authorizer.md) refuses an assignment that names a reserved
+type. The node starts without one that `auth.yaml` names or that an earlier version saved, and logs
+it. A saved one stays listed until [`auth.remove_authorizer`](ops/auth.remove_authorizer.md) removes
+it, and it is never asked.
 
 ### Chain roots
 
