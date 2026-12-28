@@ -75,7 +75,8 @@ the swarm of its own user is its [`Local Swarm`](../core-definitions/local-swarm
   node can receive its expulsion.
 * The user and every member may read the swarm, for example with
   [`user.info`](../protocols/user/ops/user.info.md) and
-  [`user.list_siblings`](../protocols/user/ops/user.list_siblings.md).
+  [`user.list_siblings`](../protocols/user/ops/user.list_siblings.md). An app
+  that a member hosts reads `user.info` alone.
 * The user may change the swarm: approve the join of a node with
   [`user.answer_request`](../protocols/user/ops/user.answer_request.md), as can
   a manager node for a join in its scope, or
