@@ -1,7 +1,7 @@
 # mod.sys.astrald_version
 
 The astrald build a node runs.
-An attachment of the [`sys`](../README.md#device) offering.
+An attachment of the [`sys`](../README.md#device) offering. [`sys.device`](../ops/sys.device.md) returns it too.
 
 ## Fields
 

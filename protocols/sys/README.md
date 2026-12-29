@@ -8,7 +8,7 @@ A claim makes the node `claimed`
 [Node Setup](../../topics/node-setup.md) narrates the lifecycle.
 
 The protocol also describes the device the node runs on, through the native
-service `sys` ([Device](#device)).
+service `sys` and two operations ([Device](#device)).
 
 ## Node states
 
@@ -148,9 +148,22 @@ A follow of `sys` receives an update when a fact changes:
   the latest level.
 * An offering that did not change sends no update.
 
+[`sys.battery`](ops/sys.battery.md) and [`sys.device`](ops/sys.device.md)
+answer the same facts to a caller on the device itself:
+
+* They answer the facts of the present offering, so an operation and the
+  offering never differ.
+* They answer once. A caller that needs each change follows the service.
+* They answer on a node without the `services` module too.
+* The private list does not apply to them.
+* A query from the network is refused. A caller on another device reads the
+  service.
+
 ## Operations
 
 * [`sys.register_manager`](ops/sys.register_manager.md) – provision a fresh App identity and appoint it the node's manager
+* [`sys.battery`](ops/sys.battery.md) – return the battery of the device
+* [`sys.device`](ops/sys.device.md) – stream the facts about the device
 
 ## Types
 

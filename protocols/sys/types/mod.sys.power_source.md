@@ -1,7 +1,7 @@
 # mod.sys.power_source
 
 Where the device a node runs on draws power.
-An attachment of the [`sys`](../README.md#device) offering.
+An attachment of the [`sys`](../README.md#device) offering. [`sys.device`](../ops/sys.device.md) returns it too.
 
 ## Fields
 

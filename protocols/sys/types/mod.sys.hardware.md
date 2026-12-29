@@ -1,7 +1,7 @@
 # mod.sys.hardware
 
 The processing capacity and the memory of the device a node runs on.
-An attachment of the [`sys`](../README.md#device) offering.
+An attachment of the [`sys`](../README.md#device) offering. [`sys.device`](../ops/sys.device.md) returns it too.
 
 ## Fields
 

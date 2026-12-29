@@ -2,7 +2,8 @@
 
 The battery of the device a node runs on. A device with several batteries
 reports them as one.
-An attachment of the [`sys`](../README.md#device) offering.
+An attachment of the [`sys`](../README.md#device) offering. [`sys.battery`](../ops/sys.battery.md) and
+[`sys.device`](../ops/sys.device.md) return it too.
 
 ## Fields
 

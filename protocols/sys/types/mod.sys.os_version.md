@@ -1,7 +1,7 @@
 # mod.sys.os_version
 
 The operating system release of the device a node runs on.
-An attachment of the [`sys`](../README.md#device) offering.
+An attachment of the [`sys`](../README.md#device) offering. [`sys.device`](../ops/sys.device.md) returns it too.
 
 ## Fields
 

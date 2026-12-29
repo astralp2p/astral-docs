@@ -1,7 +1,7 @@
 # mod.sys.device_class
 
 The class of device the astrald build of a node is made for.
-An attachment of the [`sys`](../README.md#device) offering.
+An attachment of the [`sys`](../README.md#device) offering. [`sys.device`](../ops/sys.device.md) returns it too.
 
 ## Fields
 
