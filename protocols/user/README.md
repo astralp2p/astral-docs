@@ -660,31 +660,39 @@ type, is left out of the copy and never streamed by
 [`user.follow_swarm_state`](ops/user.follow_swarm_state.md). Its file stays, and
 a reader that reads it does not admit it.
 
-A node pulls, and nothing is pushed. Two operations serve the copy:
+A node pulls, and nothing is pushed. A node, the follower, copies the files of a
+linked peer with three operations on the peer's `default` VFS:
 
-* [`user.follow_swarm_state`](ops/user.follow_swarm_state.md) streams a
-  [`mod.user.swarm_state_ref`](types/mod.user.swarm_state_ref.md) for each
-  stored entry, and with `follow` the ref of each entry stored later;
-* [`vfs.read`](../vfs/ops/vfs.read.md) answers the file the ref's path names
+* [`vfs.watch`](../vfs/ops/vfs.watch.md), opened with `path` set to
+  `/swarmstate`, reports each file that is written later;
+* [`vfs.ls`](../vfs/ops/vfs.ls.md) lists the files of each object type;
+* [`vfs.read`](../vfs/ops/vfs.read.md) answers one file
   ([SwarmState files](#swarmstate-files)).
 
-The diagram draws one follow: a node, the follower, pulls the SwarmState of one
-linked peer.
+[`user.follow_swarm_state`](ops/user.follow_swarm_state.md) serves the stored
+entries as a stream to any other caller, such as a hosted app. No node calls it
+on a peer.
+
+The diagram draws one follow of one linked peer.
 
 ```text
 Follower                                             Peer
   |                                                 |
   | on a new link, a member joined, a claim         |
   | or user.introduce:                              |
-  |-- user.follow_swarm_state follow=true --------->|
-  |                                                 | waits until ready,
+  |-- vfs.watch path=/swarmstate ------------------>|
   |                                                 | checks see_swarm
-  |<-- a ref {ID, Kind} per entry, then eos --------|
-  |<-- the ref of each entry it adds later ---------|
-  | skips the IDs it holds, IDs it rejected         |
-  | since it started, and entries over 64 KiB       |
-  |-- vfs.read /swarmstate/<Kind>/<ID>, one ------->|
-  |                                                 | checks see_swarm
+  |-- add_watch /swarmstate, then each folder       |
+  |   /swarmstate/<object type> ------------------->|
+  |<-- a watch_descriptor per folder ---------------|
+  |-- vfs.ls of each watched folder --------------->|
+  |<-- its files, with the ObjectID of each --------|
+  |<-- an event per file written later -------------|
+  | skips a file whose name is not its ObjectID,    |
+  | the IDs it holds, IDs it rejected since it      |
+  | started, and entries over 64 KiB                |
+  |-- vfs.read /swarmstate/<object type>/<ID>, ---->|
+  |   one per entry                                 | checks see_swarm
   |<-- the file's bytes ----------------------------|
   | checks the bytes' ObjectID is the ID            |
   | adds the entry:                                 |
@@ -694,20 +702,38 @@ Follower                                             Peer
   |   rejected: not fetched again until             |
   |             the node restarts                   |
   |                                                 |
-  | the stream ends, the peer still linked:         |
+  | the follow ends, the peer still linked:         |
   | reopen after 1 s, doubling up to 1 min          |
 ```
 
-Both serve the holders of `mod.user.see_swarm_action`: the user, this node and
-every member of the swarm. A node follows each linked node with
-`user.follow_swarm_state`, `follow` set to `true`, and reads each entry it lacks
-with `vfs.read` of the file the ref names, one entry per query. It admits an
-entry only when the ObjectID of the bytes it read is the ID of the ref, and
-skips an entry the peer does not serve. It reads no entry larger than 64 KiB,
-the largest the store admits. A follow that ends while
-the node stays linked reopens after a delay that starts at 1 second and doubles
-up to 1 minute. It does not reopen after a refusal by a node that is not a
-member, or when the copy is full.
+The peer answers the holders of `mod.user.see_swarm_action`: the user, itself and
+every member of the swarm. The follower adds its watches before it lists the
+files, so it misses no entry that is written in between. It reads each entry it
+lacks, the oldest file first and one entry per query, and admits it only when the
+ObjectID of the bytes it read is the name of the file. It skips an entry the peer
+does not serve, and reads no entry larger than 64 KiB, the largest the store
+admits.
+
+A listing names every file, also one the peer itself does not admit, and an entry
+may come before the one it rests on. The follower keeps up to 256 entries that it
+may not admit yet and adds them again as its set grows. It reads the others again
+after the listing, then after a wait that starts at 1 second and doubles up to 10
+minutes while none is admitted.
+
+A peer may lack the folder of an object type. The follower does not watch or list
+that folder. It ends the follow when the folder appears, when a watched folder is
+removed or moved, and when it receives `IN_Q_OVERFLOW`: each may hide an entry,
+and the listing of the next follow finds it. It also ends the follow when the
+listings name more than 131072 files.
+
+A follow that ends while the node stays linked reopens after a delay that starts
+at 1 second and doubles up to 1 minute. After three refusals in a row by a node
+that is not a member it does not reopen until the next link, a new member, a
+claim or `user.introduce`. It does not reopen when the copy is full.
+
+Each follow holds one of the open `vfs.watch` queries of the peer's VFS
+([`watch_instance_limit`](../vfs/ops/vfs.watch.md), 128 by default), and the peer
+holds one itself. A follower beyond that limit is refused and tries again.
 
 The node watches `/swarmstate` and the folder of each object type it knows with
 [`vfs.watch`](../vfs/ops/vfs.watch.md), and creates the folders that are missing,
@@ -736,7 +762,9 @@ trusted member and a hosted app, is allowed:
   app does not;
 * a read of `/swarmstate/<object type>/<id>` by `mod.user.see_swarm_action` with
   `EntryID` set to `<id>`, so a member reads every entry file and a hosted app
-  the entry files it may see.
+  the entry files it may see;
+* a [`vfs.watch`](../vfs/ops/vfs.watch.md) opened with a `path` it may list or
+  read by the rules above, and a watch on each such path.
 
 A file whose ObjectID is not the `<id>` in its name is refused, and so is every
 other path of the node's `default` VFS, every other VFS of the node, and every write. The rule reads the file as it is
