@@ -38,5 +38,5 @@ $ astral-query sys.device -out json
 {"Type":"mod.sys.power_source","Object":{"Source":"battery"}}
 {"Type":"mod.sys.battery","Object":{"Level":80,"State":"discharging"}}
 {"Type":"mod.sys.astrald_version","Object":{"Version":"v0-alpha1-1749-g18bdb38e"}}
-{"Type":"eos","Object":{}}
+{"Type":"eos","Object":null}
 ```
