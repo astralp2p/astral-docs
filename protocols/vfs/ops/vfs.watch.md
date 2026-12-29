@@ -4,7 +4,7 @@ Watch a VFS for changes, as Linux inotify(7) watches a filesystem. The operation
 
 ## Authorization
 
-Asks [`mod.vfs.read_action`](../types/mod.vfs.read_action.md)`{VFSID, Name}` before it looks up the VFS, and [`mod.vfs.read_action`](../types/mod.vfs.read_action.md)`{VFSID, Name, Path}` for each [`mod.vfs.add_watch`](../types/mod.vfs.add_watch.md). If no row passes and the [evaluator](../README.md#evaluator) of the VFS identity does not answer yes, it returns `error_message` `not permitted`. Each question may ask the evaluator once. The opening names no path, so an evaluator that allows some paths only refuses it. A watch that was added stays when the caller loses the read.
+Asks [`mod.vfs.read_action`](../types/mod.vfs.read_action.md)`{VFSID, Name, Path}` with the `path` argument before it looks up the VFS, and again with the path of each [`mod.vfs.add_watch`](../types/mod.vfs.add_watch.md). If no row passes and the [evaluator](../README.md#evaluator) of the VFS identity does not answer yes, it returns `error_message` `not permitted`. Each question may ask the evaluator once. An evaluator that allows some paths only refuses an opening without `path`, so its caller names a path it may read. The `path` of the opening limits no watch: each `add_watch` is allowed or refused by its own path. A watch that was added stays when the caller loses the read.
 
 | Module | Who passes? |
 |--------|-------------|
@@ -18,6 +18,7 @@ Asks [`mod.vfs.read_action`](../types/mod.vfs.read_action.md)`{VFSID, Name}` bef
 
 * vfs (identity) – The VFS to watch. Defaults to the caller.
 * name (string8) – The name of the VFS. Defaults to `default`.
+* path (string16) – The path the opening asks to read. It need not exist. Defaults to an empty path, the whole VFS.
 * in (string) – Optional input stream format (e.g. `json`).
 * out (string) – Optional output stream format (e.g. `json`).
 * (stream) – [`mod.vfs.add_watch`](../types/mod.vfs.add_watch.md) and [`mod.vfs.rm_watch`](../types/mod.vfs.rm_watch.md) objects. The node answers them in order.
@@ -56,6 +57,7 @@ The limits are keys of the module configuration. A value of `0` or below is repl
 | Key | Default | Meaning |
 |-----|---------|---------|
 | `watch_instance_limit` | `128` | The open `vfs.watch` queries on one VFS. |
+| `watch_caller_limit` | `16` | The open `vfs.watch` queries of one caller on one VFS of another identity. |
 | `watch_limit` | `8192` | The watches of one query. |
 | `watch_queue_limit` | `16384` | The unsent events of one query, and separately its unsent answers. |
 | `watch_send_timeout` | `10s` | The time one write to the caller may take. |
@@ -63,7 +65,7 @@ The limits are keys of the module configuration. A value of `0` or below is repl
 ## Returned objects
 
 The operation returns one of:
-* An `error_message` object reading `not permitted` if the caller is not authorized, `invalid name` if `name` is empty or breaks the rules of a [name](../README.md#names), `no such vfs` if the identity has no VFS of that name and the call does not [create it](../README.md#creation), `no vfses left` if the call would create one above the VFS limit, or `too many instances` if the VFS has its limit of open queries.
+* An `error_message` object reading `not permitted` if the caller is not authorized, `invalid name` if `name` is empty or breaks the rules of a [name](../README.md#names), `invalid path` if `path` is set and is no valid path, `no such vfs` if the identity has no VFS of that name and the call does not [create it](../README.md#creation), `no vfses left` if the call would create one above the VFS limit, or `too many instances` if the VFS, or the caller on it, has its limit of open queries.
 * An `ack` object, then answers and events until the query ends.
 
 The answer to `mod.vfs.add_watch` is one of:

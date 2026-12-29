@@ -734,7 +734,9 @@ trusted member and a hosted app, is allowed:
   app does not;
 * a read of `/swarmstate/<object type>/<id>` by `mod.user.see_swarm_action` with
   `EntryID` set to `<id>`, so a member reads every entry file and a hosted app
-  the entry files it may see.
+  the entry files it may see;
+* a [`vfs.watch`](../vfs/ops/vfs.watch.md) opened with a `path` it may list or
+  read by the rules above, and a watch on each such path.
 
 A file whose ObjectID is not the `<id>` in its name is refused, and so is every
 other path of the node's `default` VFS, every other VFS of the node, and every write. The rule reads the file as it is
