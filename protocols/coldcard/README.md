@@ -8,8 +8,7 @@ signing under that key reaches the device through the
 [`crypto`](../crypto/README.md) protocol. The app holds
 [`mod.crypto.register_signer_action`](../crypto/types/mod.crypto.register_signer_action.md) after
 the claim only when the external authority allows it for the app itself: no contract grants the
-action, so a request for it through `apphost.request_contract` is not approved, not by the user
-and not by a [swarm manager](../user/types/mod.user.swarm_manager_role.md) node.
+action, so `apphost.request_contract` refuses a request for it.
 Before the claim the [manager](../sys/README.md#manager) binds the device, and no user exists.
 
 The app advertises the [service](../services/README.md) `coldcard`. A caller reaches

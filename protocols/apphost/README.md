@@ -60,8 +60,10 @@ before anything is filed or signed. A clause that fails the check refuses the wh
 * a bare `mod.auth.role_check`, as `invalid clause: <type>: a bare role check is not a role`;
 * a role, as `invalid clause: <type>: a role is not requestable`.
 
-The check does not ask whether the clause can be approved. An action that no approver roots is
-filed, and nobody approves it ([user, `user.answer_request`](../user/ops/user.answer_request.md)).
+`apphost.request_contract` also refuses an action that no approver roots, as
+`invalid clause: <type>: no approver can grant it`. It asks whether the user roots the action, and
+a swarm manager roots the same ones. `sys.register_manager` does not ask: it signs such a clause,
+and the clause grants nothing.
 
 ## What the operations ask
 

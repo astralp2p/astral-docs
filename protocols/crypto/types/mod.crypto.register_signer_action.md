@@ -17,9 +17,8 @@ among them, grants nothing. The node's
 its own row: in key mode of [`user.bootstrap`](../../user/ops/user.bootstrap.md), a binding of
 the user's key signs the claim. That row ends with the claim. After the claim no contract
 gives an app the action: a request for it through
-[`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md) is never approved, and the
-user, with `as=user`, and a
-[swarm manager](../../user/types/mod.user.swarm_manager_role.md) node both answer `no power`
+[`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md) is refused, since
+neither the user nor a [swarm manager](../../user/types/mod.user.swarm_manager_role.md) can grant it
 ([user, App grants](../../user/README.md#app-grants)). Without the external authority, which
 answers for the app itself as the direct caller, an app is refused. The operation checks the action
 at admission only, so a binding opened before the claim serves until its

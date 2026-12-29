@@ -8,12 +8,13 @@ A node without a user has no SwarmState and answers an `error_message`. The defa
 
 After accepting the query, the operation reads
 [`mod.auth.clause`](../../auth/types/mod.auth.clause.md) objects from the
-channel until an `eos`. Each clause carries its constraints. The operation sets the `Delegation` of each clause to zero, since the app's contract carries its clauses undelegable. It then checks every clause before it files anything. A clause is valid when it names a role or an action the node knows ([auth, Kinds of type](../../auth/README.md#kinds-of-type)). The operation refuses a role, since the host issues the roles an app holds. It does not ask whether an approver can root the clause: only a clause that a [chain root](../../auth/README.md#chain-roots) answers for the approver is ever approved, so an app asks for what the swarm can give it: reads of objects and of any VFS ([`mod.vfs.read_action`](../../vfs/types/mod.vfs.read_action.md), [`mod.objects.read_object_action`](../../objects/types/mod.objects.read_object_action.md), [`mod.objects.search_object_action`](../../objects/types/mod.objects.search_object_action.md)), approved by the user or a swarm manager. No approver passes [`mod.vfs.write_action`](../../vfs/types/mod.vfs.write_action.md).
+channel until an `eos`. Each clause carries its constraints. The operation sets the `Delegation` of each clause to zero, since the app's contract carries its clauses undelegable. It then checks every clause before it files anything. A clause is valid when it names a role or an action the node knows ([auth, Kinds of type](../../auth/README.md#kinds-of-type)). The operation refuses a role, since the host issues the roles an app holds. It refuses an action that no approver can grant: one that no [chain root](../../auth/README.md#chain-roots) answers for the user as the issuer of the contract. So an app asks for what the swarm can give it: reads of objects and of any VFS ([`mod.vfs.read_action`](../../vfs/types/mod.vfs.read_action.md), [`mod.objects.read_object_action`](../../objects/types/mod.objects.read_object_action.md), [`mod.objects.search_object_action`](../../objects/types/mod.objects.search_object_action.md)), approved by the user or a swarm manager. [`mod.vfs.write_action`](../../vfs/types/mod.vfs.write_action.md) is refused. One refused clause refuses the whole call.
 
 * A clause with no type is answered `invalid clause: missing type`, and one with an unknown type `invalid clause: <type>: unknown type`. A bare role check is answered `invalid clause: <type>: a bare role check is not a role`. Constraints that the action does not evaluate are answered `invalid clause: <type>: takes no constraints`.
 * A clause for a role is answered `invalid clause: <type>: a role is not requestable`.
+* A clause for an action that no approver can grant is answered `invalid clause: <type>: no approver can grant it`.
 
-When a live chain covers the clauses, the operation answers it at once, with no request: a contract from this node to the app that holds each clause and names a request as its `RequestID`, whose parent link is active too. The parent link is a contract to this node, from the user or a swarm member, that names the same request. A node that holds the [swarm manager](../../user/types/mod.user.swarm_manager_role.md) role needs no parent link: it heads the chain of a link it issues, and the link grants only what the node's own chain roots answer (reads of objects and of any VFS, and reads and writes of its own VFSes). For any other clause it answers a link that grants nothing.
+When a live chain covers the clauses, the operation answers it at once, with no request: a contract from this node to the app that holds each clause and names a request as its `RequestID`, whose parent link is active too. The parent link is a contract to this node, from the user or a swarm member, that names the same request. A node that holds the [swarm manager](../../user/types/mod.user.swarm_manager_role.md) role needs no parent link: it heads the chain of a link it issues, and its own chain roots answer the reads that the operation accepts.
 
 Otherwise the node files a
 [`mod.user.signed_contract_request`](../../user/types/mod.user.signed_contract_request.md)
@@ -32,7 +33,7 @@ refuses every session on a `fresh` or `unclaimed` node
 
 ## Authorization
 
-Asks [`mod.apphost.hosted_identity_role`](../types/mod.apphost.hosted_identity_role.md)`{}` before it reads the clauses. If no row passes, it returns `error_message` `not permitted`. After it checks the clauses, asks [`mod.user.swarm_manager_role`](../../user/types/mod.user.swarm_manager_role.md)`{}` for this node, before it answers a live link without its parent link. If no row passes, it answers a live link only when its parent link is active too, and files a request otherwise. The operation answers a query of origin `network` with `origin not allowed: network`. A query from a web page, one that carries a web origin, is answered `origin not allowed: <origin>`: a contract request records no origin, so its approver cannot tell a page from the app. The node identity, which a local query that carries no identity runs as, is answered `not permitted`.
+Asks [`mod.apphost.hosted_identity_role`](../types/mod.apphost.hosted_identity_role.md)`{}` before it reads the clauses. If no row passes, it returns `error_message` `not permitted`. For each clause it then asks whether the user can grant its action, as the issuer of a contract ([auth, Chain roots](../../auth/README.md#chain-roots)), and answers `invalid clause: <type>: no approver can grant it` when no chain root answers. After it checks the clauses, asks [`mod.user.swarm_manager_role`](../../user/types/mod.user.swarm_manager_role.md)`{}` for this node, before it answers a live link without its parent link. If no row passes, it answers a live link only when its parent link is active too, and files a request otherwise. The operation answers a query of origin `network` with `origin not allowed: network`. A query from a web page, one that carries a web origin, is answered `origin not allowed: <origin>`: a contract request records no origin, so its approver cannot tell a page from the app. The node identity, which a local query that carries no identity runs as, is answered `not permitted`.
 
 **[`mod.apphost.hosted_identity_role`](../types/mod.apphost.hosted_identity_role.md)**
 
@@ -102,6 +103,13 @@ $ printf '%s\n' '{"Type":"mod.auth.clause","Object":{"Type":"mod.objects.read_ob
 {"Type":"object_id.sha256","Object":"data1..."}
 {"Type":"mod.user.signed_decline","Object":{"Decline":{"Issuer":"0282fee8775757cdd8fda8b220195f5b8611312cd145c5a1a3aa55df210e779b2c","RequestID":"data1..."},"IssuerSig":{"Data":"MEUCIQ...","Scheme":"asn1"}}}
 {"Type":"error_message","Object":"request expired"}
+```
+
+A clause for an action that no approver can grant:
+
+```shellsession
+$ printf '%s\n' '{"Type":"mod.auth.clause","Object":{"Type":"mod.user.see_swarm_action"}}' '{"Type":"eos","Object":""}' | astral-query apphost.request_contract -in json -out json
+{"Type":"error_message","Object":"invalid clause: mod.user.see_swarm_action: no approver can grant it"}
 ```
 
 A clause for a role, here the swarm member role:

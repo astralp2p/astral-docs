@@ -16,7 +16,9 @@ party in its chain, or when it expires.
 
 [`user.answer_request`](../ops/user.answer_request.md) signs a decline with the
 key that `as` names, this node's or the user's, once auth allows the signer the
-approve action of the request's kind, as for an approval. A decline of this node
+approve action of the request's kind, as for an approval. For a contract request
+it asks for the [swarm manager](mod.user.swarm_manager_role.md) role instead, so
+the user and every swarm manager can decline one that nobody may approve. A decline of this node
 ends its automatic answer to the request, and a decline of the swarm user ends
 the automatic answer of every node.
 

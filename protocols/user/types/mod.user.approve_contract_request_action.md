@@ -5,10 +5,11 @@ for the actor to approve a
 [`mod.user.signed_contract_request`](mod.user.signed_contract_request.md). No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
 
 [`user.answer_request`](../ops/user.answer_request.md) asks for it for the
-signer, the node or the user that `as` names, when it answers a contract
-request, `approve` or `decline`. A swarm manager node asks for it for itself when
+signer, the node or the user that `as` names, when it approves a contract
+request. A decline asks for the [swarm manager](mod.user.swarm_manager_role.md)
+role instead. A swarm manager node asks for it for itself when
 it answers a request on its own. The user module's authorizer passes the user and every node
-that holds the [swarm manager](mod.user.swarm_manager_role.md) role, when all of these hold:
+that holds the swarm manager role, when all of these hold:
 
 * The actor did not file the request.
 * The request's filer holds an active membership.

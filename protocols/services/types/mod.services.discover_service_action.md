@@ -19,9 +19,8 @@ The user identity holds the action for every service on every node. A
 every node, each for itself as the direct caller. No other identity holds it, and a contract does
 not give it: a clause for the action may stand in a contract, and it grants nothing.
 
-[`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md) still refuses a
-discovery clause whose constraints do not hold exactly one scope naming a service, before it files
-the request.
+[`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md) refuses every discovery
+clause before it files a request, since no approver can grant it.
 
 A node that carries an app's discovery to a member receives private offerings
 only when it holds the action on that member for every service it names. Another

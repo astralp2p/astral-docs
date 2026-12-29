@@ -261,7 +261,8 @@ kind:
   [swarm manager](types/mod.user.swarm_manager_role.md) role, with a `mod.user.signed_approval` or a
   `mod.user.signed_decline` that the signer signs. The app reads its outcome from the answers it may
   see ([apphost, App requests](../apphost/README.md#app-requests)).
-* Any request may be closed by a decline.
+* Any request may be closed by a decline. A decline of a contract request needs the swarm manager
+  role alone, which the user holds too, so one that nobody may approve can still be declined.
 
 A decline is a trace and grants nothing: it ends the automatic answer of the node
 that signs it, and a decline of the user ends the automatic answer of every
@@ -461,7 +462,8 @@ role and nothing else. Any more the app asks for comes from the swarm through th
 a request may ask for an action only, never a role
 ([`apphost.request_contract`](../apphost/ops/apphost.request_contract.md)). Any registered action
 type may be a clause, and a clause is approved only when the approver roots it: the walk from the
-approver must reach a [chain root](../auth/README.md#chain-roots). The user and a swarm manager root
+approver must reach a [chain root](../auth/README.md#chain-roots). A request for an action that no
+approver roots is refused, and nothing is filed. The user and a swarm manager root
 `mod.objects.read_object_action`, `mod.objects.search_object_action` and `mod.vfs.read_action`
 on any VFS, through the swarm trusted member role. Nobody approves
 `mod.vfs.write_action` (the approver asks it without a VFS, so the VFS owner role never answers),
