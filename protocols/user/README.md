@@ -668,17 +668,17 @@ linked peer with three operations on the peer's VFS `swarmstate`:
 * [`vfs.read`](../vfs/ops/vfs.read.md) answers one file
   ([SwarmState files](#swarmstate-files)).
 
-Earlier versions kept the set in the folder `/swarmstate` of the `default` VFS. At
-each start the node copies to the VFS `swarmstate` the entry files of that folder
-that it lacks, for the object types it knows, and checks them as every stored
-entry. It copies no file longer than 64 KiB, and none whose name is not its
-ObjectID. It leaves out a file it cannot read, and tries it again at the next
-start. The old files stay, and the node uses them for nothing else.
+Earlier versions kept the set in the folder `/swarmstate` of the `default` VFS. A
+node that starts reads the entry files of that folder too, for the entries that the
+VFS `swarmstate` lacks, and checks them as every stored entry. It then writes the
+file of each entry it admits to the VFS `swarmstate`. The old files stay, and the
+node uses them for nothing else.
 
-A node that cannot create the VFS, list the files or write a copy tries again after
-a delay that grows from 1 second to 1 minute, and until then it loads no entry and
-refuses its peers. The copies count toward the [limits](../vfs/README.md#limits) of the
-node identity beside the old files, so a node at a limit needs a higher one
+A file the node cannot read, or cannot write for want of room, does not keep it from
+the other entries. It tries again after a delay that grows from 1 second to 1 minute.
+Until an entry has its new file, the node holds it and its peers cannot read it. The
+new files count toward the [limits](../vfs/README.md#limits) of the node identity
+beside the old ones, so a node at a limit needs a higher one
 ([`vfs.set_quota`](../vfs/ops/vfs.set_quota.md)).
 
 A node of an earlier version and a node of this one do not follow each other's new
