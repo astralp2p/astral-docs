@@ -86,9 +86,8 @@ page.
 [`apphost.request_contract`](ops/apphost.request_contract.md) files a
 [`mod.user.signed_contract_request`](../user/types/mod.user.signed_contract_request.md)
 into SwarmState for an app the node hosts
-([SwarmState entries](../user/README.md#swarmstate-entries)). A node that holds the
-[swarm manager](../user/types/mod.user.swarm_manager_role.md) role approves it with [`user.answer_request`](../user/ops/user.answer_request.md):
-it writes an approval, the proposal of the approver's contract to the host and
+([SwarmState entries](../user/README.md#swarmstate-entries)). The approver answers it with
+[`user.answer_request`](../user/ops/user.answer_request.md), and the operation writes an approval, the proposal of the approver's contract to the host and
 the approver's issuer signature. The approver is the node, or the user when the
 answer is `as=user`, and then the contract's issuer is the user. The host signs that contract as subject and then signs the contract
 to the app, so the app's authority is the chain app, host, approver, and on

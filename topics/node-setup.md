@@ -96,9 +96,10 @@ on a `fresh` node, from a local session. It sends one
 [`mod.sys.register_manager_request`](../protocols/sys/types/mod.sys.register_manager_request.md):
 its name, and the clauses it asks for in a contract from the node, which pass
 the clause check of [apphost, Clauses](../protocols/apphost/README.md#clauses).
-A clause names an action, and the node issues the contract. A clause grants only what a chain
+A clause names an action, and the node issues the contract. A clause grants what a chain
 root of the node answers: reads and writes of the node's own VFSes, and, once the node is claimed,
-reads of objects and of any VFS. The manager acts through its
+reads of objects and of any VFS. A clause also grants what an active contract to the node carries with a `Delegation` of 1 or more.
+The manager acts through its
 [appointed powers](../protocols/sys/README.md#manager) and the hosted identity role, and
 sends `ContractPermits` empty.
 The request leaves `Policies` empty: the manager answers no question for the

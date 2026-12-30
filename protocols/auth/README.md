@@ -145,7 +145,7 @@ pass them.
 or for every actor
 ([`mod.auth.manage_authorizer_action`](types/mod.auth.manage_authorizer_action.md)). It is asked
 last, and for the direct caller only: it answers no issuer of a contract for an action, because it
-is not a role. A role question that a chain-root row asks about an issuer is a fresh walk, and
+is not a chain root. A role question that a chain-root row asks about an issuer is a fresh walk, and
 there the authority assigned to that role is asked. Actions that no module answers, such as `mod.messaging.send_message_action`, are decided by
 it alone.
 
@@ -179,7 +179,7 @@ row are chain roots, and every other row answers for the direct caller alone:
 * A row that asks a role, which passes an actor that holds the role within an optional limit,
   answers an action at hop 1 or more only when the role is a chain root. The limit runs first, and
   the role is asked about the issuer. Such a row answers a role at any hop.
-* The external authority answers for the direct caller only. It is not a role.
+* The external authority answers for the direct caller only. It is not a chain root.
 
 | Chain root | Roots | Held by |
 |------------|-------|---------|
@@ -188,15 +188,15 @@ row are chain roots, and every other row answers for the direct caller alone:
 | the user's row for [`mod.vfs.write_action`](../vfs/types/mod.vfs.write_action.md) | `vfs.write_action` on any VFS | the user |
 
 The swarm manager role is not a chain root: a manager's rows pass its own actions and no
-contract passes them on. So the user may root a contract for an object read or a VFS read,
+contract passes them on. The user may root a contract for an object read or a VFS read,
 through the trusted member role, and for a write of any VFS, through its own row. A VFS owner may lend
 a read or a write of its own VFSes. Nobody roots a contract for any other action. The other rows of
 the user, and those of the node, the sys manager, a swarm manager, a hosted identity and a swarm
 member, answer for the direct caller alone. A clause for `mod.crypto.register_signer_action`,
 for `mod.services.discover_service_action`, for `mod.user.adopt_node_action` or for
-`mod.tree.write_action` therefore grants nothing, and so does a clause for `mod.vfs.write_action` on
-another identity's VFS that no chain of contracts leads back to the user. The clause may stand in a
-contract, and it has no effect.
+`mod.tree.write_action` therefore grants nothing. A clause for `mod.vfs.write_action` grants nothing
+when its chain of contracts reaches neither the user nor the owner of the VFS. Such a clause may
+stand in a contract, and it has no effect.
 
 Role contracts need no chain root: a swarm Membership, a promotion, an app's hosting contract and
 a mailbox's hosting contract carry a role at `Delegation` 0, and the issuer's own rows for the role
