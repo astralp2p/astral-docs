@@ -328,7 +328,7 @@ node keeps the same set whatever order the entries arrive in.
   request, as a member. A proposal rests on its proposer, a member.
 * An approval or a decline rests on the request its `RequestID` names, which the
   set must hold, and on its signer, the user or a member. One that names no
-  request is rejected.
+  request, or an entry that is not a request, is rejected.
 * A signature rests on its proposal, which the set must hold. Its signer is the
   issuer or the subject of the proposal's contract, and it verifies against that
   contract.
