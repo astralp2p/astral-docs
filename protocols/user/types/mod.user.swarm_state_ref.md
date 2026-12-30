@@ -1,6 +1,6 @@
 # mod.user.swarm_state_ref
 
-The name of one SwarmState entry, which [`user.follow_swarm_state`](../ops/user.follow_swarm_state.md) streams for each entry. The entry's file is `/swarmstate/<Kind>/<ID>` in the `default` VFS of the node that sent the ref, and a caller reads it with [`vfs.read`](../../vfs/ops/vfs.read.md) ([user, SwarmState files](../README.md#swarmstate-files)). The file holds the entry's canonical encoding, whose ObjectID is `ID`.
+The name of one SwarmState entry, which [`user.follow_swarm_state`](../ops/user.follow_swarm_state.md) streams for each entry. The entry's file is `/<Kind>/<ID>` in the VFS `swarmstate` of the node that sent the ref, and a caller reads it with [`vfs.read`](../../vfs/ops/vfs.read.md) ([user, SwarmState files](../README.md#swarmstate-files)). The file holds the entry's canonical encoding, whose ObjectID is `ID`.
 
 ## Fields
 
@@ -19,4 +19,4 @@ The name of one SwarmState entry, which [`user.follow_swarm_state`](../ops/user.
 }
 ```
 
-The file of that entry is `/swarmstate/mod.auth.signed_contract/data1...`.
+The file of that entry is `/mod.auth.signed_contract/data1...` in the VFS `swarmstate`.

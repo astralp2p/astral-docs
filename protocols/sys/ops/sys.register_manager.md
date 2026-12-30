@@ -29,7 +29,7 @@ manager's hosting contract carries every clause of `ContractPermits` beside the
 [`mod.apphost.hosted_identity_role`](../../apphost/types/mod.apphost.hosted_identity_role.md)
 clause that every hosting contract carries. The node is the issuer. Its rows answer for the direct caller alone, but it holds two
 [chain roots](../../auth/README.md#chain-roots): [`mod.vfs.owner_role`](../../vfs/types/mod.vfs.owner_role.md)
-for its own VFSes, among them its `default` VFS, which holds SwarmState, and, once it holds the swarm manager role, the
+for its own VFSes, among them its VFS `swarmstate`, which holds SwarmState, and, once it holds the swarm manager role, the
 [swarm trusted member role](../../user/types/mod.user.swarm_trusted_member_role.md). A clause of
 `ContractPermits` therefore grants what those two answer and nothing else: `mod.vfs.read_action` and
 `mod.vfs.write_action` that cover the node's own VFSes, and, on a claimed node, object read, object

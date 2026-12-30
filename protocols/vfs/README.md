@@ -21,7 +21,7 @@ An identity creates its own VFSes by using them. When a read or a write operatio
 * A call refused with `not permitted` or `invalid name` creates nothing. A call on the VFS of another identity never creates it, whoever calls: a caller that is allowed is answered `no such vfs`.
 * Calls that create the same VFS at the same time create one.
 
-[`vfs.create`](ops/vfs.create.md) creates a VFS without using it: a caller that holds the role creates its own, and a holder of [`mod.vfs.manage_action`](types/mod.vfs.manage_action.md) creates one of any identity. The node creates its own `default` VFS at start. A registration creates none.
+[`vfs.create`](ops/vfs.create.md) creates a VFS without using it: a caller that holds the role creates its own, and a holder of [`mod.vfs.manage_action`](types/mod.vfs.manage_action.md) creates one of any identity. The node creates its own VFSes `default` and `swarmstate` at start. A registration creates none.
 
 ## Limits
 
@@ -107,4 +107,4 @@ $ astral-query 02bef8840eb35ef2ae3c83c07cb5779278904f99cb4103f71e37cc69931ae5e15
 
 ### The node's own VFS
 
-The node's own VFS is its VFS named `default`, which holds SwarmState. The node serves [`vfs.authorize`](ops/vfs.authorize.md) for it and answers only the node; a query from any other caller is rejected. It allows a `mod.vfs.read_action` whose `VFSID` is the node and whose `Name` is `default` by the rules of the user module for `/swarmstate` ([user, SwarmState files](../user/README.md#swarmstate-files)). It refuses every `mod.vfs.write_action`, every other name, every other path, and every question on a node without the user module. The node is the evaluator of its identity, so it is also asked about its VFSes of other names, and it refuses every such question. The VFSes of any other identity are answered by the evaluator of that identity.
+The node holds two VFSes from its start: `default`, and `swarmstate`, which holds SwarmState and nothing else. The node serves [`vfs.authorize`](ops/vfs.authorize.md) for its VFSes and answers only the node; a query from any other caller is rejected. It allows a `mod.vfs.read_action` whose `VFSID` is the node and whose `Name` is `swarmstate` by the rules of the user module ([user, SwarmState files](../user/README.md#swarmstate-files)). It refuses every `mod.vfs.write_action`, every other name, every other path, and every question on a node without the user module. The node is the evaluator of its identity, so it is also asked about its VFSes of other names, `default` among them, and it refuses every such question. The VFSes of any other identity are answered by the evaluator of that identity.
