@@ -147,11 +147,11 @@ An app follows SwarmState itself with
 [`user.follow_swarm_state`](../user/ops/user.follow_swarm_state.md) and reads an
 entry with [`vfs.read`](../vfs/ops/vfs.read.md) of the path the entry's
 [`mod.user.swarm_state_ref`](../user/types/mod.user.swarm_state_ref.md) names,
-in the node's `default` VFS ([user, SwarmState files](../user/README.md#swarmstate-files)).
+in the node's VFS `swarmstate` ([user, SwarmState files](../user/README.md#swarmstate-files)).
 It sees the requests whose `FiledBy` or `Subject` is the app, the answers that
 name such a request whose issuer is the swarm user or holds the swarm manager role, and the contracts whose
 `Issuer` or `Subject` is the app, and no other entry. It lists no folder of
-`/swarmstate`. A
+that VFS. A
 `Subject` may be another app, which then sees the request and its answers too
 ([`mod.user.see_swarm_action`](../user/types/mod.user.see_swarm_action.md)).
 The follow stream gives the app the refs of those entries alone, and only `eos`
