@@ -678,7 +678,8 @@ A file the node cannot read, or cannot write for want of room, does not keep it 
 the other entries. It tries again after a delay that grows from 1 second to 1 minute.
 Until an entry has its new file, the node holds it and its peers cannot read it. The
 new files count toward the [limits](../vfs/README.md#limits) of the node identity
-beside the old ones, so a node at a limit needs a higher one
+beside the old ones. A node at a limit keeps the entries it has and refuses each new
+one, a new expulsion among them, until the limit is raised
 ([`vfs.set_quota`](../vfs/ops/vfs.set_quota.md)).
 
 A node of an earlier version and a node of this one do not follow each other's new
