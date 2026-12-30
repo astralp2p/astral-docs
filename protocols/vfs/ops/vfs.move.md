@@ -8,7 +8,7 @@ Asks [`mod.vfs.write_action`](../types/mod.vfs.write_action.md)`{VFSID, Name, Pa
 
 | Module | Who passes? |
 |--------|-------------|
-| user | `actor == LocalUser` |
+| user | `actor == LocalUser`, [chain root](../../auth/README.md#chain-roots) |
 | vfs | `actor == VFSID` && `actor` holds [`vfs.OwnerRole`](../../vfs/types/mod.vfs.owner_role.md), [chain root](../../auth/README.md#chain-roots) |
 | vfs | `actor == Node` |
 
