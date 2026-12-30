@@ -145,9 +145,9 @@ reads the outcome from the answers, not from the status.
 
 An app follows SwarmState itself with
 [`user.follow_swarm_state`](../user/ops/user.follow_swarm_state.md) and reads an
-entry with [`vfs.read`](../vfs/ops/vfs.read.md) of the path the entry's
-[`mod.user.swarm_state_ref`](../user/types/mod.user.swarm_state_ref.md) names,
-in the node's VFS `swarmstate` ([user, SwarmState files](../user/README.md#swarmstate-files)).
+entry with [`user.read_swarm_state_entry`](../user/ops/user.read_swarm_state_entry.md)
+and the entry's `id`, or with [`vfs.read`](../vfs/ops/vfs.read.md) of its file
+([user, SwarmState files](../user/README.md#swarmstate-files)).
 It sees the requests whose `FiledBy` or `Subject` is the app, the answers that
 name such a request whose issuer is the swarm user or holds the swarm manager role, and the contracts whose
 `Issuer` or `Subject` is the app, and no other entry. It lists no folder of
