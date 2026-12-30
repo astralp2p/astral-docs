@@ -37,8 +37,9 @@ A clause names a role or an action, and nothing else
 ([auth, Kinds of type](../auth/README.md#kinds-of-type)). A role clause has `Delegation` 0. An
 app never asks for a role, since the host issues the roles an app holds. Any registered action
 type may be a clause, but a clause grants only when the approver roots it: the user and a swarm
-manager approve reads of objects and of any VFS, through the swarm trusted member role. No one
-approves `mod.vfs.write_action`, `mod.crypto.register_signer_action` or
+manager approve reads of objects and of any VFS, through the swarm trusted member role. The user
+alone approves `mod.vfs.write_action`, on the VFSes the clause names. No one
+approves `mod.crypto.register_signer_action` or
 `mod.services.discover_service_action` for an app, and the node's own rows root nothing for it.
 A VFS owner lends a read or a write of its own VFSes only in a contract it signs itself
 ([`auth.sign_contract`](../auth/ops/auth.sign_contract.md)), not through an app's request.

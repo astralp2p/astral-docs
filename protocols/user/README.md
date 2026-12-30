@@ -463,8 +463,9 @@ a request may ask for an action only, never a role
 type may be a clause, and a clause is approved only when the approver roots it: the walk from the
 approver must reach a [chain root](../auth/README.md#chain-roots). The user and a swarm manager root
 `mod.objects.read_object_action`, `mod.objects.search_object_action` and `mod.vfs.read_action`
-on any VFS, through the swarm trusted member role. Nobody approves
-`mod.vfs.write_action` (the approver asks it without a VFS, so the VFS owner role never answers),
+on any VFS, through the swarm trusted member role. The user alone roots `mod.vfs.write_action`, on
+any VFS, through its own row: a swarm manager answers `no power`, for a VFS of its own too, since the
+approver asks the action without a VFS and the VFS owner role never answers. Nobody approves
 `mod.crypto.register_signer_action` (so a hardware-signer app is refused) or
 `mod.services.discover_service_action` for an app. The node
 fallback is gone: the node's own rows root nothing for an app. The grant
@@ -521,7 +522,8 @@ auth walks: app -> host -> approver -> chain root
   to SwarmState: a node's auth indexes a contract it receives from anywhere. A
   clause's constraints cannot narrow this, because an action evaluates them
   without knowing the contract it was reached through. The host already holds
-  the app's key and acts as the app with these clauses. What the protocol adds is
+  the app's key and acts as the app with these clauses, so a grant of
+  `mod.vfs.write_action` lets the host write the named VFSes too. What the protocol adds is
   that the host can pass them to identities that act without it, until the host
   is expelled or its contract expires. A swarm accepts this when it approves a
   request.
