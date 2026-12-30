@@ -720,7 +720,7 @@ Follower                                             Peer
 ```
 
 The peer answers the holders of `mod.user.see_swarm_action`: the user, itself and
-every member of the swarm. The refs come in the order the peer stored the entries,
+every member of the swarm. The refs come in the order the peer indexed the entries,
 and an entry stored while the follow opens is in the list or after it. The
 follower reads each entry it lacks, one per query, and admits it only when the
 ObjectID of the entry it read is the ID of the ref. It skips an entry the peer
