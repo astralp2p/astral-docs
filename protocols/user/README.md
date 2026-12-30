@@ -227,8 +227,8 @@ A request stays answerable for at most 1 hour: its `Timeout` is after its
 `FiledAt` and at most 1 hour after it, and a new request defaults to exactly 1
 hour. Its status is a [`mod.user.request_status`](types/mod.user.request_status.md),
 derived from the stored entries and never stored. SwarmState admits an answer of
-the user or of any member. Whether the answerer may give it is checked when the
-answer is read, under the approve action of the request's kind, as
+the user or of any member once it holds the request. Whether the answerer may
+give it is checked when the answer is read, under the approve action of the request's kind, as
 [`mod.user.approval`](types/mod.user.approval.md) lists.
 
 [`user.answer_request`](ops/user.answer_request.md) answers only a query that
@@ -325,8 +325,10 @@ node keeps the same set whatever order the entries arrive in.
   `mod.apphost.hosted_identity_role` contract that a member issued to its signer,
   the app ([`mod.apphost.app_request`](../apphost/types/mod.apphost.app_request.md#admission)).
 * Any other request rests on its signer, the filer or the carrier of a join
-  request, as a member. An approval or a decline rests on its signer, the user or a member.
-  A proposal rests on its proposer, a member.
+  request, as a member. A proposal rests on its proposer, a member.
+* An approval or a decline rests on the request its `RequestID` names, which the
+  set must hold, and on its signer, the user or a member. One that names no
+  request is rejected.
 * A signature rests on its proposal, which the set must hold. Its signer is the
   issuer or the subject of the proposal's contract, and it verifies against that
   contract.

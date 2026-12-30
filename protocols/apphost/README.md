@@ -124,8 +124,8 @@ that node or as the user: a
 [`mod.user.signed_approval`](../user/types/mod.user.signed_approval.md) or a
 [`mod.user.signed_decline`](../user/types/mod.user.signed_decline.md). The app
 sets no approver level and cannot ask for more or fewer answerers. SwarmState
-admits an answer of the user or of any member. Whether its issuer may give it is
-checked when an app reads it, so an answer whose issuer later loses the power, or
+admits an answer of the user or of any member once it holds the request. Whether
+its issuer may give it is checked when an app reads it, so an answer whose issuer later loses the power, or
 is expelled, drops out of what apps see.
 
 The app reads its outcome from the answers it may see:
@@ -155,8 +155,8 @@ name such a request whose issuer is the swarm user or holds the swarm manager ro
 `Subject` may be another app, which then sees the request and its answers too
 ([`mod.user.see_swarm_action`](../user/types/mod.user.see_swarm_action.md)).
 The follow stream gives the app the refs of those entries alone, and only `eos`
-when there are none; an answer that enters before its request follows the
-request. The app reads each entry by its `id`, one per call.
+when there are none. An answer enters SwarmState after its request, so its ref
+follows the request's. The app reads each entry by its `id`, one per call.
 
 ## Node states and the manager
 
