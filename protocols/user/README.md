@@ -192,8 +192,8 @@ with their status, and [`user.answer_request`](ops/user.answer_request.md)
 answers one with an approval, the issuer's signature on a joiner's membership,
 the user's expulsion, or a decline.
 
-An entry is a signed object, stored as `swarmstate/<object type>/<object id>`:
-one folder per kind, named by the entry's object type. These are the entries:
+An entry is a signed object, stored as the file `/<object type>/<object id>` of
+the VFS `swarmstate`: one folder per kind, named by the entry's object type. These are the entries:
 
 | Entry | Signed by |
 |-------|-----------|
@@ -650,7 +650,7 @@ SwarmState: the node signs the proposal and the issuer signs the approval.
 ### Synchronisation
 
 Each node's copy of SwarmState lives in a [VFS](../vfs/README.md) of the node
-identity named `swarmstate`, which holds nothing else. An entry is the file
+identity named `swarmstate`, which is used for nothing else. An entry is the file
 `/<object type>/<object id>` there. A
 merge is a union: nothing is overwritten or deleted. The node checks every entry
 from every route before it stores it, and every stored entry again when it
@@ -670,12 +670,22 @@ linked peer with three operations on the peer's VFS `swarmstate`:
 
 Earlier versions kept the set in the folder `/swarmstate` of the `default` VFS. At
 each start the node copies to the VFS `swarmstate` the entry files of that folder
-that it lacks, and checks them as every stored entry. It copies no file longer
-than 64 KiB, and none whose name is not its ObjectID. The old files stay, and the
-node uses them for nothing else. A node that cannot create the VFS or write a copy
-tries again after a delay that grows from 1 second to 1 minute, and until then it
-loads no entry and refuses its peers. A node of an earlier version and a node of
-this one do not exchange entries.
+that it lacks, for the object types it knows, and checks them as every stored
+entry. It copies no file longer than 64 KiB, and none whose name is not its
+ObjectID. It leaves out a file it cannot read, and tries it again at the next
+start. The old files stay, and the node uses them for nothing else.
+
+A node that cannot create the VFS, list the files or write a copy tries again after
+a delay that grows from 1 second to 1 minute, and until then it loads no entry and
+refuses its peers. The copies count toward the [limits](../vfs/README.md#limits) of the
+node identity beside the old files, so a node at a limit needs a higher one
+([`vfs.set_quota`](../vfs/ops/vfs.set_quota.md)).
+
+A node of an earlier version and a node of this one do not follow each other's new
+entries: the earlier one looks in the folder `/swarmstate`, where a trusted member
+still reads the old files, and this one finds no VFS `swarmstate` on the earlier
+one. An expulsion still reaches the node it bans, which is pushed it, and not the
+members of the other version.
 
 [`user.follow_swarm_state`](ops/user.follow_swarm_state.md) serves the stored
 entries as a stream to any other caller, such as a hosted app. No node calls it
