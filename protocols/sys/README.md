@@ -57,8 +57,8 @@ The manager:
   [`dir.set_alias`](../dir/ops/dir.set_alias.md);
 * holds [`mod.vfs.manage_action`](../vfs/types/mod.vfs.manage_action.md) and
   [`mod.vfs.read_action`](../vfs/types/mod.vfs.read_action.md) for every VFS of
-  the node, so it lists and creates every VFS, sets the limits and
-  the [evaluator](../vfs/README.md#evaluator) of any identity and reads every VFS; it holds no
+  the node, so it lists and creates every VFS, sets the limits of any identity and reads
+  every VFS; it holds no
   [`mod.vfs.write_action`](../vfs/types/mod.vfs.write_action.md) by this rule,
   and the apphost [gate](../apphost/README.md#gate) admits the `vfs` operations
   only in the states whose list names them, by default `claimed` alone. The read is the
@@ -75,7 +75,9 @@ The manager:
 * holds, *local*,
   [`mod.user.answer_request_action`](../user/types/mod.user.answer_request_action.md), so it may
   call [`user.answer_request`](../user/ops/user.answer_request.md), with `as` set to `node` or
-  `user`. The power that decides an answer is the signer's, not the manager's;
+  `user`. The power that decides an answer is the signer's, not the manager's: with `as=user`,
+  on a node that signs with the user key, it approves a request for
+  [`mod.vfs.write_action`](../vfs/types/mod.vfs.write_action.md) on any VFS;
 * holds, *local*, [`mod.user.claim_node_action`](../user/types/mod.user.claim_node_action.md) and
   [`mod.user.manage_mnemonic_action`](../user/types/mod.user.manage_mnemonic_action.md), and
   holds [`mod.user.file_expel_request_action`](../user/types/mod.user.file_expel_request_action.md),

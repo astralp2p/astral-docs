@@ -37,8 +37,9 @@ A clause names a role or an action, and nothing else
 ([auth, Kinds of type](../auth/README.md#kinds-of-type)). A role clause has `Delegation` 0. An
 app never asks for a role, since the host issues the roles an app holds. Any registered action
 type may be a clause, but a clause grants only when the approver roots it: the user and a swarm
-manager approve reads of objects and of any VFS, through the swarm trusted member role. No one
-approves `mod.vfs.write_action`, `mod.crypto.register_signer_action` or
+manager approve reads of objects and of any VFS, through the swarm trusted member role. The user
+alone approves `mod.vfs.write_action`, on the VFSes the clause names. No one
+approves `mod.crypto.register_signer_action` or
 `mod.services.discover_service_action` for an app, and the node's own rows root nothing for it.
 A VFS owner lends a read or a write of its own VFSes only in a contract it signs itself
 ([`auth.sign_contract`](../auth/ops/auth.sign_contract.md)), not through an app's request.
@@ -85,9 +86,8 @@ page.
 [`apphost.request_contract`](ops/apphost.request_contract.md) files a
 [`mod.user.signed_contract_request`](../user/types/mod.user.signed_contract_request.md)
 into SwarmState for an app the node hosts
-([SwarmState entries](../user/README.md#swarmstate-entries)). A node that holds the
-[swarm manager](../user/types/mod.user.swarm_manager_role.md) role approves it with [`user.answer_request`](../user/ops/user.answer_request.md):
-it writes an approval, the proposal of the approver's contract to the host and
+([SwarmState entries](../user/README.md#swarmstate-entries)). The approver answers it with
+[`user.answer_request`](../user/ops/user.answer_request.md), and the operation writes an approval, the proposal of the approver's contract to the host and
 the approver's issuer signature. The approver is the node, or the user when the
 answer is `as=user`, and then the contract's issuer is the user. The host signs that contract as subject and then signs the contract
 to the app, so the app's authority is the chain app, host, approver, and on
@@ -144,14 +144,12 @@ arrives later can still turn an approval the app has already seen into
 reads the outcome from the answers, not from the status.
 
 An app follows SwarmState itself with
-[`user.follow_swarm_state`](../user/ops/user.follow_swarm_state.md) and reads an
-entry with [`vfs.read`](../vfs/ops/vfs.read.md) of the path the entry's
-[`mod.user.swarm_state_ref`](../user/types/mod.user.swarm_state_ref.md) names,
-in the node's `default` VFS ([user, SwarmState files](../user/README.md#swarmstate-files)).
+[`user.follow_swarmstate`](../user/ops/user.follow_swarmstate.md) and reads an
+entry with [`user.get_swarm_entry`](../user/ops/user.get_swarm_entry.md)
+and the entry's `id`.
 It sees the requests whose `FiledBy` or `Subject` is the app, the answers that
 name such a request whose issuer is the swarm user or holds the swarm manager role, and the contracts whose
-`Issuer` or `Subject` is the app, and no other entry. It lists no folder of
-`/swarmstate`. A
+`Issuer` or `Subject` is the app, and no other entry. A
 `Subject` may be another app, which then sees the request and its answers too
 ([`mod.user.see_swarm_action`](../user/types/mod.user.see_swarm_action.md)).
 The follow stream gives the app the refs of those entries alone, and only `eos`

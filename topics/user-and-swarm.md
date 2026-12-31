@@ -53,16 +53,14 @@ the swarm of its own user is its [`Local Swarm`](../core-definitions/local-swarm
 * The swarm shares one record, SwarmState: a grow-only set of signed entries.
   Memberships, the user's expulsions, join requests and their answers, app
   registrations and the contracts of the apps the members host are entries.
-  Every member keeps the same set in its own [VFS](../protocols/vfs/README.md)
-  under `/swarmstate`, each entry as the file `/swarmstate/<object type>/<entry
-  ID>`. A node admits an entry only when it rests on the user or
+  Every member keeps the same set in a [VFS](../protocols/vfs/README.md) of its
+  own named `swarmstate`, each entry as the file `/<object type>/<entry ID>`. A node admits an entry only when it rests on the user or
   on a member, and an entry that rests on neither is never stored or passed on.
   [User State](user-state.md#swarmstate-entries) draws the entries and how they
   name the requests.
 * A node with a user pulls what it lacks from every linked peer, with
-  [`vfs.watch`](../protocols/vfs/ops/vfs.watch.md),
-  [`vfs.ls`](../protocols/vfs/ops/vfs.ls.md) and
-  [`vfs.read`](../protocols/vfs/ops/vfs.read.md) of its SwarmState files.
+  [`user.follow_swarmstate`](../protocols/user/ops/user.follow_swarmstate.md) and
+  [`user.get_swarm_entry`](../protocols/user/ops/user.get_swarm_entry.md).
   A peer answers the user, itself and every node whose membership it holds.
   Memberships, expulsions and the hosting contracts of apps travel in the set and
   in no other way.
@@ -466,7 +464,7 @@ A node updated across several of these changes at once is claimed again once.
 | `user.join`: `route not found` | The new node knows no route to the carrier, and found none through `nearby` within 3 seconds. | Open a link from the carrier with `nodes.new_link` ([The route between the nodes](#the-route-between-the-nodes)). |
 | `user.join`: `request expired` | The user did not answer within the hour. | Call `user.join` again. |
 | `user.join`: `identity expelled from swarm` or `too many open join requests` | The carrier refuses the join. | Join through another member, or ask the user. |
-| `user.answer_request`: `no power` | The signer that `as` names may not approve the request. | Answer a user-issued join with `-as user`, and a join that this node issued with `-as node` on a node that holds the swarm manager role. |
+| `user.answer_request`: `no power` | The signer that `as` names may not approve the request. | Answer a user-issued join with `-as user`, and a join that this node issued with `-as node` on a node that holds the swarm manager role. Answer a request for a VFS write with `-as user`. |
 | `user.answer_request`: `not permitted` | The query came over a link or from an MCP agent, or its caller is not the node, the user or the manager. | Call it on the node, as the user or the manager. |
 | `user.answer_request`: `joiner has not signed its membership` | The new node has not signed the proposal of its Membership, yet. | Wait for the new node, or have it call `user.join` again. |
 | `user.answer_request`: `node is already a swarm member` | The new node holds a Membership in force, and a join never changes its powers while it does. | Decline the request. The node can join again with other powers once its Membership expires, 365 days after its join request was filed. An expelled node never joins again. |

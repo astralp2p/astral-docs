@@ -4,11 +4,11 @@ Create or replace a file of a VFS. The operation answers `ack` when its writer i
 
 ## Authorization
 
-Asks [`mod.vfs.write_action`](../types/mod.vfs.write_action.md)`{VFSID, Name, Path}` before it looks up the VFS and opens the writer. If no row passes and the [evaluator](../README.md#evaluator) of the VFS identity does not answer yes, it returns `error_message` `not permitted`.
+Asks [`mod.vfs.write_action`](../types/mod.vfs.write_action.md)`{VFSID, Name, Path}` before it looks up the VFS and opens the writer. If no row passes, it returns `error_message` `not permitted`.
 
 | Module | Who passes? |
 |--------|-------------|
-| user | `actor == LocalUser` |
+| user | `actor == LocalUser`, [chain root](../../auth/README.md#chain-roots) |
 | vfs | `actor == VFSID` && `actor` holds [`vfs.OwnerRole`](../../vfs/types/mod.vfs.owner_role.md), [chain root](../../auth/README.md#chain-roots) |
 | vfs | `actor == Node` |
 

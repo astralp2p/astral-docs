@@ -1,12 +1,12 @@
-# user.follow_swarm_state
+# user.follow_swarmstate
 
-Stream a [`mod.user.swarm_state_ref`](../types/mod.user.swarm_state_ref.md) for each entry in this node's SwarmState, in the order this node indexed them, terminated by `eos`. With `follow` set to `true`, the stream stays open after the `eos` and carries the ref of each entry this node indexes later. A ref names the entry's ID and kind, and so the entry's file, which the caller reads with [`vfs.read`](../../vfs/ops/vfs.read.md) ([user, SwarmState files](../README.md#swarmstate-files)).
+Stream a [`mod.user.swarm_state_ref`](../types/mod.user.swarm_state_ref.md) for each entry in this node's SwarmState, in the order this node indexed them, terminated by `eos`. With `follow` set to `true`, the stream stays open after the `eos` and carries the ref of each entry this node indexes later. A ref names the entry's ID and kind. The caller reads the entry with [`user.get_swarm_entry`](user.get_swarm_entry.md).
 
-A caller that is allowed the whole swarm, such as a member or the user, receives every entry, and the operation authorizes once for the stream. A hosted app is an app to which a member issued a contract that carries the [`mod.apphost.hosted_identity_role`](../../apphost/types/mod.apphost.hosted_identity_role.md) clause, and that SwarmState holds. An app is allowed the requests and answers that concern it and the contracts whose issuer or subject it is ([apphost, App requests](../../apphost/README.md#app-requests)), and no other entry. A hosted app that may see no entry receives the `eos` alone. An answer enters SwarmState after the request it names ([user, Admission](../README.md#admission)), so its ref follows the request's ref. Any other refused caller gets `not permitted` and no empty stream.
+A caller that is allowed the whole swarm, such as a member or the user, receives every entry, and the operation authorizes once for the stream. A hosted app is an app to which a member issued a contract that carries the [`mod.apphost.hosted_identity_role`](../../apphost/types/mod.apphost.hosted_identity_role.md) clause, and that SwarmState holds. An app is allowed the requests and answers that concern it and the contracts whose issuer or subject it is ([apphost, App requests](../../apphost/README.md#app-requests)), and no other entry. A hosted app that may see no entry receives the `eos` alone. An answer enters SwarmState after the request it names ([user, Admission](../README.md#admission)), so its ref follows the request's ref. Any other refused caller gets `not permitted` and no empty stream, because a node whose membership this node does not hold yet reads the refusal as the sign to pull again later ([user, Synchronisation](../README.md#synchronisation)).
 
 The caller sends nothing. A node whose membership this node does not hold yet learns it by a join, by its own follow of a member, or by [`user.exchange_membership`](user.exchange_membership.md).
 
-Right after a start, the operation answers once this node has loaded its SwarmState and its active contract: it waits for both before it authorizes the caller. No node calls this operation on a peer: a node copies the SwarmState of a linked peer from its files ([user, Synchronisation](../README.md#synchronisation)).
+Right after a start, the operation answers once this node has loaded its SwarmState and its active contract: it waits for both before it authorizes the caller. A node follows the SwarmState of a linked peer by calling this operation on the peer with `follow` set to `true`, then reads each entry it lacks with [`user.get_swarm_entry`](user.get_swarm_entry.md). [user, Synchronisation](../README.md#synchronisation) draws that follow as a diagram.
 
 ## Authorization
 
@@ -36,7 +36,7 @@ A query that ends before the list does, because the caller closed the stream or 
 ## Examples
 
 ```shellsession
-$ astral-query user.follow_swarm_state -out json
+$ astral-query user.follow_swarmstate -out json
 {"Type":"mod.user.swarm_state_ref","Object":{"ID":"data1...","Kind":"mod.auth.signed_contract"}}
 {"Type":"mod.user.swarm_state_ref","Object":{"ID":"data1...","Kind":"mod.user.signed_expulsion"}}
 {"Type":"eos","Object":""}
@@ -45,7 +45,7 @@ $ astral-query user.follow_swarm_state -out json
 Following the entries added later:
 
 ```shellsession
-$ astral-query user.follow_swarm_state -follow true -out json
+$ astral-query user.follow_swarmstate -follow true -out json
 {"Type":"mod.user.swarm_state_ref","Object":{"ID":"data1...","Kind":"mod.auth.signed_contract"}}
 {"Type":"eos","Object":""}
 {"Type":"mod.user.swarm_state_ref","Object":{"ID":"data1...","Kind":"mod.user.signed_approval"}}

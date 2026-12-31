@@ -79,7 +79,7 @@ agent never pass.
 | [`user.file_expel_request`](ops/user.file_expel_request.md) | [`mod.user.file_expel_request_action`](types/mod.user.file_expel_request_action.md) | the user, this node, the node's manager |
 | [`user.answer_request`](ops/user.answer_request.md) | [`mod.user.answer_request_action`](types/mod.user.answer_request_action.md) for the caller, and the approve action of the request's kind for the signer | the user, this node, the node's manager; local |
 | [`user.mnemonic`](ops/user.mnemonic.md), [`user.forget_mnemonic`](ops/user.forget_mnemonic.md) | [`mod.user.manage_mnemonic_action`](types/mod.user.manage_mnemonic_action.md) | the user, the node's manager; local |
-| `user.info`, `user.list_siblings`, `user.swarm_status`, `user.list_expelled`, [`user.swarm_requests`](ops/user.swarm_requests.md), [`user.follow_swarm_state`](ops/user.follow_swarm_state.md), [`user.exchange_membership`](ops/user.exchange_membership.md), and a read of the files of SwarmState | [`mod.user.see_swarm_action`](types/mod.user.see_swarm_action.md) | the user, this node and every swarm member |
+| `user.info`, `user.list_siblings`, `user.swarm_status`, `user.list_expelled`, [`user.swarm_requests`](ops/user.swarm_requests.md), [`user.follow_swarmstate`](ops/user.follow_swarmstate.md), [`user.get_swarm_entry`](ops/user.get_swarm_entry.md) and [`user.exchange_membership`](ops/user.exchange_membership.md) | [`mod.user.see_swarm_action`](types/mod.user.see_swarm_action.md) | the user, this node and every swarm member |
 | [`user.carry_join`](ops/user.carry_join.md), [`user.contract`](ops/user.contract.md), [`user.derive_identity`](ops/user.derive_identity.md) | none | a direct link decides `user.contract`, a link from the joiner decides `user.carry_join`; `user.derive_identity` is a pure derivation |
 
 `mod.user.see_swarm_action` covers every read except `user.contract`,
@@ -88,7 +88,8 @@ agent never pass.
 `apphost.hosts`.
 The action carries an optional `EntryID`: nil asks for the whole swarm and set
 for one entry. The follow op authorizes the whole swarm first, and each entry
-only for a hosted app that is refused the whole swarm. A read of an entry's
+only for a hosted app that is refused the whole swarm. The read op authorizes the
+one entry its `id` names, or the whole swarm for a batch. A read of an entry's
 file authorizes that entry, and a listing of the folders the whole swarm. A
 member and the user ignore `EntryID` and see everything; an app sees the
 requests and answers that concern it, and the contracts whose issuer or subject
@@ -192,8 +193,8 @@ with their status, and [`user.answer_request`](ops/user.answer_request.md)
 answers one with an approval, the issuer's signature on a joiner's membership,
 the user's expulsion, or a decline.
 
-An entry is a signed object, stored as `swarmstate/<object type>/<object id>`:
-one folder per kind, named by the entry's object type. These are the entries:
+An entry is a signed object, stored as the file `/<object type>/<object id>` of
+the VFS `swarmstate`: one folder per kind, named by the entry's object type. These are the entries:
 
 | Entry | Signed by |
 |-------|-----------|
@@ -465,8 +466,9 @@ a request may ask for an action only, never a role
 type may be a clause, and a clause is approved only when the approver roots it: the walk from the
 approver must reach a [chain root](../auth/README.md#chain-roots). The user and a swarm manager root
 `mod.objects.read_object_action`, `mod.objects.search_object_action` and `mod.vfs.read_action`
-on any VFS, through the swarm trusted member role. Nobody approves
-`mod.vfs.write_action` (the approver asks it without a VFS, so the VFS owner role never answers),
+on any VFS, through the swarm trusted member role. The user alone approves `mod.vfs.write_action`,
+on any VFS, through its own row. A swarm manager answers `no power`, for a VFS of its own too: the
+approver asks the action without a VFS, so the VFS owner role never answers. Nobody approves
 `mod.crypto.register_signer_action` (so a hardware-signer app is refused) or
 `mod.services.discover_service_action` for an app. The node
 fallback is gone: the node's own rows root nothing for an app. The grant
@@ -523,7 +525,9 @@ auth walks: app -> host -> approver -> chain root
   to SwarmState: a node's auth indexes a contract it receives from anywhere. A
   clause's constraints cannot narrow this, because an action evaluates them
   without knowing the contract it was reached through. The host already holds
-  the app's key and acts as the app with these clauses. What the protocol adds is
+  the app's key and acts as the app with these clauses. The host
+  is also the subject of the approver's contract, so a grant of `mod.vfs.write_action`
+  lets it write the named VFSes as itself. What the protocol adds is
   that the host can pass them to identities that act without it, until the host
   is expelled or its contract expires. A swarm accepts this when it approves a
   request.
@@ -651,27 +655,45 @@ SwarmState: the node signs the proposal and the issuer signs the approval.
 
 ### Synchronisation
 
-Each node's copy of SwarmState lives in the node's own `default` [VFS](../vfs/README.md),
-owned by the node identity, under `/swarmstate/<object type>/<object id>`. A
+Each node's copy of SwarmState lives in a [VFS](../vfs/README.md) of the node
+identity named `swarmstate`, which is used for nothing else. An entry is the file
+`/<object type>/<object id>` there. A
 merge is a union: nothing is overwritten or deleted. The node checks every entry
 from every route before it stores it, and every stored entry again when it
 starts: an entry that fails, or a file outside the folder of its entry's object
 type, is left out of the copy and never streamed by
-[`user.follow_swarm_state`](ops/user.follow_swarm_state.md). Its file stays, and
+[`user.follow_swarmstate`](ops/user.follow_swarmstate.md). Its file stays, and
 a reader that reads it does not admit it.
 
-A node pulls, and nothing is pushed. A node, the follower, copies the files of a
-linked peer with three operations on the peer's `default` VFS:
+A node pulls, and nothing is pushed. Two operations serve the copy:
 
-* [`vfs.watch`](../vfs/ops/vfs.watch.md), opened with `path` set to
-  `/swarmstate`, reports each file that is written later;
-* [`vfs.ls`](../vfs/ops/vfs.ls.md) lists the files of each object type;
-* [`vfs.read`](../vfs/ops/vfs.read.md) answers one file
-  ([SwarmState files](#swarmstate-files)).
+* [`user.follow_swarmstate`](ops/user.follow_swarmstate.md) streams a
+  [`mod.user.swarm_state_ref`](types/mod.user.swarm_state_ref.md) for each
+  stored entry, and with `follow` the ref of each entry stored later;
+* [`user.get_swarm_entry`](ops/user.get_swarm_entry.md) answers
+  the entry an ID names.
 
-[`user.follow_swarm_state`](ops/user.follow_swarm_state.md) serves the stored
-entries as a stream to any other caller, such as a hosted app. No node calls it
-on a peer.
+Both answer from the entries the node has checked and stored, never from the
+files. A node opens no VFS of a peer to copy its SwarmState.
+
+Earlier versions kept the set in the folder `/swarmstate` of the `default` VFS. A
+node that starts reads the entry files of that folder too, for the entries that the
+VFS `swarmstate` lacks, and checks them as every stored entry. It then writes the
+file of each entry it admits to the VFS `swarmstate`. The old files stay, and the
+node uses them for nothing else.
+
+A file the node cannot read, or cannot write for want of room, does not keep it from
+the other entries. It tries again after a delay that grows from 1 second to 1 minute.
+Until an entry has its new file, the node holds it and serves it to its peers. The
+new files count toward the [limits](../vfs/README.md#limits) of the node identity
+beside the old ones. A node at a limit keeps the entries it has and refuses each new
+one, a new expulsion among them, until the limit is raised
+([`vfs.set_quota`](../vfs/ops/vfs.set_quota.md)).
+
+A node pulls only from a peer that serves both operations. A peer of an earlier
+version serves neither under these names, and the node reads none of its
+entries. An expulsion still reaches the node it bans, which is pushed
+it.
 
 The diagram draws one follow of one linked peer.
 
@@ -680,21 +702,17 @@ Follower                                             Peer
   |                                                 |
   | on a new link, a member joined, a claim         |
   | or user.introduce:                              |
-  |-- vfs.watch path=/swarmstate ------------------>|
+  |-- user.follow_swarmstate follow=true ---------->|
+  |                                                 | waits until ready,
   |                                                 | checks see_swarm
-  |-- add_watch /swarmstate, then each folder       |
-  |   /swarmstate/<object type> ------------------->|
-  |<-- a watch_descriptor per folder ---------------|
-  |-- vfs.ls of each watched folder --------------->|
-  |<-- its files, with the ObjectID of each --------|
-  |<-- an event per file written later -------------|
-  | skips a file whose name is not its ObjectID,    |
-  | the IDs it holds, IDs it rejected since it      |
-  | started, and entries over 64 KiB                |
-  |-- vfs.read /swarmstate/<object type>/<ID>, ---->|
-  |   one per entry                                 | checks see_swarm
-  |<-- the file's bytes ----------------------------|
-  | checks the bytes' ObjectID is the ID            |
+  |<-- a ref {ID, Kind} per entry, then eos --------|
+  |<-- the ref of each entry it adds later ---------|
+  | skips the IDs it holds, IDs it rejected         |
+  | since it started, and entries over 64 KiB       |
+  |-- user.get_swarm_entry id=<ID>, one ----------->|
+  |   per entry                                     | checks see_swarm
+  |<-- the entry -----------------------------------|
+  | checks the entry's ObjectID is the ID           |
   | adds the entry:                                 |
   |   accepted: stored, its hooks run               |
   |   not yet: held, added again as the             |
@@ -707,35 +725,24 @@ Follower                                             Peer
 ```
 
 The peer answers the holders of `mod.user.see_swarm_action`: the user, itself and
-every member of the swarm. The follower adds its watches before it lists the
-files, so it misses no entry that is written in between. It reads each entry it
-lacks, the oldest file first and one entry per query, and admits it only when the
-ObjectID of the bytes it read is the name of the file. It skips an entry the peer
+every member of the swarm. The refs come in the order the peer indexed the entries,
+and an entry stored while the follow opens is in the list or after it. The
+follower reads each entry it lacks, one per query, and admits it only when the
+ObjectID of the entry it read is the ID of the ref. It skips an entry the peer
 does not serve, and reads no entry larger than 64 KiB, the largest the store
 admits.
 
-A listing names every file, also one the peer itself does not admit, and an entry
-may come before the one it rests on. The follower keeps up to 256 entries that it
-may not admit yet and adds them again as its set grows. It reads the others again
-after the listing, then after a wait that starts at 1 second and doubles up to 10
-minutes while none is admitted.
-
-A peer may lack the folder of an object type. The follower does not watch or list
-that folder. It ends the follow when the folder appears, when a watched folder is
-removed or moved, and when it receives `IN_Q_OVERFLOW`: each may hide an entry,
-and the listing of the next follow finds it. It also ends the follow when the
-listings name more than 131072 files.
+An entry may come before the one it rests on. The follower keeps up to 256 entries
+that it may not admit yet and adds them again as its set grows. It reads the others
+again after the list, then after a wait that starts at 1 second and doubles up to
+10 minutes while none is admitted.
 
 A follow that ends while the node stays linked reopens after a delay that starts
 at 1 second and doubles up to 1 minute. After three refusals in a row by a node
 that is not a member it does not reopen until the next link, a new member, a
 claim or `user.introduce`. It does not reopen when the copy is full.
 
-Each follow holds one of the open `vfs.watch` queries of the peer's VFS
-([`watch_instance_limit`](../vfs/ops/vfs.watch.md), 128 by default), and the peer
-holds one itself. A follower beyond that limit is refused and tries again.
-
-The node watches `/swarmstate` and the folder of each object type it knows with
+The node watches the folder of each object type it knows in its own copy with
 [`vfs.watch`](../vfs/ops/vfs.watch.md), and creates the folders that are missing,
 so a folder may be empty. 1 second after a change it lists the files of its copy,
 indexes the ones that were written without its store, and writes back the ones
@@ -749,28 +756,20 @@ doubles up to 1 minute. The node lists the files on each reopening.
 
 ### SwarmState files
 
-The node is the [evaluator](../vfs/README.md#the-nodes-own-vfs) of its own identity and
-answers only for its `default` VFS, where the user module answers it for `/swarmstate`. The node's own rules come first: the user,
-this node, the node's [manager](../sys/README.md#manager) and a
+The rules of [`mod.vfs.read_action`](../vfs/types/mod.vfs.read_action.md) alone decide who
+reads the entry files. The user, this node, the node's
+[manager](../sys/README.md#manager) and a
 [swarm trusted member](types/mod.user.swarm_trusted_member_role.md), a swarm manager among them,
-read any file of the VFS through [`mod.vfs.read_action`](../vfs/types/mod.vfs.read_action.md), the
-files under `/swarmstate` included. A caller that those rules refuse, such as a member that is no
-trusted member and a hosted app, is allowed:
+read any file of every VFS of the node, and a holder of a contract that covers the VFS
+`swarmstate` reads its files. Every other caller is refused, a member that is no trusted
+member and a hosted app among them, unless an
+[external authority](../auth/README.md#authority) assigned to that action allows it. A refused
+caller lists the entries it may see with
+[`user.follow_swarmstate`](ops/user.follow_swarmstate.md) and reads each with
+[`user.get_swarm_entry`](ops/user.get_swarm_entry.md).
 
-* a listing of `/swarmstate` and of `/swarmstate/<object type>` by
-  `mod.user.see_swarm_action` for the whole swarm, so a member lists them and an
-  app does not;
-* a read of `/swarmstate/<object type>/<id>` by `mod.user.see_swarm_action` with
-  `EntryID` set to `<id>`, so a member reads every entry file and a hosted app
-  the entry files it may see;
-* a [`vfs.watch`](../vfs/ops/vfs.watch.md) opened with a `path` it may list or
-  read by the rules above, and a watch on each such path.
-
-A file whose ObjectID is not the `<id>` in its name is refused, and so is every
-other path of the node's `default` VFS, every other VFS of the node, and every write. The rule reads the file as it is
-and does not ask whether the set admitted it: a member may read a file under
-`/swarmstate` that did not come through the store, and its reader does not admit
-it. An expelled node and a node that is no member are refused.
+A file is read as it is: the VFS does not ask whether the set admitted it, so its reader
+checks it. The two operations answer only entries the node has checked and stored.
 
 ### Events
 
