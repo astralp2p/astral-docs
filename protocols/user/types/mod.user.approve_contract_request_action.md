@@ -6,7 +6,7 @@ for the actor to approve a
 
 [`user.answer_request`](../ops/user.answer_request.md) asks for it for the
 signer, the node or the user that `as` names, when it answers a contract
-request, `approve` or `decline`. No node asks for it to answer a request on its own. The user module's authorizer passes the user and every node
+request, `approve` or `decline`. A node with [`contract_auto_approve`](../../../topics/node-policies.md#the-contract-switch) on asks for it for the same signers when it answers a request on its own. The user module's authorizer passes the user and every node
 that holds the [swarm manager](mod.user.swarm_manager_role.md) role, when all of these hold:
 
 * The actor did not file the request.

@@ -18,7 +18,9 @@ party in its chain, or when it expires.
 key that `as` names, this node's or the user's, once auth allows the signer the
 approve action of the request's kind, as for an approval. For an app
 registration, a decline of the host or of the swarm user ends the automatic answer
-of the host.
+of the host. For a contract request, a decline of a node with
+[`contract_auto_approve`](../../../topics/node-policies.md#the-contract-switch) on, or of
+the swarm user, ends the automatic answer of that node.
 
 SwarmState admits a decline once it holds the request that `RequestID` names, and
 only when the issuer is the user or a member of the swarm.

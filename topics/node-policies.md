@@ -124,6 +124,29 @@ register_auto_approve: true
   host approves each of them itself, and the registrant needs no
   approver. This is why it is off by default.
 
+### The contract switch
+
+`contract_auto_approve` in `apphost.yaml` lets a node approve contract requests
+with no `user.answer_request`. It is off by default.
+
+```yaml
+# apphost.yaml
+contract_auto_approve: true
+```
+
+* The request is filed in SwarmState as with the switch off. A node with the switch
+  on answers it once the request reaches that node.
+* The node answers the requests of every member, its own included. It signs as
+  itself when it may approve the request. Otherwise it signs as the user, when it
+  stores the user's key. It never asks a signer such as a hardware device.
+* The switch gives no power. A request that neither the node nor the user may
+  approve waits.
+* A decline that the node or the user signed ends the automatic answer.
+* The setting belongs to this node, and other nodes do not follow it.
+* With the switch on, an app of any member gets every clause that the node or the
+  user may approve, and no person sees the request. The switch is for tests. A node
+  that holds real data keeps it off.
+
 ### Before the claim
 
 * A `fresh` node answers nothing but the manager appointment. The manager is
@@ -153,6 +176,7 @@ gate:
                 crypto.register_signer]
     claimed: ["*"]
 register_auto_approve: false
+contract_auto_approve: false
 ```
 
 `user.yaml` has no key.

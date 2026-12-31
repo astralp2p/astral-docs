@@ -103,6 +103,8 @@ registrations with no `user.answer_request`; it is off by default ([Node Policie
 No node approves the registration of another host on its own. Every other
 approval is a `user.answer_request` by the user or by a holder of the
 [swarm manager](../user/types/mod.user.swarm_manager_role.md) role.
+`contract_auto_approve` in `apphost.yaml` lets a node approve contract requests with
+no `user.answer_request`; it is off by default and is for tests ([Node Policies](../../topics/node-policies.md#the-contract-switch)).
 
 ## App requests
 

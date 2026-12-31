@@ -24,8 +24,9 @@ issues the contract is checked separately.
 A request is answered with an approval or a decline. The answer action
 [`mod.user.approve_contract_request_action`](mod.user.approve_contract_request_action.md)
 names who may approve it. [`user.answer_request`](../ops/user.answer_request.md)
-approves it. No node approves a contract request on its own, whatever role it or the
-filer holds.
+approves it. A node approves a contract request on its own only while
+[`contract_auto_approve`](../../../topics/node-policies.md#the-contract-switch) is on in
+its configuration. The setting is off by default.
 
 ## Fields
 

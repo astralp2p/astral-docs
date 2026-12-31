@@ -265,7 +265,10 @@ kind:
 * Any request may be closed by a decline.
 
 A decline is a trace and grants nothing. For an app registration it ends the automatic
-answer of the host when the host or the user signs it. It does nothing else. It does not change the request's status and
+answer of the host when the host or the user signs it. For a contract request it ends
+the automatic answer of a node with
+[`contract_auto_approve`](../../topics/node-policies.md#the-contract-switch) on when that
+node or the user signs it. It does nothing else. It does not change the request's status and
 does not end a `user.join` or an `apphost.request_contract` that waits for the
 request's result. It takes nothing back: a contract that both parties already
 signed keeps its authority, and a signed expulsion stays. A contract is taken
