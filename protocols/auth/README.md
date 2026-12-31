@@ -62,8 +62,10 @@ An app defines an action of its own by registering a blueprint that has a field 
 * The app asks the node with [`auth.authorize`](ops/auth.authorize.md) whether an identity may take
   the action.
 * A blueprint lives in the memory of the node. The app registers it again after the node restarts.
-* No contract request may ask for such an action
-  ([`apphost.request_contract`](../apphost/ops/apphost.request_contract.md)).
+* An app asks its host for such an action with
+  [`apphost.request_contract`](../apphost/ops/apphost.request_contract.md). The host issues the
+  contract itself once the external authority allows it ([App grants](#app-grants)). No contract
+  request is filed, and no approver answers.
 * In JSON the check stands under the key `Check`. An action compiled into the node carries the fields
   of the check directly in `Object`.
 
@@ -192,6 +194,9 @@ module answers, such as `mod.messaging.send_message_action`, are decided by it.
   no authority approves itself, not by a yes about another identity either.
 * The node asks it nothing, about a role either, when it decides whether an approver roots the clauses
   of a contract request ([App grants](#app-grants)).
+* The node asks it whether it may issue a contract for an [action of an app](#actions-of-an-app), with
+  a [`mod.auth.issue_question`](types/mod.auth.issue_question.md) that names the app and the clause. An
+  `astral://` authority is not asked about a contract it is a party to.
 
 The question is the action itself, with the identity of the hop as its `ActorID`. When clauses of an
 [action of an app](#actions-of-an-app) on the way carry constraints, the question is a
@@ -288,6 +293,11 @@ the external authority does not count. The approver is the node that
 answers with its own key, or the user when the answer is `as=user`
 ([`user.answer_request`](../user/ops/user.answer_request.md)): the contract's issuer is then
 the user.
+
+A grant of an [action of an app](#actions-of-an-app) is one contract, from the host to the app. The
+host issues it with no approver, once the external authority of the action allows the issue
+([`mod.auth.issue_question`](types/mod.auth.issue_question.md)). The contract grants the action while
+the external authority also allows the host to take it.
 
 ## Constraints
 
