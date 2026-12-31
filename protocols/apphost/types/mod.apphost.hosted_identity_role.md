@@ -1,19 +1,16 @@
 # mod.apphost.hosted_identity_role
 
-A [role](../../../core-definitions/role.md): the node hosts the identity. An app, a messaging
-participant or an MCP agent holds it through a hosting contract: a
+A [role](../../../core-definitions/role.md): the node hosts the identity. An app holds it
+through a hosting contract: a
 [`mod.auth.contract`](../../auth/types/mod.auth.contract.md) whose `Issuer` is the hosting node and
 whose `Subject` is the hosted identity. The clause is this role, with `Delegation` 0 and no
 constraints, and both parties sign the contract.
 
 The host issues the contract when it mints the identity:
 [`apphost.register`](../ops/apphost.register.md) for an app once its
-registration is approved,
+registration is approved, and
 [`sys.register_manager`](../../sys/ops/sys.register_manager.md) for the
-manager, and
-[`messaging.create_mailbox`](../../messaging/ops/messaging.create_mailbox.md)
-and [`mcp.create_agent`](../../mcp/ops/mcp.create_agent.md) for a messaging
-participant or an MCP agent. The host holds the key of every identity it mints,
+manager. The host holds the key of every identity it mints,
 so it signs for both parties: with its own key as issuer and with the new
 identity's key as subject. The contract is valid for 10 years, and nothing
 renews it. The host of an identity is the issuer of this contract

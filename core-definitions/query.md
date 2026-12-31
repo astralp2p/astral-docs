@@ -27,9 +27,8 @@
   * `4` — internal error.
   * `6` — timeout: the `Query` was not answered in time.
   * `7` — unavailable: the `Target` or the next hop could not be reached.
-* `5` is not a generic code. A [`messaging`](../protocols/messaging/README.md)
-  `Node` that predates the `not admitted` answer sends it when it does not admit
-  a delivery.
+* `5` is not a generic code, and nothing assigns it. An earlier `Node` sends it
+  when it does not admit a message.
 * Values from 8 to 254 are `Operation` specific.
 * `255` is link-private: a [`Link`](link.md) answer meaning "no route here"
   (see [`Link Multiplexer`](../topics/link-mux.md#response-semantics)). It is

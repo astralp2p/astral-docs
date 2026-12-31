@@ -8,7 +8,7 @@ user's. No chain root answers it, so a contract that names it grants only what t
 [`user.answer_request`](../ops/user.answer_request.md) asks for it for the
 caller. Its authorizers pass the swarm user, this node and the node's
 [manager](../../sys/README.md#manager), and only for a query that originates on this node: a
-query over a link and a query from an MCP agent are refused.
+query over a link is refused.
 
 The action grants no power over a request. It lets the caller ask for an answer, and
 the power that decides the answer is the signer's: the approve action of the

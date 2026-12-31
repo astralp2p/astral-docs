@@ -22,7 +22,7 @@ In JSON a nil `Actor` is `null` and `Timeout` is a number of nanoseconds.
 {
   "Type": "mod.auth.authorizer_assignment",
   "Object": {
-    "Action": "mod.messaging.send_message_action",
+    "Action": "wiki.edit_page_action",
     "Actor": null,
     "Endpoint": "http://127.0.0.1:8081/internal/authorize",
     "Timeout": 0,

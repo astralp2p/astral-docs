@@ -4,7 +4,7 @@ Co-sign a `mod.auth.contract` with the issuer's and subject's private keys
 held by the node. The contract is read from the input stream and a
 `mod.auth.signed_contract` carrying both signatures is returned.
 
-A query whose origin is `network`, `mcp` or any origin other than local is
+A query whose origin is `network` or any origin other than local is
 answered `origin not allowed: <origin>` before a contract is read. A command of a
 [`shell.shell`](../../shell/ops/shell.shell.md) session carries the session's origin,
 with the session's identity as the caller.

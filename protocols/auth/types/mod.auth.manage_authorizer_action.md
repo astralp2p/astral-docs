@@ -8,8 +8,8 @@ before they read or write an assignment.
 
 The action decides who may steer the node's authorization from outside, so it is allowed for the
 node's user, the node, and the node's [manager](../../sys/README.md#manager), the manager only
-for a query that originates on this node. A query over a link and a query from an MCP agent do
-not pass the manager rule. A node that holds the swarm manager role is not allowed. The action
+for a query that originates on this node. A query over a link does not pass
+the manager rule. A node that holds the swarm manager role is not allowed. The action
 ignores `Action` and `TargetID`: a holder manages every assignment.
 
 ## Fields
@@ -29,7 +29,7 @@ In JSON the embedded check's fields appear directly in the `Object` value, besid
   "Object": {
     "Nonce": "a1b2c3d4e5f60718",
     "ActorID": "0282fee8775757cdd8fda8b220195f5b8611312cd145c5a1a3aa55df210e779b2c",
-    "Action": "mod.messaging.send_message_action",
+    "Action": "wiki.edit_page_action",
     "TargetID": null
   }
 }

@@ -30,6 +30,6 @@ The operation returns one of:
 
 ```shellsession
 $ astral-query auth.list_authorizers -out json
-{"Type":"mod.auth.authorizer_assignment","Object":{"Action":"mod.messaging.send_message_action","Actor":null,"Endpoint":"http://127.0.0.1:8081/internal/authorize","Timeout":0,"TokenFile":"","TokenEnv":"","TokenValue":""}}
+{"Type":"mod.auth.authorizer_assignment","Object":{"Action":"wiki.edit_page_action","Actor":null,"Endpoint":"http://127.0.0.1:8081/internal/authorize","Timeout":0,"TokenFile":"","TokenEnv":"","TokenValue":""}}
 {"Type":"eos","Object":null}
 ```

@@ -7,7 +7,7 @@ adopts no node with this role among the `Powers`.
 
 A swarm manager passes the actions listed under Swarm manager in
 [auth, Roles](../../auth/README.md#roles): adopting nodes, approving app registrations and
-contract requests, reading the node's config tree, aliases, log, agents, mailboxes, links,
+contract requests, reading the node's config tree, aliases, log, links,
 sessions, holes, endpoint ports, addresses and nearby nodes, and discovering services. It does
 not expel: only the user does.
 

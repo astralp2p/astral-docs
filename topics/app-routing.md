@@ -40,8 +40,6 @@
   to no other `Identity`. A `Node` also reads the `Contract` to find who hosts an `App`. An `App`
   that needs a further action asks the swarm for it with
   [`apphost.request_contract`](../protocols/apphost/ops/apphost.request_contract.md).
-* A messaging participant and an MCP agent hold the same `Contract` from the `Node` that minted
-  them ([Mailbox Hosting](mailbox-hosting.md)).
 * An `App` hosted on several `Nodes` holds a `Contract` from each. The `Identities` are distinct —
   a `Node` assigns its own — so an `App` on two `Nodes` is two `Identities`, never one reachable at
   two places.
