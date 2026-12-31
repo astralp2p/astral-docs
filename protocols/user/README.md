@@ -760,7 +760,9 @@ reads the entry files. The user, this node, the node's
 [swarm trusted member](types/mod.user.swarm_trusted_member_role.md), a swarm manager among them,
 read any file of every VFS of the node, and a holder of a contract that covers the VFS
 `swarmstate` reads its files. Every other caller is refused, a member that is no trusted
-member and a hosted app among them. Such a caller lists the entries it may see with
+member and a hosted app among them, unless an
+[external authority](../auth/README.md#authority) assigned to that action allows it. A refused
+caller lists the entries it may see with
 [`user.follow_swarm_state`](ops/user.follow_swarm_state.md) and reads each with
 [`user.read_swarm_state_entry`](ops/user.read_swarm_state_entry.md).
 
