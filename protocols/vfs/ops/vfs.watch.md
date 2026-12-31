@@ -4,7 +4,7 @@ Watch a VFS for changes, as Linux inotify(7) watches a filesystem. The operation
 
 ## Authorization
 
-Asks [`mod.vfs.read_action`](../types/mod.vfs.read_action.md)`{VFSID, Name, Path}` with the `path` argument before it looks up the VFS, and again with the path of each [`mod.vfs.add_watch`](../types/mod.vfs.add_watch.md). If no row passes and the [evaluator](../README.md#evaluator) of the VFS identity does not answer yes, it returns `error_message` `not permitted`. Each question may ask the evaluator once. An evaluator that allows some paths only refuses an opening without `path`, so its caller names a path it may read. The `path` of the opening limits no watch: each `add_watch` is allowed or refused by its own path. A watch that was added stays when the caller loses the read.
+Asks [`mod.vfs.read_action`](../types/mod.vfs.read_action.md)`{VFSID, Name, Path}` with the `path` argument before it looks up the VFS, and again with the path of each [`mod.vfs.add_watch`](../types/mod.vfs.add_watch.md). If no row passes, it returns `error_message` `not permitted`. An [external authority](../../auth/README.md#authority) that allows some paths only may refuse an opening without `path`, so its caller names a path it may read. The `path` of the opening limits no watch: each `add_watch` is allowed or refused by its own path. A watch that was added stays when the caller loses the read.
 
 | Module | Who passes? |
 |--------|-------------|

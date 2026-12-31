@@ -146,12 +146,10 @@ reads the outcome from the answers, not from the status.
 An app follows SwarmState itself with
 [`user.follow_swarmstate`](../user/ops/user.follow_swarmstate.md) and reads an
 entry with [`user.get_swarm_entry`](../user/ops/user.get_swarm_entry.md)
-and the entry's `id`, or with [`vfs.read`](../vfs/ops/vfs.read.md) of its file
-([user, SwarmState files](../user/README.md#swarmstate-files)).
+and the entry's `id`.
 It sees the requests whose `FiledBy` or `Subject` is the app, the answers that
 name such a request whose issuer is the swarm user or holds the swarm manager role, and the contracts whose
-`Issuer` or `Subject` is the app, and no other entry. It lists no folder of
-that VFS. A
+`Issuer` or `Subject` is the app, and no other entry. A
 `Subject` may be another app, which then sees the request and its answers too
 ([`mod.user.see_swarm_action`](../user/types/mod.user.see_swarm_action.md)).
 The follow stream gives the app the refs of those entries alone, and only `eos`

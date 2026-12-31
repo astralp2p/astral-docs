@@ -79,7 +79,7 @@ agent never pass.
 | [`user.file_expel_request`](ops/user.file_expel_request.md) | [`mod.user.file_expel_request_action`](types/mod.user.file_expel_request_action.md) | the user, this node, the node's manager |
 | [`user.answer_request`](ops/user.answer_request.md) | [`mod.user.answer_request_action`](types/mod.user.answer_request_action.md) for the caller, and the approve action of the request's kind for the signer | the user, this node, the node's manager; local |
 | [`user.mnemonic`](ops/user.mnemonic.md), [`user.forget_mnemonic`](ops/user.forget_mnemonic.md) | [`mod.user.manage_mnemonic_action`](types/mod.user.manage_mnemonic_action.md) | the user, the node's manager; local |
-| `user.info`, `user.list_siblings`, `user.swarm_status`, `user.list_expelled`, [`user.swarm_requests`](ops/user.swarm_requests.md), [`user.follow_swarmstate`](ops/user.follow_swarmstate.md), [`user.get_swarm_entry`](ops/user.get_swarm_entry.md), [`user.exchange_membership`](ops/user.exchange_membership.md), and a read of the files of SwarmState | [`mod.user.see_swarm_action`](types/mod.user.see_swarm_action.md) | the user, this node and every swarm member |
+| `user.info`, `user.list_siblings`, `user.swarm_status`, `user.list_expelled`, [`user.swarm_requests`](ops/user.swarm_requests.md), [`user.follow_swarmstate`](ops/user.follow_swarmstate.md), [`user.get_swarm_entry`](ops/user.get_swarm_entry.md) and [`user.exchange_membership`](ops/user.exchange_membership.md) | [`mod.user.see_swarm_action`](types/mod.user.see_swarm_action.md) | the user, this node and every swarm member |
 | [`user.carry_join`](ops/user.carry_join.md), [`user.contract`](ops/user.contract.md), [`user.derive_identity`](ops/user.derive_identity.md) | none | a direct link decides `user.contract`, a link from the joiner decides `user.carry_join`; `user.derive_identity` is a pure derivation |
 
 `mod.user.see_swarm_action` covers every read except `user.contract`,
@@ -754,28 +754,20 @@ doubles up to 1 minute. The node lists the files on each reopening.
 
 ### SwarmState files
 
-The node is the [evaluator](../vfs/README.md#the-nodes-own-vfs) of its own identity and
-answers only for its VFS `swarmstate`, by the rules of the user module. The node's own rules come first: the user,
-this node, the node's [manager](../sys/README.md#manager) and a
+The rules of [`mod.vfs.read_action`](../vfs/types/mod.vfs.read_action.md) alone decide who
+reads the entry files. The user, this node, the node's
+[manager](../sys/README.md#manager) and a
 [swarm trusted member](types/mod.user.swarm_trusted_member_role.md), a swarm manager among them,
-read any file of every VFS of the node through [`mod.vfs.read_action`](../vfs/types/mod.vfs.read_action.md), the
-entry files included. A caller that those rules refuse, such as a member that is no
-trusted member and a hosted app, is allowed:
+read any file of every VFS of the node, and a holder of a contract that covers the VFS
+`swarmstate` reads its files. Every other caller is refused, a member that is no trusted
+member and a hosted app among them, unless an
+[external authority](../auth/README.md#authority) assigned to that action allows it. A refused
+caller lists the entries it may see with
+[`user.follow_swarmstate`](ops/user.follow_swarmstate.md) and reads each with
+[`user.get_swarm_entry`](ops/user.get_swarm_entry.md).
 
-* a listing of `/` and of `/<object type>` by
-  `mod.user.see_swarm_action` for the whole swarm, so a member lists them and an
-  app does not;
-* a read of `/<object type>/<id>` by `mod.user.see_swarm_action` with
-  `EntryID` set to `<id>`, so a member reads every entry file and a hosted app
-  the entry files it may see;
-* a [`vfs.watch`](../vfs/ops/vfs.watch.md) opened with a `path` it may list or
-  read by the rules above, and a watch on each such path.
-
-A file whose ObjectID is not the `<id>` in its name is refused, and so is every
-other path of the VFS, every other VFS of the node, `default` among them, and every write. The rule reads the file as it is
-and does not ask whether the set admitted it: a member may read a file of the
-VFS that did not come through the store, and its reader does not admit
-it. An expelled node and a node that is no member are refused.
+A file is read as it is: the VFS does not ask whether the set admitted it, so its reader
+checks it. The two operations answer only entries the node has checked and stored.
 
 ### Events
 
