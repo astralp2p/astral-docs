@@ -17,6 +17,12 @@ that holds the [swarm manager](mod.user.swarm_manager_role.md) role, when all of
   root answers it for the actor as issuer ([auth, Chain roots](../../auth/README.md#chain-roots)).
   The actor roots no other clause.
 
+It also passes the user and every holder of the [swarm trusted member](mod.user.swarm_trusted_member_role.md)
+role, a swarm manager among them, when each clause names an
+[action of an app](../../auth/README.md#actions-of-an-app) that this node knows and the request's
+filer holds an active membership. The actor may have filed the request. No node approves such a
+request on its own.
+
 ## Fields
 
 * Check ([`mod.auth.check`](../../auth/types/mod.auth.check.md)) – The embedded base check carrying the Nonce and ActorID.

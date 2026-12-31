@@ -30,10 +30,8 @@ release that kept one drops `apphost__grants` at start. An app holds what its co
 * the actions it asks for with
   [`apphost.request_contract`](ops/apphost.request_contract.md): a contract from its host, back
   through the approver's contract to the host, to a [chain root](../auth/README.md#chain-roots)
-  that allows the action ([user, App grants](../user/README.md#app-grants)). For an
-  [action of an app](../auth/README.md#actions-of-an-app) the contract from its host is the whole
-  chain, and the [external authority](../auth/README.md#external-authority) allows the host. Every contract
-  in the chain carries both signatures ([auth, Authority](../auth/README.md#authority)).
+  that allows the action ([user, App grants](../user/README.md#app-grants)). Every contract in the
+  chain carries both signatures ([auth, Authority](../auth/README.md#authority)).
 
 A clause names a role or an action, and nothing else
 ([auth, Kinds of type](../auth/README.md#kinds-of-type)). A role clause has `Delegation` 0. An
@@ -97,9 +95,10 @@ through the approver's issuers to the chain root that
 allows the action ([user, App grants](../user/README.md#app-grants)). The host
 never signs for a request another node filed.
 
-A call for an [action of an app](../auth/README.md#actions-of-an-app) files no request. A host that
-is a swarm trusted member or a swarm manager signs the contract itself, and any other host refuses
-([`apphost.request_contract`](ops/apphost.request_contract.md#actions-of-an-app)).
+A request for an [action of an app](../auth/README.md#actions-of-an-app) is answered with the same
+operation, by a holder of the swarm trusted member role, the host included. The approval is the whole
+answer, and the host then signs the contract to the app
+([`apphost.request_contract`](ops/apphost.request_contract.md)).
 
 A registration asks for no clauses. [`apphost.register`](ops/apphost.register.md)
 issues the identity and the access token once a registration request is

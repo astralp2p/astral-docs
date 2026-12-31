@@ -62,9 +62,9 @@ An app defines an action of its own by registering a blueprint that has a field 
 * The app asks the node with [`auth.authorize`](ops/auth.authorize.md) whether an identity may take
   the action.
 * A blueprint lives in the memory of the node. The app registers it again after the node restarts.
-* An app asks its host for such an action with
-  [`apphost.request_contract`](../apphost/ops/apphost.request_contract.md). The host issues the
-  contract itself ([App grants](#app-grants)). No contract request is filed, and no approver answers.
+* An app asks for such an action with
+  [`apphost.request_contract`](../apphost/ops/apphost.request_contract.md), and an approver answers
+  the request ([App grants](#app-grants)).
 * In JSON the check stands under the key `Check`. An action compiled into the node carries the fields
   of the check directly in `Object`.
 
@@ -191,7 +191,6 @@ module answers, such as an [action of an app](#actions-of-an-app), are decided b
   no authority approves itself, not by a yes about another identity either.
 * The node asks it nothing, about a role either, when it decides whether an approver roots the clauses
   of a contract request ([App grants](#app-grants)).
-* The node does not ask it when it issues a contract for an [action of an app](#actions-of-an-app).
 
 The question is the action itself, with the identity of the hop as its `ActorID`. When clauses of an
 [action of an app](#actions-of-an-app) on the way carry constraints, the question is a
@@ -287,10 +286,10 @@ answers with its own key, or the user when the answer is `as=user`
 ([`user.answer_request`](../user/ops/user.answer_request.md)): the contract's issuer is then
 the user.
 
-A grant of an [action of an app](#actions-of-an-app) is one contract, from the host to the app. The
-host issues it to any app it hosts, with no approver, when the host holds the swarm trusted member role,
-which a swarm manager holds too ([Roles](#roles)). SwarmState carries the contract to every node of
-the swarm. On each node the contract grants the action while the
+A grant of an [action of an app](#actions-of-an-app) is one contract, from the app's host to the app.
+A swarm trusted member approves the request, and the host may approve its own. The host signs the
+contract once SwarmState holds the approval. SwarmState carries the contract to every node of the
+swarm. On each node the contract grants the action while the
 [external authority](#external-authority) there allows the host to take it.
 
 ## Constraints
@@ -380,7 +379,7 @@ root](#chain-roots) also answer for the issuer of a contract. An
 | [`mod.user.introduce_node_action`](../user/types/mod.user.introduce_node_action.md) | `SubjectID` | make this node and another member exchange memberships | user |
 | [`mod.user.file_expel_request_action`](../user/types/mod.user.file_expel_request_action.md) | `SubjectID` | file a request to expel an identity | user, node, sys manager |
 | [`mod.user.answer_request_action`](../user/types/mod.user.answer_request_action.md) | `RequestID` | answer a pending swarm request on this node | user (local), node (local), sys manager (local) |
-| [`mod.user.approve_contract_request_action`](../user/types/mod.user.approve_contract_request_action.md) | `RequestID` | approve a contract request of a hosted app. Asked of the signer | swarm manager, when the request is one it may approve |
+| [`mod.user.approve_contract_request_action`](../user/types/mod.user.approve_contract_request_action.md) | `RequestID` | approve a contract request of a hosted app. Asked of the signer | swarm manager, when the request is one it may approve; swarm trusted member, when it asks for [actions of apps](#actions-of-an-app) |
 | [`mod.user.see_swarm_action`](../user/types/mod.user.see_swarm_action.md) | `EntryID` | read swarm state: info, members, requests, expulsions, siblings, app hosts; follow and sync SwarmState | swarm member |
 | [`mod.user.manage_mnemonic_action`](../user/types/mod.user.manage_mnemonic_action.md) | | read and forget the user mnemonic | user (local), sys manager (local) |
 

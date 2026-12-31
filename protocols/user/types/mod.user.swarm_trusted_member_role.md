@@ -16,7 +16,9 @@ A swarm trusted member is also a [swarm member](mod.user.swarm_member_role.md).
 
 Because the role is a chain root, the user, a trusted member or a manager may pass object
 reads and VFS reads down a contract, and an approver that holds the role approves an app's request for
-them. The chain ends when the issuer loses the role. An app never requests the role itself.
+them. The chain ends when the issuer loses the role. A holder also approves an app's request for an
+[action of an app](../../auth/README.md#actions-of-an-app)
+([`mod.user.approve_contract_request_action`](mod.user.approve_contract_request_action.md)). An app never requests the role itself.
 
 ## Fields
 

@@ -535,6 +535,12 @@ auth walks: app -> host -> approver -> chain root
   that the host can pass them to identities that act without it, until the host
   is expelled or its contract expires. A swarm accepts this when it approves a
   request.
+* **Actions of an app.** A request for an
+  [action of an app](../auth/README.md#actions-of-an-app) is one contract, from the host to the app.
+  The user or a holder of the [swarm trusted member](types/mod.user.swarm_trusted_member_role.md)
+  role approves it, the host for its own app too, and no node approves it on its own. The approver
+  signs an approval and no contract. The host signs once the approval exists and auth allows its
+  issuer to approve.
 * **Roles do not pass through an app grant.** A clause of an app grant is an
   action, so the chain carries no role, even when the user key approved the request, and
   no swarm manager, trusted member or member role reaches the app
