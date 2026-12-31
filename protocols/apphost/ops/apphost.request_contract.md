@@ -17,9 +17,9 @@ channel until an `eos`. Each clause carries its constraints. The operation sets 
 
 ## Actions of an app
 
-The node puts one [`mod.auth.issue_question`](../../auth/types/mod.auth.issue_question.md) per clause to the [external authority](../../auth/README.md#external-authority) of its type, on every call. Without a yes to each the operation answers `not permitted` and signs nothing. An action with no external authority is refused.
+The node issues the contract itself, to any app it hosts. It files no request, and asks neither an approver nor the [external authority](../../auth/README.md#external-authority) of the action. The contract lends what that authority allows this node: each node that uses the contract asks its own authority about this node, with the constraints of the clause.
 
-The operation then answers a live contract it issued to the app earlier with the same set of clauses, in any order, that has more than 1 day left. Otherwise it signs a new one, valid for 7 days, as this node and as the app, and adds it to SwarmState. The contract names no `RequestID`. The node files no request and asks no approver.
+The operation answers a live contract it issued to the app earlier with the same set of clauses, in any order, that has more than 1 day left. Otherwise it signs a new one, valid for 7 days, as this node and as the app, and adds it to SwarmState. The contract names no `RequestID`.
 
 An app holds at most 16 live contracts of this kind. A call that needs one more is answered `too many issued contracts`.
 
@@ -72,7 +72,7 @@ that closes before the `eos` arrives receives no answer, and nothing is filed.
 The operation returns one of:
 * An `error_message` object reading `origin not allowed: network` if the query
   arrived over a link, or `origin not allowed: <origin>` if it carries a web origin.
-* An `error_message` object reading `not permitted` if the caller does not hold the hosted identity role, or is the node identity, or if no external authority allows the node to issue a clause for an action of an app.
+* An `error_message` object reading `not permitted` if the caller does not hold the hosted identity role, or is the node identity.
 * An `error_message` object reading `this node has no user` if this node has no user, or no user has claimed it.
 * An `error_message` object reading `unexpected object: <type>` if an input
   object is neither a `mod.auth.clause` nor an `eos`.
@@ -123,7 +123,7 @@ $ printf '%s\n' '{"Type":"mod.auth.clause","Object":{"Type":"mod.user.swarm_memb
 {"Type":"error_message","Object":"invalid clause: mod.user.swarm_member_role: a role is not requestable"}
 ```
 
-An action of an app, which its external authority allows the node to issue:
+An action of an app:
 
 ```shellsession
 $ printf '%s\n' '{"Type":"mod.auth.clause","Object":{"Type":"wiki.edit_page_action"}}' '{"Type":"eos","Object":""}' | astral-query apphost.request_contract -in json -out json

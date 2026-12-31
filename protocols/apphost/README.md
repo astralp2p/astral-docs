@@ -32,7 +32,7 @@ release that kept one drops `apphost__grants` at start. An app holds what its co
   through the approver's contract to the host, to a [chain root](../auth/README.md#chain-roots)
   that allows the action ([user, App grants](../user/README.md#app-grants)). For an
   [action of an app](../auth/README.md#actions-of-an-app) the contract from its host is the whole
-  chain, and the [external authority](../auth/README.md#external-authority) allows it. Every contract
+  chain, and the [external authority](../auth/README.md#external-authority) allows the host. Every contract
   in the chain carries both signatures ([auth, Authority](../auth/README.md#authority)).
 
 A clause names a role or an action, and nothing else
@@ -97,8 +97,8 @@ through the approver's issuers to the chain root that
 allows the action ([user, App grants](../user/README.md#app-grants)). The host
 never signs for a request another node filed.
 
-A call for an [action of an app](../auth/README.md#actions-of-an-app) files no request. The host asks
-the external authority of the action whether it may issue the contract, and signs it
+A call for an [action of an app](../auth/README.md#actions-of-an-app) files no request. The host signs
+the contract itself
 ([`apphost.request_contract`](ops/apphost.request_contract.md#actions-of-an-app)).
 
 A registration asks for no clauses. [`apphost.register`](ops/apphost.register.md)
