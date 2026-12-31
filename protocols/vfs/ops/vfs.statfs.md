@@ -4,7 +4,7 @@ Answer the facts about one VFS: its root, its own usage and inodes, and the usag
 
 ## Authorization
 
-Asks [`mod.vfs.read_action`](../types/mod.vfs.read_action.md)`{VFSID, Name}` before it looks up the VFS. If no row passes and the [evaluator](../README.md#evaluator) of the VFS identity does not answer yes, it returns `error_message` `not permitted`.
+Asks [`mod.vfs.read_action`](../types/mod.vfs.read_action.md)`{VFSID, Name}` before it looks up the VFS. If no row passes, it returns `error_message` `not permitted`.
 
 | Module | Who passes? |
 |--------|-------------|
@@ -29,5 +29,5 @@ The operation returns one of:
 
 ```shellsession
 $ astral-query vfs.statfs -out json
-{"Type":"mod.vfs.info","Object":{"Evaluator":"astral://0282fee8775757cdd8fda8b220195f5b8611312cd145c5a1a3aa55df210e779b2c:vfs.authorize","InodeLimit":1000000,"Inodes":1,"Name":"default","Quota":1073741824,"Root":"data1fysiashf4okmwa1g9o54m3h41m1i6xgjt39as4ws39q5hfyxuo8iq","Usage":6,"VFS":"0282fee8775757cdd8fda8b220195f5b8611312cd145c5a1a3aa55df210e779b2c","VFSCount":1,"VFSInodes":1,"VFSLimit":16,"VFSUsage":6}}
+{"Type":"mod.vfs.info","Object":{"InodeLimit":1000000,"Inodes":1,"Name":"default","Quota":1073741824,"Root":"data1fysiashf4okmwa1g9o54m3h41m1i6xgjt39as4ws39q5hfyxuo8iq","Usage":6,"VFS":"0282fee8775757cdd8fda8b220195f5b8611312cd145c5a1a3aa55df210e779b2c","VFSCount":1,"VFSInodes":1,"VFSLimit":16,"VFSUsage":6}}
 ```

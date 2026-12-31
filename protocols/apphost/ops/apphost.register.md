@@ -27,11 +27,8 @@ The default gate admits `apphost.register`, with a token or without, on an
 ([Gate](../README.md#gate)). A `fresh` node appoints a manager first with
 [`sys.register_manager`](../../sys/ops/sys.register_manager.md).
 
-The operation creates no [`VFS`](../../vfs/README.md) and names no
-[evaluator](../../vfs/README.md#evaluator). The app creates each of its VFSes,
-`default` included, by using it ([vfs, Creation](../../vfs/README.md#creation)), and an
-app that decides who else reads or writes them names the evaluator with
-[`vfs.set_evaluator`](../../vfs/ops/vfs.set_evaluator.md).
+The operation creates no [`VFS`](../../vfs/README.md). The app creates each of its VFSes,
+`default` included, by using it ([vfs, Creation](../../vfs/README.md#creation)).
 [`sys.register_manager`](../../sys/ops/sys.register_manager.md) provisions the
 manager app without a request.
 
