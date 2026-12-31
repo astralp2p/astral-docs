@@ -144,8 +144,8 @@ arrives later can still turn an approval the app has already seen into
 reads the outcome from the answers, not from the status.
 
 An app follows SwarmState itself with
-[`user.follow_swarm_state`](../user/ops/user.follow_swarm_state.md) and reads an
-entry with [`user.read_swarm_state_entry`](../user/ops/user.read_swarm_state_entry.md)
+[`user.follow_swarmstate`](../user/ops/user.follow_swarmstate.md) and reads an
+entry with [`user.get_swarm_entry`](../user/ops/user.get_swarm_entry.md)
 and the entry's `id`, or with [`vfs.read`](../vfs/ops/vfs.read.md) of its file
 ([user, SwarmState files](../user/README.md#swarmstate-files)).
 It sees the requests whose `FiledBy` or `Subject` is the app, the answers that

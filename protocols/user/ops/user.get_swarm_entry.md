@@ -1,10 +1,10 @@
-# user.read_swarm_state_entry
+# user.get_swarm_entry
 
-Read entries of this node's SwarmState by ID. With `id`, the operation answers that entry. Without `id`, the operation reads `object_id.sha256` objects from the input stream until `eos` and answers one entry or one `error_message` for each ID, in order, as [`objects.load`](../../objects/ops/objects.load.md) does.
+Get entries of this node's SwarmState by ID. With `id`, the operation answers that entry. Without `id`, the operation reads `object_id.sha256` objects from the input stream until `eos` and answers one entry or one `error_message` for each ID, in order, as [`objects.load`](../../objects/ops/objects.load.md) does.
 
 The caller must hold [`mod.user.see_swarm_action`](../types/mod.user.see_swarm_action.md). With `id`, the operation authorizes that entry, with `EntryID` set to it. Without `id`, it authorizes the whole swarm once, with `EntryID` nil, before it reads the IDs. A member and the user are allowed every entry. An app is allowed one entry at a time: the requests and answers that concern it and the contracts whose issuer or subject it is ([apphost, App requests](../../apphost/README.md#app-requests)), and no other entry. So an app reads with `id` only, one entry per call, and a read without `id` answers it `not permitted`. An app that asks for an ID the SwarmState does not hold is answered `not permitted` too.
 
-A node that follows a peer with [`user.follow_swarm_state`](user.follow_swarm_state.md) reads each entry the peer lists and the node lacks with this operation, one `id` per call. [user, Synchronisation](../README.md#synchronisation) draws that pull as a diagram.
+A node that follows a peer with [`user.follow_swarmstate`](user.follow_swarmstate.md) reads each entry the peer lists and the node lacks with this operation, one `id` per call. [user, Synchronisation](../README.md#synchronisation) draws that pull as a diagram.
 
 The operation answers only entries the SwarmState holds: entries this node has verified and admitted. It reads the SwarmState's index, never the files of the store. Right after a start, the operation answers once this node has loaded its SwarmState and its active contract: it waits for both before it authorizes the caller.
 
@@ -45,14 +45,14 @@ The operation returns one of:
 ## Examples
 
 ```shellsession
-$ astral-query user.read_swarm_state_entry -id data1... -out json
+$ astral-query user.get_swarm_entry -id data1... -out json
 {"Type":"mod.user.signed_decline","Object":{"Decline":{"Issuer":"0282fee8775757cdd8fda8b220195f5b8611312cd145c5a1a3aa55df210e779b2c","RequestID":"data1..."},"IssuerSig":{"Data":"MEUCIQDg+5p9aT4q2QzVKbS9N5wXYrFh3vUaQ7E2lY0bX9pSAiB7H1k=","Scheme":"asn1"}}}
 ```
 
 Reading several entries, one of them absent:
 
 ```shellsession
-$ printf '%s\n' '{"Type":"object_id.sha256","Object":"data1..."}' '{"Type":"object_id.sha256","Object":"data1..."}' '{"Type":"eos","Object":""}' | astral-query user.read_swarm_state_entry -in json -out json
+$ printf '%s\n' '{"Type":"object_id.sha256","Object":"data1..."}' '{"Type":"object_id.sha256","Object":"data1..."}' '{"Type":"eos","Object":""}' | astral-query user.get_swarm_entry -in json -out json
 {"Type":"mod.auth.signed_contract","Object":{...}}
 {"Type":"error_message","Object":"swarm state entry not found"}
 {"Type":"eos","Object":""}
