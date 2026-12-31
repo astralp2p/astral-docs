@@ -9,8 +9,8 @@ swarm manager and whom the [external authority](../../auth/README.md#external-au
 The list is stored in the node's tree at `/mod/services/private`. It is set
 and read with [`tree.set`](../../tree/ops/tree.set.md) and
 [`tree.get`](../../tree/ops/tree.get.md), which require
-[`mod.tree.write_action`](../../auth/README.md#tree-dir-log-mcp)
-and [`mod.tree.read_action`](../../auth/README.md#tree-dir-log-mcp).
+[`mod.tree.write_action`](../../auth/README.md#tree-dir-log)
+and [`mod.tree.read_action`](../../auth/README.md#tree-dir-log).
 An absent value is an empty list. Each node's list covers only the providers it
 hosts.
 

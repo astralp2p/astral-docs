@@ -9,7 +9,7 @@ other session removes only the handlers it registered.
 
 It is allowed for the node's user and for the node, and for the node's
 [manager](../../sys/README.md#manager) when the query originates on this node. No other identity
-holds it, and a query over a link or from an MCP agent does not pass the manager.
+holds it, and a query over a link does not pass the manager.
 
 ## Fields
 

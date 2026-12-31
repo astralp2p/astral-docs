@@ -21,7 +21,7 @@ keeps no copy of them.
 
 ## Authorization
 
-Asks no action: it is a pure derivation of the caller's own words, and it stores nothing. A query whose origin is `network`, `mcp` or any origin other than local is answered with an `error_message` reading `origin not allowed: <origin>`.
+Asks no action: it is a pure derivation of the caller's own words, and it stores nothing. A query whose origin is `network` or any origin other than local is answered with an `error_message` reading `origin not allowed: <origin>`.
 
 ## Arguments
 

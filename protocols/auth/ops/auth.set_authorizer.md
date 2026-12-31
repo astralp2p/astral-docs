@@ -20,7 +20,7 @@ Asks [`mod.auth.manage_authorizer_action`](../types/mod.auth.manage_authorizer_a
 
 ## Arguments
 
-* action (string8, required) – Object type of the action the authorizer answers for, e.g. `mod.messaging.send_message_action`.
+* action (string8, required) – Object type of the action the authorizer answers for, e.g. `wiki.edit_page_action`.
 * endpoint (string8, required) – Where the question goes. `http://` or `https://` posts the action as JSON and reads `{"allow": <bool>}` back. `astral://<identity-or-alias>:<op>` opens a query to that identity, sends the action and reads `ack` as a yes. Any other scheme is refused.
 * actor (string8) – Identity, as a hex public key or a name, the assignment answers for. Omitted or empty makes it answer for every actor.
 * timeout (duration) – Bound on one question. Defaults to 250ms; a zero takes the default.
@@ -45,13 +45,13 @@ A missing required argument is answered with an `error_message` reading `argumen
 ## Examples
 
 ```shellsession
-$ astral-query auth.set_authorizer -action mod.messaging.send_message_action -endpoint http://127.0.0.1:8081/internal/authorize -token s3cret -out json
+$ astral-query auth.set_authorizer -action wiki.edit_page_action -endpoint http://127.0.0.1:8081/internal/authorize -token s3cret -out json
 {"Type":"ack","Object":null}
 ```
 
 For one actor, through an authority on the astral network:
 
 ```shellsession
-$ astral-query auth.set_authorizer -action mod.messaging.send_message_action -actor alice -endpoint astral://telepathy:auth.authorize -timeout 1s -out json
+$ astral-query auth.set_authorizer -action wiki.edit_page_action -actor alice -endpoint astral://wiki:wiki.authorize -timeout 1s -out json
 {"Type":"ack","Object":null}
 ```

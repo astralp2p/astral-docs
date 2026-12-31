@@ -25,7 +25,7 @@ node restored from the words gets the same contract.
 
 The node refuses the query in these cases, in this order:
 
-* The query's origin is `network`, `mcp` or any origin other than local:
+* The query's origin is `network` or any origin other than local:
   answered with an `error_message` reading `origin not allowed: <origin>`.
 * The node has an active contract: answered with an `error_message` reading
   `node already claimed`.

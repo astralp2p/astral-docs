@@ -20,7 +20,7 @@ Asks [`mod.auth.manage_authorizer_action`](../types/mod.auth.manage_authorizer_a
 
 ## Arguments
 
-* action (string8, required) – Object type of the action the authorizer answers for, e.g. `mod.messaging.send_message_action`.
+* action (string8, required) – Object type of the action the authorizer answers for, e.g. `wiki.edit_page_action`.
 * endpoint (string8, required) – Where the question goes. `http://` or `https://` posts the action as JSON and reads `{"allow": <bool>}` back. `astral://<identity-or-alias>:<op>` opens a query to that identity, sends the action and reads `ack` as a yes. Any other scheme is refused.
 * actor (string8) – Identity, as a hex public key or a name, the assignment answers for. Omitted or empty makes it answer for every actor.
 * timeout (duration) – Bound on one question. Defaults to 250ms; a zero takes the default.
@@ -45,6 +45,6 @@ A missing required argument is answered with an `error_message` reading `argumen
 ## Examples
 
 ```shellsession
-$ astral-query auth.add_authorizer -action mod.messaging.send_message_action -endpoint astral://telepathy:auth.authorize -out json
+$ astral-query auth.add_authorizer -action wiki.edit_page_action -endpoint astral://wiki:wiki.authorize -out json
 {"Type":"ack","Object":null}
 ```

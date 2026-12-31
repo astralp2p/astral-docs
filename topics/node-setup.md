@@ -306,15 +306,29 @@ claim.
 
 ### Giving an agent access
 
-An agent that uses a claimed node needs its own token. App registration waits
-for an approval, so the user creates the agent instead:
-[`mcp.create_agent`](../protocols/mcp/ops/mcp.create_agent.md) under the
-user's token answers the agent's identity and token.
+An agent that uses a claimed node needs its own token. It registers as an app
+with [`apphost.register`](../protocols/apphost/ops/apphost.register.md), and the
+call waits until the user approves it.
+
+```shellsession
+$ echo '{"Type":"mod.apphost.register_request","Object":{"Name":"agent"}}' \
+    | astral-query apphost.register -in json -out json
+```
+
+Meanwhile, in another session, the user finds the request with
+[`user.swarm_requests`](../protocols/user/ops/user.swarm_requests.md) and
+approves it with [`user.answer_request`](../protocols/user/ops/user.answer_request.md):
 
 ```shellsession
 $ export ASTRALD_APPHOST_TOKEN=b9c2e1a3d4f5867a
-$ astral-query mcp.create_agent -alias agent -out json
-{"Type":"mcp.agent","Object":{"Identity":"02f40933...","Alias":"agent","Token":"h4d8s2w6y1b9t3n7","ExpiresAt":"2027-11-06T00:49:56Z"}}
+$ astral-query user.swarm_requests -out json
+$ astral-query user.answer_request -id data1... -answer approve -as user -out json
+```
+
+The registration then answers the agent's identity and token:
+
+```json
+{"Type":"apphost.access_token","Object":{"Identity":"02f40933...","Token":"h4d8s2w6y1b9t3n7","ExpiresAt":"2036-11-06T00:49:56Z"}}
 ```
 
 The agent's token reaches `.spec`, `apphost.whoami` and the operations every

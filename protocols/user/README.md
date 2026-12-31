@@ -67,8 +67,8 @@ key, `reconcile_interval`, `sibling_sync_interval`, `sibling_sync_disabled` or
 
 Each operation asks one action before it acts, and the node's authorizers decide who passes it
 ([auth, Roles](../auth/README.md#roles), [auth, Authority](../auth/README.md#authority)).
-*Local* marks a query that originates on this node: a query over a link and a query from an MCP
-agent never pass.
+*Local* marks a query that originates on this node: a query over a link never
+passes.
 
 | Operation | Asks | Passed by |
 |-----------|------|-----------|
@@ -400,7 +400,7 @@ are two, each named by a word that `user.join`, `user.adopt` and a join request 
 
 | Power | Role | Word | Gives |
 |-------|------|------|-------|
-| Manager | [`mod.user.swarm_manager_role`](types/mod.user.swarm_manager_role.md) | `manage_swarm` | Adopting nodes, approving contract requests and app registrations, reading the node's config tree, aliases, log, agents, mailboxes, links, sessions, holes, endpoint ports, addresses and nearby nodes, discovering services, and everything a trusted member does |
+| Manager | [`mod.user.swarm_manager_role`](types/mod.user.swarm_manager_role.md) | `manage_swarm` | Adopting nodes, approving contract requests and app registrations, reading the node's config tree, aliases, log, links, sessions, holes, endpoint ports, addresses and nearby nodes, discovering services, and everything a trusted member does |
 | Trusted member | [`mod.user.swarm_trusted_member_role`](types/mod.user.swarm_trusted_member_role.md) | `manage_user_data` | Reading and searching the node's objects, and reading any VFS |
 
 A role answers for the roles below it: a swarm manager is a swarm trusted member, and a swarm

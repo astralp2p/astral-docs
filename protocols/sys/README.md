@@ -47,7 +47,7 @@ the manager's rows answer for the direct caller alone, and no
 [swarm manager](../user/types/mod.user.swarm_manager_role.md) role, which is a different thing:
 the user grants that role to a swarm member. The node's authorizers pass it for these actions, in every node state, `claimed` included, unless a
 row says otherwise. A row marked *local* passes the manager only for a query that originates on
-this node; a query over a link or from an MCP agent does not pass it.
+this node; a query over a link does not pass it.
 
 The manager:
 
@@ -69,9 +69,7 @@ The manager:
   [`mod.apphost.cancel_query_action`](../apphost/types/mod.apphost.cancel_query_action.md), so it
   issues, lists and deletes the node's access tokens, the user's included, removes the handlers
   of any session and cancels any query;
-* holds, *local*, [`mod.mcp.manage_agent_action`](../mcp/types/mod.mcp.manage_agent_action.md),
-  [`mod.messaging.manage_mailbox_action`](../messaging/types/mod.messaging.manage_mailbox_action.md)
-  and [`mod.auth.manage_authorizer_action`](../auth/types/mod.auth.manage_authorizer_action.md);
+* holds, *local*, [`mod.auth.manage_authorizer_action`](../auth/types/mod.auth.manage_authorizer_action.md);
 * holds, *local*,
   [`mod.user.answer_request_action`](../user/types/mod.user.answer_request_action.md), so it may
   call [`user.answer_request`](../user/ops/user.answer_request.md), with `as` set to `node` or

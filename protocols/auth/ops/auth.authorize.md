@@ -6,7 +6,7 @@ The question is one action object on the channel. The identity it is about is th
 
 The identity asked about made no query to this node. A row that passes only a local query does not pass it.
 
-A query whose origin is `network`, `mcp` or any origin other than local is answered `origin not allowed: <origin>` before the question is read.
+A query whose origin is `network` or any origin other than local is answered `origin not allowed: <origin>` before the question is read.
 
 An authorizer that is asked about an action answers from its own rules, and does not call this operation about the same action: the node would ask it again.
 

@@ -79,7 +79,6 @@ grants a role to its subject alone, and its issuer must hold the role itself.
 | [Swarm trusted member](../user/types/mod.user.swarm_trusted_member_role.md) | `mod.user.swarm_trusted_member_role` | the user; a swarm manager |
 | [Swarm member](../user/types/mod.user.swarm_member_role.md) | `mod.user.swarm_member_role` | the user; the node; a swarm trusted member |
 | [Hosted identity](../apphost/types/mod.apphost.hosted_identity_role.md) | `mod.apphost.hosted_identity_role` | the node; a swarm member |
-| [Hosted mailbox](../messaging/types/mod.messaging.hosted_mailbox_role.md) | `mod.messaging.hosted_mailbox_role` | the node |
 | [VFS owner](../vfs/types/mod.vfs.owner_role.md) | `mod.vfs.owner_role` | an identity that has one or more VFSes on this node, or holds the hosted identity role, for the direct caller only |
 
 A role answers for the roles below it: a swarm manager is a swarm trusted member, and a
@@ -95,11 +94,10 @@ within an optional limit. It asks the role through a
 
 | Role | Backs |
 |------|-------|
-| Swarm manager | `user.adopt_node_action`, never with `mod.user.swarm_manager_role` among its `Powers`<br>`user.approve_contract_request_action`, `apphost.approve_app_registration_action`<br>`services.discover_service_action`<br>`tree.read_action`, `dir.list_aliases_action`, `dir.apply_filters_action`, `log.listen_action`<br>`mcp.see_agent_action`, `messaging.see_mailbox_action`<br>`nodes.see_links_action`, `nodes.see_sessions_action`, `nat.see_holes_action`<br>`kcp.see_endpoint_ports_action`, `ip.see_addresses_action`, `nearby.see_nearby_action` |
+| Swarm manager | `user.adopt_node_action`, never with `mod.user.swarm_manager_role` among its `Powers`<br>`user.approve_contract_request_action`, `apphost.approve_app_registration_action`<br>`services.discover_service_action`<br>`tree.read_action`, `dir.list_aliases_action`, `dir.apply_filters_action`, `log.listen_action`<br>`nodes.see_links_action`, `nodes.see_sessions_action`, `nat.see_holes_action`<br>`kcp.see_endpoint_ports_action`, `ip.see_addresses_action`, `nearby.see_nearby_action` |
 | Swarm trusted member, a chain root | `objects.read_object_action`, `objects.search_object_action`, `vfs.read_action` on any VFS |
 | Swarm member | `user.see_swarm_action`<br>`nodes.resolve_endpoints_action`, `nodes.migrate_session_action`<br>`nat.traverse_action`, `kcp.manage_endpoint_port_action` |
 | Hosted identity | `apphost.register_handler_action`, `services.advertise_service_action`<br>`objects.read_blueprint_action`, `objects.register_blueprint_action`<br>`objects.register_describer_action`, `objects.register_finder_action`, `objects.register_searcher_action`, `indexing.register_indexer_action`<br>`auth.ask_authorization_action`<br>asked directly by [`apphost.request_contract`](../apphost/ops/apphost.request_contract.md) and [`apphost.raise_app_request`](../apphost/ops/apphost.raise_app_request.md) |
-| Hosted mailbox | asked directly by `messaging.send_message`, `messaging.list_messages`, `messaging.read_messages`, `messaging.wait` and `messaging.archive`, for the actor's own mailbox |
 | VFS owner, a chain root | `vfs.read_action` and `vfs.write_action` on each of the actor's own VFSes, whatever its name |
 
 The manager does not expel: only the user does. An identity acts as itself; no role is asked
@@ -166,15 +164,15 @@ issuer that holds the role, and the chain ends when the issuer loses it. The use
 [`sys.register_manager`](../sys/ops/sys.register_manager.md) act, each through its own rows.
 
 **Local queries.** Some rows pass an actor only for a query that originates on this node. The
-action table marks them *local*. A query over a link and a query from an MCP agent never
-pass them.
+action table marks them *local*. A query over a link never passes
+them.
 
 ### External authority
 
 The external authority of a type is every external authorizer assigned to it, for one actor
 or for every actor
 ([`mod.auth.manage_authorizer_action`](types/mod.auth.manage_authorizer_action.md)). Actions that no
-module answers, such as `mod.messaging.send_message_action`, are decided by it.
+module answers, such as an [action of an app](#actions-of-an-app), are decided by it.
 
 * It is asked last at each hop, about the identity of that hop.
 * A yes about an identity also lets that identity lend the action by contract. The authority does not
@@ -255,8 +253,8 @@ and one for a [reserved type](#reserved-types) grants nothing ever. A clause for
 when its chain of contracts reaches neither the user, nor the owner of the VFS, nor an issuer the
 external authority allows. Such a clause may stand in a contract, and it has no effect.
 
-Role contracts need no chain root: a swarm Membership, a promotion, an app's hosting contract and
-a mailbox's hosting contract carry a role at `Delegation` 0, and the issuer's own rows for the role
+Role contracts need no chain root: a swarm Membership, a promotion and an app's hosting
+contract carry a role at `Delegation` 0, and the issuer's own rows for the role
 vouch for it ([Roles](#roles)).
 
 ## Swarm membership
@@ -273,9 +271,7 @@ the `Powers`: only the user makes a manager.
 
 An app holds [`mod.apphost.hosted_identity_role`](../apphost/types/mod.apphost.hosted_identity_role.md)
 through the contract its host issues when it mints the app. The contract carries that role
-clause and nothing else, apart from the manager's, which also carries the clauses of its ContractPermits, and the host is its issuer. A messaging participant holds
-[`mod.messaging.hosted_mailbox_role`](../messaging/types/mod.messaging.hosted_mailbox_role.md)
-through the contract the host issues for its mailbox.
+clause and nothing else, apart from the manager's, which also carries the clauses of its ContractPermits, and the host is its issuer.
 
 An app asks for more with [`apphost.request_contract`](../apphost/ops/apphost.request_contract.md),
 and may ask for an action only. A grant is two contracts: the approver's to the
@@ -355,7 +351,7 @@ root](#chain-roots) also answer for the issuer of a contract. An
 | [`mod.vfs.write_action`](../vfs/types/mod.vfs.write_action.md) | `VFSID`, `Name`, `Path` | write, mkdir, move, remove, touch and chtimes on a VFS | user (chain root; any VFS), node, VFS owner (chain root; its own VFSes) |
 | [`mod.vfs.manage_action`](../vfs/types/mod.vfs.manage_action.md) | `VFSID`, `Name` | list volumes, create a VFS, and set the limits of an identity | user, node, sys manager |
 
-### tree, dir, log, mcp
+### tree, dir, log
 
 | Object type | Arguments | Allows the identity to | Passed by |
 |-------------|-----------|------------------------|-----------|
@@ -365,8 +361,6 @@ root](#chain-roots) also answer for the issuer of a contract. An
 | [`mod.dir.apply_filters_action`](../dir/types/mod.dir.apply_filters_action.md) | | list identity filters and apply them | user, node, swarm manager |
 | [`mod.dir.set_alias_action`](../dir/types/mod.dir.set_alias_action.md) | | set an alias | user, node, sys manager |
 | [`mod.log.listen_action`](../log/types/mod.log.listen_action.md) | | follow the node log | user, node, swarm manager |
-| [`mod.mcp.see_agent_action`](../mcp/types/mod.mcp.see_agent_action.md) | `AgentID` | read one MCP agent | user, node, swarm manager; the op refuses a query over a link |
-| [`mod.mcp.manage_agent_action`](../mcp/types/mod.mcp.manage_agent_action.md) | `AgentID` | create, list and delete MCP agents | user, node, sys manager (local) |
 
 ### user and swarm
 
@@ -382,7 +376,7 @@ root](#chain-roots) also answer for the issuer of a contract. An
 | [`mod.user.see_swarm_action`](../user/types/mod.user.see_swarm_action.md) | `EntryID` | read swarm state: info, members, requests, expulsions, siblings, app hosts; follow and sync SwarmState | swarm member |
 | [`mod.user.manage_mnemonic_action`](../user/types/mod.user.manage_mnemonic_action.md) | | read and forget the user mnemonic | user (local), sys manager (local) |
 
-### apphost, services, messaging
+### apphost, services
 
 | Object type | Arguments | Allows the identity to | Passed by |
 |-------------|-----------|------------------------|-----------|
@@ -394,11 +388,6 @@ root](#chain-roots) also answer for the issuer of a contract. An
 | [`mod.apphost.approve_app_registration_action`](../apphost/types/mod.apphost.approve_app_registration_action.md) | `RequestID` | approve an app registration request, so the host mints the app. Asked of the signer | swarm manager; the node for a request it filed while `register_auto_approve` is on |
 | [`mod.services.advertise_service_action`](../services/types/mod.services.advertise_service_action.md) | `Service` | advertise itself as a provider of a service | user, hosted identity |
 | [`mod.services.discover_service_action`](../services/types/mod.services.discover_service_action.md) | `Service`, `NodeID` | see service offerings that are not open | user, swarm manager. No chain root answers it, so a contract grants only what the external authority allows its issuer |
-| [`mod.messaging.see_mailbox_action`](../messaging/types/mod.messaging.see_mailbox_action.md) | `MailboxID` | read the record of one mailbox | user, node, swarm manager; the op refuses a query over a link and a query from an MCP agent |
-| [`mod.messaging.manage_mailbox_action`](../messaging/types/mod.messaging.manage_mailbox_action.md) | `MailboxID` | create and delete mailboxes | user, node, sys manager (local) |
-| [`mod.messaging.send_message_action`](../messaging/types/mod.messaging.send_message_action.md) | `ToID` | send a message to another participant. Asked of the sender | external authority only |
-| [`mod.messaging.receive_message_action`](../messaging/types/mod.messaging.receive_message_action.md) | `FromID` | take a message from another participant. Asked of the recipient | external authority only |
-| [`mod.messaging.read_mailbox_action`](../messaging/types/mod.messaging.read_mailbox_action.md) | `MailboxID` | list and read the mailbox of another identity | external authority only |
 
 ### nodes, nat, kcp, tcp, ip, nearby
 

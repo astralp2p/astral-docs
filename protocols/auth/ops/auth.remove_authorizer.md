@@ -34,11 +34,11 @@ A missing required argument is answered with an `error_message` reading `argumen
 ## Examples
 
 ```shellsession
-$ astral-query auth.remove_authorizer -action mod.messaging.send_message_action -out json
+$ astral-query auth.remove_authorizer -action wiki.edit_page_action -out json
 {"Type":"ack","Object":null}
 ```
 
 ```shellsession
-$ astral-query auth.remove_authorizer -action mod.messaging.send_message_action -actor alice -endpoint astral://telepathy:auth.authorize -out json
+$ astral-query auth.remove_authorizer -action wiki.edit_page_action -actor alice -endpoint astral://wiki:wiki.authorize -out json
 {"Type":"ack","Object":null}
 ```

@@ -119,7 +119,7 @@ A contract whose clause names the role passes its subject when the contract's is
 ## Returned objects
 
 The operation returns one of:
-* An `error_message` reading `not permitted` if the query arrived over a link, came from an MCP agent, or has a caller other than this node, the swarm user and the manager.
+* An `error_message` reading `not permitted` if the query arrived over a link, or has a caller other than this node, the swarm user and the manager.
 * An `error_message` reading `invalid answer: want approve or decline` if `answer` is neither.
 * An `error_message` reading `invalid as: want node or user` if `as` is neither, nor empty.
 * An `error_message` reading `swarm state holds no request with this id` if `id` names no stored request.

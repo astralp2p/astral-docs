@@ -10,7 +10,7 @@ they touch a token.
 
 It is allowed for the node's user and for the node, and for the node's
 [manager](../../sys/README.md#manager) when the query originates on this node. A query over a
-link or from an MCP agent does not pass the manager. No other identity holds it, an app this node
+link does not pass the manager. No other identity holds it, an app this node
 hosts included.
 
 ## Fields
