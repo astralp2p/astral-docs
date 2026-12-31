@@ -20,7 +20,8 @@ approve action of the request's kind, as for an approval. A decline of this node
 ends its automatic answer to the request, and a decline of the swarm user ends
 the automatic answer of every node.
 
-SwarmState admits a decline whose issuer is the user or a member of the swarm.
+SwarmState admits a decline once it holds the request that `RequestID` names, and
+only when the issuer is the user or a member of the swarm.
 
 ## Fields
 

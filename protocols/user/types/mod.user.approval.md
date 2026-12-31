@@ -30,9 +30,9 @@ names, this node's or the user's. It signs none
 for an expel request, which the user's
 [`mod.user.signed_expulsion`](mod.user.signed_expulsion.md) answers.
 
-SwarmState admits an approval whose issuer is the user or a member of the
-swarm. Whether the issuer had the power to approve is checked when the approval
-is read, not when it is admitted.
+SwarmState admits an approval once it holds the request that `RequestID` names,
+and only when the issuer is the user or a member of the swarm. Whether the
+issuer had the power to approve is checked when the approval is read, not when it is admitted.
 
 ## Fields
 
