@@ -146,7 +146,9 @@ of them answers for, and from no other.
   grants nothing.
 * A walk stops at a party that is vetoed, and at a contract that has expired.
   The expiry of a chain is the earliest expiry in it, and so expelling or
-  expiring a party ends everything that passes through it.
+  expiring a party ends everything that rests on it. A contract further down the chain still grants
+  what the external authority allows its own issuer: an app whose approver is expelled keeps an action
+  while the external authority allows it to the app's host.
 
 An authorizer tests only what its own module knows. A module registers its authorizers when
 it loads, and the auth module collects them. A type with no authorizer is refused unless the
@@ -183,11 +185,13 @@ module answers, such as `mod.messaging.send_message_action`, are decided by it.
   actor is the issuer.
 * The node asks all authorizers of a hop at the same time, and one yes is enough. The first yes ends
   the wait. An error, a timeout or another answer is a no.
-* A walk that finds no yes asks one hop after another, so a chain of N contracts can take N+1
-  timeouts. A walk does not repeat a question that was refused.
-* An identity that is an `astral://` authority is never asked about itself.
-* The node asks it nothing about the clauses of a contract request when it decides whether an approver
-  roots them ([App grants](#app-grants)).
+* A walk that finds no yes asks one question after another, each for up to its timeout. It asks once
+  about each issuer, and once more for each different set of constraints that leads to it. It puts at
+  most 32 questions that are refused about issuers, and then asks about the actor alone.
+* An `astral://` authority is not asked while it is itself the actor or an issuer the walk passed, so
+  no authority approves itself, not by a yes about another identity either.
+* The node asks it nothing, about a role either, when it decides whether an approver roots the clauses
+  of a contract request ([App grants](#app-grants)).
 
 The question is the action itself, with the identity of the hop as its `ActorID`. When clauses of an
 [action of an app](#actions-of-an-app) on the way carry constraints, the question is a
@@ -324,7 +328,7 @@ root](#chain-roots) also answer for the issuer of a contract. An
 |-------------|-----------|------------------------|-----------|
 | [`mod.auth.manage_authorizer_action`](types/mod.auth.manage_authorizer_action.md) | `Action`, `TargetID` | set, add, list and remove external authorizers. `TargetID` is the actor an authorizer answers for; nil is every actor | user, node, sys manager (local) |
 | [`mod.auth.ask_authorization_action`](types/mod.auth.ask_authorization_action.md) | — | ask the node with [`auth.authorize`](ops/auth.authorize.md) whether an identity may take an action | user, node, hosted identity |
-| [`mod.crypto.register_signer_action`](../crypto/types/mod.crypto.register_signer_action.md) | `Key` | claim a key on a [`crypto.register_signer`](../crypto/ops/crypto.register_signer.md) binding | user; sys manager while the node is unclaimed. The node is refused. No chain root answers it, so no contract grants it |
+| [`mod.crypto.register_signer_action`](../crypto/types/mod.crypto.register_signer_action.md) | `Key` | claim a key on a [`crypto.register_signer`](../crypto/ops/crypto.register_signer.md) binding | user; sys manager while the node is unclaimed. The node is refused. No chain root answers it, so a contract grants only what the external authority allows its issuer |
 | [`mod.auth.use_gateway_action`](types/mod.auth.use_gateway_action.md) | | use the node's gateway service | every actor while the gateway is enabled |
 | [`mod.shell.open_shell_action`](../shell/types/mod.shell.open_shell_action.md) | | open a shell session that reaches every op | user, node |
 | [`mod.shell.sudo_action`](../shell/types/mod.shell.sudo_action.md) | `AsID` | act as `AsID`: shell with `as`, sign with its key, sign a contract as issuer or subject | `AsID` itself; sys manager (local) when `AsID` is the node |
@@ -389,7 +393,7 @@ root](#chain-roots) also answer for the issuer of a contract. An
 | [`mod.apphost.hold_object_action`](../apphost/types/mod.apphost.hold_object_action.md) | `ObjectID` | pin an object against removal | user, node; no app |
 | [`mod.apphost.approve_app_registration_action`](../apphost/types/mod.apphost.approve_app_registration_action.md) | `RequestID` | approve an app registration request, so the host mints the app. Asked of the signer | swarm manager; the node for a request it filed while `register_auto_approve` is on |
 | [`mod.services.advertise_service_action`](../services/types/mod.services.advertise_service_action.md) | `Service` | advertise itself as a provider of a service | user, hosted identity |
-| [`mod.services.discover_service_action`](../services/types/mod.services.discover_service_action.md) | `Service`, `NodeID` | see service offerings that are not open | user, swarm manager. No chain root answers it, so no contract grants it |
+| [`mod.services.discover_service_action`](../services/types/mod.services.discover_service_action.md) | `Service`, `NodeID` | see service offerings that are not open | user, swarm manager. No chain root answers it, so a contract grants only what the external authority allows its issuer |
 | [`mod.messaging.see_mailbox_action`](../messaging/types/mod.messaging.see_mailbox_action.md) | `MailboxID` | read the record of one mailbox | user, node, swarm manager; the op refuses a query over a link and a query from an MCP agent |
 | [`mod.messaging.manage_mailbox_action`](../messaging/types/mod.messaging.manage_mailbox_action.md) | `MailboxID` | create and delete mailboxes | user, node, sys manager (local) |
 | [`mod.messaging.send_message_action`](../messaging/types/mod.messaging.send_message_action.md) | `ToID` | send a message to another participant. Asked of the sender | external authority only |

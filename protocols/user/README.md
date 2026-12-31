@@ -320,6 +320,10 @@ node keeps the same set whatever order the entries arrive in.
 * A contract with a `mod.apphost.hosted_identity_role` clause is rejected when
   its subject is the user. Any other contract rests on its issuer or its
   subject, the user or a member.
+* A contract with an invalid clause is rejected. A contract that is no Membership and whose only fault
+  is a clause or a constraint of a type the node does not know is admitted by the rule above, since an
+  app may register the type later ([auth, Kinds of type](../auth/README.md#kinds-of-type)). It grants
+  nothing on a node that does not know the type.
 * An expulsion rests on the user key as its issuer, and its subject is not the
   user.
 * An app request rests on the app's registration contract: a
