@@ -1,8 +1,8 @@
 # mod.objects.register_blueprint_action
 
-A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to register a blueprint. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)). [`objects.register_blueprint`](../ops/objects.register_blueprint.md) submits it, once.
+A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to register a blueprint. No chain root answers it, so a contract that names it grants only what the [external authority](../../auth/README.md#authority) allows its issuer ([auth, Chain roots](../../auth/README.md#chain-roots)). [`objects.register_blueprint`](../ops/objects.register_blueprint.md) submits it, once.
 
-The action is allowed for the node's user, the node and a holder of the [hosted identity](../../apphost/types/mod.apphost.hosted_identity_role.md) role: an app the node hosts, through its hosting contract, and every swarm member. A clause never names it, so a contract grants it to nobody.
+The action is allowed for the node's user, the node and a holder of the [hosted identity](../../apphost/types/mod.apphost.hosted_identity_role.md) role: an app the node hosts, through its hosting contract, and every swarm member.
 
 ## Fields
 

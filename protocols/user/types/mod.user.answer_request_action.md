@@ -3,7 +3,7 @@
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission
 for the actor to call [`user.answer_request`](../ops/user.answer_request.md):
 to answer a request in SwarmState with a key of this node, its own or the
-user's. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
+user's. No chain root answers it, so a contract that names it grants only what the [external authority](../../auth/README.md#authority) allows its issuer ([auth, Chain roots](../../auth/README.md#chain-roots)).
 
 [`user.answer_request`](../ops/user.answer_request.md) asks for it for the
 caller. Its authorizers pass the swarm user, this node and the node's

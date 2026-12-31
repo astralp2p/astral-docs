@@ -14,10 +14,14 @@ of [Kinds of type](#kinds-of-type) before it signs. The node indexes every
 validly signed `mod.auth.signed_contract` in its local repository itself; no
 operation indexes a contract on request.
 
-An external authorizer is assigned with [`auth.set_authorizer`](ops/auth.set_authorizer.md),
+[`auth.authorize`](ops/auth.authorize.md) answers whether an identity may take an action on this
+node, for the user, the node and the apps it hosts.
+
+An external authorizer is assigned with [`auth.set_authorizer`](ops/auth.set_authorizer.md), or
+beside others with [`auth.add_authorizer`](ops/auth.add_authorizer.md),
 listed with [`auth.list_authorizers`](ops/auth.list_authorizers.md) as
 [`mod.auth.authorizer_assignment`](types/mod.auth.authorizer_assignment.md) objects, and removed
-with [`auth.remove_authorizer`](ops/auth.remove_authorizer.md). All three ask
+with [`auth.remove_authorizer`](ops/auth.remove_authorizer.md). All four ask
 [`mod.auth.manage_authorizer_action`](types/mod.auth.manage_authorizer_action.md).
 
 ## Kinds of type
@@ -28,19 +32,40 @@ the question and the actor it is about. A type is a role or an action.
 | Kind | In a clause | Who passes it |
 |------|-------------|---------------|
 | Role | Yes, at `Delegation` 0 | An authorizer of its module, or a contract that names it |
-| Action | Yes | The authorizers of its module for the direct caller, or a contract whose walk reaches a [chain root](#chain-roots) |
+| Action | Yes | The authorizers of its module for the direct caller, the [external authority](#external-authority), or a contract whose walk reaches a [chain root](#chain-roots) or an issuer the external authority allows |
 
 * A **role** is a state an identity holds. It names no object it acts on. An app never
   requests a role.
 * An **action** is asked by an operation and answered by authorizers. Every registered action
-  type may be a clause. A clause grants only when the walk reaches a chain root, so a clause for
-  an action that no chain root answers grants nothing.
+  type may be a clause. A clause grants only when the walk reaches a chain root, or an issuer that
+  the external authority allows the action.
 
-A clause that names a type the node does not know, a bare
-[`mod.auth.role_check`](types/mod.auth.role_check.md), or a role at a `Delegation` above 0 is refused when a
+A clause that names a bare
+[`mod.auth.role_check`](types/mod.auth.role_check.md), a type that is neither a role nor an action, or a role at a `Delegation` above 0 is refused when a
 contract is validated, when it is indexed and when [`auth.sign_contract`](ops/auth.sign_contract.md)
 is asked to sign it. An app's contract request refuses every role. A clause that carries
 constraints its type does not evaluate is refused too ([Constraints](#constraints)).
+
+A contract with a clause of a type the node does not know, or with a constraint of such a type, is
+indexed and grants nothing. It counts once an app registers the type.
+[`auth.sign_contract`](ops/auth.sign_contract.md) refuses to sign one until then.
+
+### Actions of an app
+
+An app defines an action of its own by registering a blueprint that has a field named `Check` of type
+[`mod.auth.check`](types/mod.auth.check.md)
+([`objects.register_blueprint`](../objects/ops/objects.register_blueprint.md)).
+
+* The node has no authorizer for such an action. The [external authority](#external-authority)
+  assigned to its type decides it, for the caller and for the issuers of contracts.
+* A type that has no such field is not an action, and the node refuses it. No app defines a role.
+* The app asks the node with [`auth.authorize`](ops/auth.authorize.md) whether an identity may take
+  the action.
+* A blueprint lives in the memory of the node. The app registers it again after the node restarts.
+* No contract request may ask for such an action
+  ([`apphost.request_contract`](../apphost/ops/apphost.request_contract.md)).
+* In JSON the check stands under the key `Check`. An action compiled into the node carries the fields
+  of the check directly in `Object`.
 
 ## Roles
 
@@ -73,7 +98,7 @@ within an optional limit. It asks the role through a
 | Swarm manager | `user.adopt_node_action`, never with `mod.user.swarm_manager_role` among its `Powers`<br>`user.approve_contract_request_action`, `apphost.approve_app_registration_action`<br>`services.discover_service_action`<br>`tree.read_action`, `dir.list_aliases_action`, `dir.apply_filters_action`, `log.listen_action`<br>`mcp.see_agent_action`, `messaging.see_mailbox_action`<br>`nodes.see_links_action`, `nodes.see_sessions_action`, `nat.see_holes_action`<br>`kcp.see_endpoint_ports_action`, `ip.see_addresses_action`, `nearby.see_nearby_action` |
 | Swarm trusted member, a chain root | `objects.read_object_action`, `objects.search_object_action`, `vfs.read_action` on any VFS |
 | Swarm member | `user.see_swarm_action`<br>`nodes.resolve_endpoints_action`, `nodes.migrate_session_action`<br>`nat.traverse_action`, `kcp.manage_endpoint_port_action` |
-| Hosted identity | `apphost.register_handler_action`, `services.advertise_service_action`<br>`objects.read_blueprint_action`, `objects.register_blueprint_action`<br>`objects.register_describer_action`, `objects.register_finder_action`, `objects.register_searcher_action`, `indexing.register_indexer_action`<br>asked directly by [`apphost.request_contract`](../apphost/ops/apphost.request_contract.md) and [`apphost.raise_app_request`](../apphost/ops/apphost.raise_app_request.md) |
+| Hosted identity | `apphost.register_handler_action`, `services.advertise_service_action`<br>`objects.read_blueprint_action`, `objects.register_blueprint_action`<br>`objects.register_describer_action`, `objects.register_finder_action`, `objects.register_searcher_action`, `indexing.register_indexer_action`<br>`auth.ask_authorization_action`<br>asked directly by [`apphost.request_contract`](../apphost/ops/apphost.request_contract.md) and [`apphost.raise_app_request`](../apphost/ops/apphost.raise_app_request.md) |
 | Hosted mailbox | asked directly by `messaging.send_message`, `messaging.list_messages`, `messaging.read_messages`, `messaging.wait` and `messaging.archive`, for the actor's own mailbox |
 | VFS owner, a chain root | `vfs.read_action` and `vfs.write_action` on each of the actor's own VFSes, whatever its name |
 
@@ -91,17 +116,17 @@ Each hop asks, in this order:
 * the authorizers registered for the type;
 * the contracts whose subject is the hop's identity, which continue the walk at
   the contract's issuer;
-* the external authority assigned to the type, for the direct caller only, and
-  never for a [reserved type](#reserved-types).
+* the [external authority](#external-authority) assigned to the type: for an action at every hop,
+  for a role at hop 0 only, and never for a [reserved type](#reserved-types).
 
 The walk counts the hops below the identity it asks: 0 for the actor of the question, 1 for the
 first issuer, and so on. Every authorizer sees that count. A question that an authorizer asks of a
 role, to answer an action, starts a new walk at 0. A row that binds to a local query tests the
 origin of the query that started the walk, so it holds at every hop of that walk.
 
-When the asked type is an action, only a [chain root](#chain-roots) answers for an issuer. A
-contract chain carries an action down to the actor from an issuer that a chain root answers for,
-and from no other.
+When the asked type is an action, only a [chain root](#chain-roots) or the external authority
+answers for an issuer. A contract chain carries an action down to the actor from an issuer that one
+of them answers for, and from no other.
 
 * The anonymous identity, the zero identity that `anyone` and the empty name resolve to, is
   refused. It is not a party.
@@ -117,14 +142,15 @@ and from no other.
   narrow along the walk.
 * A role clause has `Delegation` 0, so a role comes from the issuer's own authorizer, never
   from a chain. The rows of the role vouch for it at any hop, as they do for the actor.
-  An action asked of an issuer ends at a chain root, or the clause grants nothing.
+  An action asked of an issuer ends at a chain root or at the external authority, or the clause
+  grants nothing.
 * A walk stops at a party that is vetoed, and at a contract that has expired.
   The expiry of a chain is the earliest expiry in it, and so expelling or
   expiring a party ends everything that passes through it.
 
 An authorizer tests only what its own module knows. A module registers its authorizers when
 it loads, and the auth module collects them. A type with no authorizer is refused unless the
-external authority passes it for the direct caller; no contract passes it.
+external authority passes it for the actor, or for the issuer of a contract that leads to the actor.
 
 **Authorizers that ask a role.** The authorizer of a derived action asks the role that backs
 it, for the actor of the action. The authorizers of
@@ -141,13 +167,37 @@ issuer that holds the role, and the chain ends when the issuer loses it. The use
 action table marks them *local*. A query over a link and a query from an MCP agent never
 pass them.
 
-**External authority.** An external authorizer is assigned to one action type, for one actor
+### External authority
+
+The external authority of a type is every external authorizer assigned to it, for one actor
 or for every actor
-([`mod.auth.manage_authorizer_action`](types/mod.auth.manage_authorizer_action.md)). It is asked
-last, and for the direct caller only: it answers no issuer of a contract for an action, because it
-is not a chain root. A role question that a chain-root row asks about an issuer is a fresh walk, and
-there the authority assigned to that role is asked. Actions that no module answers, such as `mod.messaging.send_message_action`, are decided by
-it alone.
+([`mod.auth.manage_authorizer_action`](types/mod.auth.manage_authorizer_action.md)). Actions that no
+module answers, such as `mod.messaging.send_message_action`, are decided by it.
+
+* It is asked last at each hop, about the identity of that hop.
+* A yes about an identity also lets that identity lend the action by contract. The authority does not
+  learn who the actor of the walk is.
+* It answers a role for the actor of the question alone. A role question that a row asks about an
+  issuer is a fresh walk, and there the authority assigned to that role is asked.
+* Assignments for one actor replace the assignments for every actor, for that actor. At a hop that
+  actor is the issuer.
+* The node asks all authorizers of a hop at the same time, and one yes is enough. The first yes ends
+  the wait. An error, a timeout or another answer is a no.
+* A walk that finds no yes asks one hop after another, so a chain of N contracts can take N+1
+  timeouts. A walk does not repeat a question that was refused.
+* An identity that is an `astral://` authority is never asked about itself.
+* The node asks it nothing about the clauses of a contract request when it decides whether an approver
+  roots them ([App grants](#app-grants)).
+
+The question is the action itself, with the identity of the hop as its `ActorID`. When clauses of an
+[action of an app](#actions-of-an-app) on the way carry constraints, the question is a
+[`mod.auth.constrained_action`](types/mod.auth.constrained_action.md) that holds the action and those
+constraints. An authorizer allows it only when it accepts every constraint, and refuses a question of
+a type it does not know. The posted JSON names the type in `Type`.
+
+An authorizer answers from its own rules. One that calls [`auth.authorize`](ops/auth.authorize.md)
+about the same action to find its answer makes the node ask it again, until the timeout ends the
+question.
 
 ### Reserved types
 
@@ -170,7 +220,7 @@ it, and it is never asked.
 ### Chain roots
 
 A chain root answers for a contract's issuer when the asked type is an action. Two roles and one
-row are chain roots, and every other row answers for the direct caller alone:
+row are chain roots. Every other row answers for the direct caller alone:
 
 * A `Func` row, such as the user, the node and the sys manager, answers an action at hop 0 only.
   It answers a role at any hop.
@@ -179,7 +229,8 @@ row are chain roots, and every other row answers for the direct caller alone:
 * A row that asks a role, which passes an actor that holds the role within an optional limit,
   answers an action at hop 1 or more only when the role is a chain root. The limit runs first, and
   the role is asked about the issuer. Such a row answers a role at any hop.
-* The external authority answers for the direct caller only. It is not a chain root.
+* The external authority answers an action at any hop, and is not called a chain root: which issuers
+  it answers for is its own rule ([External authority](#external-authority)).
 
 | Chain root | Roots | Held by |
 |------------|-------|---------|
@@ -190,13 +241,15 @@ row are chain roots, and every other row answers for the direct caller alone:
 The swarm manager role is not a chain root: a manager's rows pass its own actions and no
 contract passes them on. The user may root a contract for an object read or a VFS read,
 through the trusted member role, and for a write of any VFS, through its own row. A VFS owner may lend
-a read or a write of its own VFSes. Nobody roots a contract for any other action. The other rows of
+a read or a write of its own VFSes. For any other action a contract grants only what the external
+authority allows its issuer. The other rows of
 the user, and those of the node, the sys manager, a swarm manager, a hosted identity and a swarm
 member, answer for the direct caller alone. A clause for `mod.crypto.register_signer_action`,
 for `mod.services.discover_service_action`, for `mod.user.adopt_node_action` or for
-`mod.tree.write_action` therefore grants nothing. A clause for `mod.vfs.write_action` grants nothing
-when its chain of contracts reaches neither the user nor the owner of the VFS. Such a clause may
-stand in a contract, and it has no effect.
+`mod.tree.write_action` therefore grants nothing while no external authority is assigned to the type,
+and one for a [reserved type](#reserved-types) grants nothing ever. A clause for `mod.vfs.write_action` grants nothing
+when its chain of contracts reaches neither the user, nor the owner of the VFS, nor an issuer the
+external authority allows. Such a clause may stand in a contract, and it has no effect.
 
 Role contracts need no chain root: a swarm Membership, a promotion, an app's hosting contract and
 a mailbox's hosting contract carry a role at `Delegation` 0, and the issuer's own rows for the role
@@ -226,14 +279,15 @@ app's host, whose clauses are the requested clauses, each with a `Delegation` of
 host's to the app. The walk from the app passes the host, then the approver, then the
 approver's own issuers until a chain root answers, so the host is in
 every chain ([user, App grants](../user/README.md#app-grants)). The approver must root every
-clause itself: a clause that no chain root answers for the approver is never approved. The approver is the node that
+clause itself: a clause that no chain root answers for the approver is never approved, and a yes of
+the external authority does not count. The approver is the node that
 answers with its own key, or the user when the answer is `as=user`
 ([`user.answer_request`](../user/ops/user.answer_request.md)): the contract's issuer is then
 the user.
 
 ## Constraints
 
-Only three action types evaluate a clause's `Constraints` bundle:
+Only three of the action types compiled into the node evaluate a clause's `Constraints` bundle:
 
 * `mod.vfs.read_action` and `mod.vfs.write_action` read a bundle of `identity` and
   [`mod.vfs.ref`](../vfs/types/mod.vfs.ref.md) objects. An `identity` covers every VFS of that
@@ -242,8 +296,15 @@ Only three action types evaluate a clause's `Constraints` bundle:
 * `mod.services.discover_service_action` reads exactly one
   [`mod.services.discovery_scope`](../services/types/mod.services.discovery_scope.md).
 
-Every other action takes no constraints, and so does a role clause. A clause that carries
-constraints its type does not evaluate is refused rather than granted in full.
+Every other action compiled into the node takes no constraints, and so does a role clause. A clause
+that carries constraints its type does not evaluate is refused rather than granted in full.
+
+A clause for an [action of an app](#actions-of-an-app) may carry constraints of any type the node
+knows. The node carries them and the external authority judges them: the node collects the bundles
+of every clause on the way and sends them with the question
+([`mod.auth.constrained_action`](types/mod.auth.constrained_action.md)). A clause with a constraint
+of a type the node does not know grants nothing, whatever action it names. The node keeps the bytes
+of that constraint, so the signatures of the contract still verify, but it has no JSON form for it.
 
 ## Actions
 
@@ -253,13 +314,16 @@ type, its arguments and who passes it. *User* is the node's user, *node* is the 
 those of [Roles](#roles); a role is also passed by the roles that answer for it. *Local* marks
 a query that originates on this node; it binds only to the identity written right before it.
 Every row of *Passed by* answers for the direct caller. Only the entries that name a [chain
-root](#chain-roots) also answer for the issuer of a contract.
+root](#chain-roots) also answer for the issuer of a contract. An
+[external authority](#external-authority) may pass every action that is not
+[reserved](#reserved-types), for both.
 
 ### auth, shell, crypto
 
 | Object type | Arguments | Allows the identity to | Passed by |
 |-------------|-----------|------------------------|-----------|
-| [`mod.auth.manage_authorizer_action`](types/mod.auth.manage_authorizer_action.md) | `Action`, `TargetID` | set, list and remove external authorizers. `TargetID` is the actor an authorizer answers for; nil is every actor | user, node, sys manager (local) |
+| [`mod.auth.manage_authorizer_action`](types/mod.auth.manage_authorizer_action.md) | `Action`, `TargetID` | set, add, list and remove external authorizers. `TargetID` is the actor an authorizer answers for; nil is every actor | user, node, sys manager (local) |
+| [`mod.auth.ask_authorization_action`](types/mod.auth.ask_authorization_action.md) | — | ask the node with [`auth.authorize`](ops/auth.authorize.md) whether an identity may take an action | user, node, hosted identity |
 | [`mod.crypto.register_signer_action`](../crypto/types/mod.crypto.register_signer_action.md) | `Key` | claim a key on a [`crypto.register_signer`](../crypto/ops/crypto.register_signer.md) binding | user; sys manager while the node is unclaimed. The node is refused. No chain root answers it, so no contract grants it |
 | [`mod.auth.use_gateway_action`](types/mod.auth.use_gateway_action.md) | | use the node's gateway service | every actor while the gateway is enabled |
 | [`mod.shell.open_shell_action`](../shell/types/mod.shell.open_shell_action.md) | | open a shell session that reaches every op | user, node |

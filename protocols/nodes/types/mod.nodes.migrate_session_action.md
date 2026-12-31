@@ -1,7 +1,7 @@
 # mod.nodes.migrate_session_action
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to
-answer a session migration that its peer started. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
+answer a session migration that its peer started. No chain root answers it, so a contract that names it grants only what the [external authority](../../auth/README.md#authority) allows its issuer ([auth, Chain roots](../../auth/README.md#chain-roots)).
 
 [`nodes.migrate_session`](../ops/nodes.migrate_session.md) submits it, once, for its caller when it runs without `start`.
 

@@ -1,7 +1,7 @@
 # mod.dir.list_aliases_action
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to
-read the whole alias map. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
+read the whole alias map. No chain root answers it, so a contract that names it grants only what the [external authority](../../auth/README.md#authority) allows its issuer ([auth, Chain roots](../../auth/README.md#chain-roots)).
 [`dir.alias_map`](../ops/dir.alias_map.md) submits it, once, before it reads the alias map.
 
 The action is allowed for the node's user, the node, and a holder of the

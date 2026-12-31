@@ -1,7 +1,7 @@
 # mod.tcp.manage_listener_action
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to
-open and close ephemeral TCP listeners. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
+open and close ephemeral TCP listeners. No chain root answers it, so a contract that names it grants only what the [external authority](../../auth/README.md#authority) allows its issuer ([auth, Chain roots](../../auth/README.md#chain-roots)).
 
 [`tcp.new_ephemeral_listener`](../ops/tcp.new_ephemeral_listener.md) and [`tcp.close_ephemeral_listener`](../ops/tcp.close_ephemeral_listener.md) submit it, once, for their caller.
 

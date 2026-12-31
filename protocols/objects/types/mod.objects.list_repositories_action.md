@@ -1,6 +1,6 @@
 # mod.objects.list_repositories_action
 
-A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to list the repositories of the node. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)). [`objects.repositories`](../ops/objects.repositories.md) submits it, once.
+A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to list the repositories of the node. No chain root answers it, so a contract that names it grants only what the [external authority](../../auth/README.md#authority) allows its issuer ([auth, Chain roots](../../auth/README.md#chain-roots)). [`objects.repositories`](../ops/objects.repositories.md) submits it, once.
 
 The action is allowed for the node's user and the node. No role backs it. Any other identity is refused unless an external authority allows it.
 

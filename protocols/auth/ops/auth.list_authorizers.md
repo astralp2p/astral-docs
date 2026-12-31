@@ -1,6 +1,6 @@
 # auth.list_authorizers
 
-List the external authorizers assigned to action types. The operation sends one [`mod.auth.authorizer_assignment`](../types/mod.auth.authorizer_assignment.md) for each, then an `eos`. The list holds the assignments set with [`auth.set_authorizer`](auth.set_authorizer.md) and those named in `auth.yaml`.
+List the external authorizers assigned to action types. The operation sends one [`mod.auth.authorizer_assignment`](../types/mod.auth.authorizer_assignment.md) for each, then an `eos`. The list holds the assignments set with [`auth.set_authorizer`](auth.set_authorizer.md) and [`auth.add_authorizer`](auth.add_authorizer.md), and those named in `auth.yaml`.
 
 A saved assignment for a [reserved type](../README.md#reserved-types) is listed, and the node never asks its authorizer.
 

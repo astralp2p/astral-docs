@@ -4,7 +4,7 @@ A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission f
 
 `VFSID` and `Name` name the VFS the operation acts on. `VFSID` is nil and `Name` is empty for an operation over the whole set of VFSes. `vfs.set_quota` sets `VFSID` and leaves `Name` empty, because it sets the limits of one identity, which cover every VFS of that identity. A clause for this action takes no constraints, so a [`mod.vfs.ref`](mod.vfs.ref.md) does not narrow it. A query that arrives from the network and needs this action is answered `not permitted` whatever the caller holds.
 
-The node's user, the node and the node's [manager](../../sys/README.md#manager) hold this action. On a node without a user, the node and the manager hold it. The manager holds it in every node state, on this node alone. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
+The node's user, the node and the node's [manager](../../sys/README.md#manager) hold this action. On a node without a user, the node and the manager hold it. The manager holds it in every node state, on this node alone. No chain root answers it, so a contract that names it grants only what the [external authority](../../auth/README.md#authority) allows its issuer ([auth, Chain roots](../../auth/README.md#chain-roots)).
 
 ## Fields
 

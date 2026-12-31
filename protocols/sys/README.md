@@ -62,8 +62,8 @@ The manager:
   [`mod.vfs.write_action`](../vfs/types/mod.vfs.write_action.md) by this rule,
   and the apphost [gate](../apphost/README.md#gate) admits the `vfs` operations
   only in the states whose list names them, by default `claimed` alone. The read is the
-  manager's own: a contract that the manager issues for `mod.vfs.read_action` grants nothing, as
-  the manager's row answers for the direct caller alone;
+  manager's own: a contract that the manager issues for `mod.vfs.read_action` grants nothing by this
+  rule, as the manager's row answers for the direct caller alone;
 * holds, *local*, [`mod.apphost.manage_token_action`](../apphost/types/mod.apphost.manage_token_action.md),
   [`mod.apphost.manage_handler_action`](../apphost/types/mod.apphost.manage_handler_action.md) and
   [`mod.apphost.cancel_query_action`](../apphost/types/mod.apphost.cancel_query_action.md), so it

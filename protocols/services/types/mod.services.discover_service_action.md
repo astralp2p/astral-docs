@@ -2,7 +2,9 @@
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) authorizing one
 service on one contributing node. No [chain root](../../auth/README.md#chain-roots) answers it, so
-no contract grants it, and no approver passes a request for it.
+a contract that names it grants only what the
+[external authority](../../auth/README.md#external-authority) allows its issuer, and no approver passes
+a request for it.
 [`services.discover`](../ops/services.discover.md) shows a holder every
 offering of the service on that node, private providers included. Without it,
 a swarm caller sees only open providers and other callers see nothing; see
@@ -16,8 +18,8 @@ object type allow nothing.
 
 The user identity holds the action for every service on every node. A
 [swarm manager](../../user/types/mod.user.swarm_manager_role.md) holds it for every service on
-every node, each for itself as the direct caller. No other identity holds it, and a contract does
-not give it: a clause for the action may stand in a contract, and it grants nothing.
+every node, each for itself as the direct caller. No other identity holds it unless the external
+authority allows it.
 
 [`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md) still refuses a
 discovery clause whose constraints do not hold exactly one scope naming a service, before it files

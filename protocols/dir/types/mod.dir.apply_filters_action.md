@@ -1,7 +1,7 @@
 # mod.dir.apply_filters_action
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to
-list identity filters and apply them. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
+list identity filters and apply them. No chain root answers it, so a contract that names it grants only what the [external authority](../../auth/README.md#authority) allows its issuer ([auth, Chain roots](../../auth/README.md#chain-roots)).
 [`dir.apply_filters`](../ops/dir.apply_filters.md) and [`dir.filters`](../ops/dir.filters.md) submit it, once, before they apply or list a filter.
 
 The action is allowed for the node's user, the node, and a holder of the

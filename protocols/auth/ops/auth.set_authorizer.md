@@ -1,8 +1,8 @@
 # auth.set_authorizer
 
-Assign an external authorizer to one action type, for every actor or for one actor. The node asks the authorizer last, after its modules and the contract chain, whenever it authorizes that action type ([auth, Authority](../README.md#authority)). The assignment is saved and applies to the next authorization.
+Assign one external authorizer to an action type, for every actor or for one actor. The node asks the authorizer last, after its modules and the contract chain, whenever it authorizes that action type ([auth, External authority](../README.md#external-authority)). An actor the authorizer allows may also lend the action by contract. The assignment is saved and applies to the next authorization.
 
-An assignment is keyed by `action` and `actor`. Setting a key that already has an assignment replaces it. An assignment with an `actor` answers for that actor alone and takes precedence over the assignment for the action without one. The assignment is saved at `/mod/auth/authorizers` and lives through a restart. An authorizer named in `auth.yaml` replaces the assignment of the same key at every start.
+The operation replaces every assignment of the same `action` and `actor`. [`auth.add_authorizer`](auth.add_authorizer.md) adds one beside them. Assignments with an `actor` answer for that actor alone and take precedence over the assignments for the action without one. The assignment is saved at `/mod/auth/authorizers` and lives through a restart. The authorizers that `auth.yaml` names for an action replace every saved assignment of the same key at every start.
 
 An `astral://` endpoint whose authority is the `actor` is refused: an authority asked whether it may act would approve itself. The node does not check that `action` names a known type.
 
@@ -21,7 +21,7 @@ Asks [`mod.auth.manage_authorizer_action`](../types/mod.auth.manage_authorizer_a
 ## Arguments
 
 * action (string8, required) – Object type of the action the authorizer answers for, e.g. `mod.messaging.send_message_action`.
-* endpoint (string8, required) – Where the question goes. `http://` or `https://` posts the action as JSON and reads `{"allow": <bool>}` back. `astral://<identity-or-alias>:<op>` sends the action as a query to that identity. Any other scheme is refused.
+* endpoint (string8, required) – Where the question goes. `http://` or `https://` posts the action as JSON and reads `{"allow": <bool>}` back. `astral://<identity-or-alias>:<op>` opens a query to that identity, sends the action and reads `ack` as a yes. Any other scheme is refused.
 * actor (string8) – Identity, as a hex public key or a name, the assignment answers for. Omitted or empty makes it answer for every actor.
 * timeout (duration) – Bound on one question. Defaults to 250ms; a zero takes the default.
 * token (string8) – Bearer token the node sends to an `http://` or `https://` endpoint. An `astral://` endpoint needs none: the query carries the node's identity. A token file or variable is set only in `auth.yaml`.

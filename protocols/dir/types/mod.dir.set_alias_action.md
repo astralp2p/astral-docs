@@ -1,7 +1,7 @@
 # mod.dir.set_alias_action
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to
-set an alias, and remove one. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
+set an alias, and remove one. No chain root answers it, so a contract that names it grants only what the [external authority](../../auth/README.md#authority) allows its issuer ([auth, Chain roots](../../auth/README.md#chain-roots)).
 [`dir.set_alias`](../ops/dir.set_alias.md) submits it, once, before it writes an alias.
 
 The action is allowed for the node's user, the node, and the node's

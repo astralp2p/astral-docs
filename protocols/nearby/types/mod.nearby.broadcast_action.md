@@ -1,7 +1,7 @@
 # mod.nearby.broadcast_action
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to
-make this node broadcast its presence and scan for nearby nodes. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
+make this node broadcast its presence and scan for nearby nodes. No chain root answers it, so a contract that names it grants only what the [external authority](../../auth/README.md#authority) allows its issuer ([auth, Chain roots](../../auth/README.md#chain-roots)).
 
 [`nearby.broadcast`](../ops/nearby.broadcast.md) and [`nearby.scan`](../ops/nearby.scan.md) submit it, once, for their caller.
 

@@ -1,7 +1,7 @@
 # mod.apphost.cancel_query_action
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to
-cancel a query that another identity launched. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
+cancel a query that another identity launched. No chain root answers it, so a contract that names it grants only what the [external authority](../../auth/README.md#authority) allows its issuer ([auth, Chain roots](../../auth/README.md#chain-roots)).
 
 [`apphost.cancel`](../ops/apphost.cancel.md) asks it for the session's authenticated identity
 when the session does not own the query. A session cancels the queries it launched without it.
