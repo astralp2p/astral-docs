@@ -97,8 +97,8 @@ through the approver's issuers to the chain root that
 allows the action ([user, App grants](../user/README.md#app-grants)). The host
 never signs for a request another node filed.
 
-A call for an [action of an app](../auth/README.md#actions-of-an-app) files no request. The host signs
-the contract itself
+A call for an [action of an app](../auth/README.md#actions-of-an-app) files no request. A host that
+is a swarm trusted member or a swarm manager signs the contract itself, and any other host refuses
 ([`apphost.request_contract`](ops/apphost.request_contract.md#actions-of-an-app)).
 
 A registration asks for no clauses. [`apphost.register`](ops/apphost.register.md)

@@ -17,7 +17,7 @@ channel until an `eos`. Each clause carries its constraints. The operation sets 
 
 ## Actions of an app
 
-The node issues the contract itself, to any app it hosts. It files no request, and asks neither an approver nor the [external authority](../../auth/README.md#external-authority) of the action. The contract lends what that authority allows this node: each node that uses the contract asks its own authority about this node, with the constraints of the clause.
+A node that holds the [swarm trusted member](../../user/types/mod.user.swarm_trusted_member_role.md) role, which a [swarm manager](../../user/types/mod.user.swarm_manager_role.md) holds too, issues the contract itself, to any app it hosts. Any other node answers `not permitted`. The node files no request, and asks neither an approver nor the [external authority](../../auth/README.md#external-authority) of the action. The contract lends what that authority allows this node: each node that uses the contract asks its own authority about this node, with the constraints of the clause.
 
 The operation answers a live contract it issued to the app earlier with the same set of clauses, in any order, that has more than 1 day left. Otherwise it signs a new one, valid for 7 days, as this node and as the app, and adds it to SwarmState. The contract names no `RequestID`.
 
@@ -40,7 +40,7 @@ After filing, the operation sends the request's entry ID and waits while the cal
 
 ## Authorization
 
-Asks [`mod.apphost.hosted_identity_role`](../types/mod.apphost.hosted_identity_role.md)`{}` before it reads the clauses. If no row passes, it returns `error_message` `not permitted`. For actions of the node, after it checks the clauses, asks [`mod.user.swarm_manager_role`](../../user/types/mod.user.swarm_manager_role.md)`{}` for this node, before it answers a live link without its parent link. If no row passes, it answers a live link only when its parent link is active too, and files a request otherwise. The operation answers a query of origin `network` with `origin not allowed: network`. A query from a web page, one that carries a web origin, is answered `origin not allowed: <origin>`: a contract request records no origin, so its approver cannot tell a page from the app. The node identity, which a local query that carries no identity runs as, is answered `not permitted`.
+Asks [`mod.apphost.hosted_identity_role`](../types/mod.apphost.hosted_identity_role.md)`{}` before it reads the clauses. If no row passes, it returns `error_message` `not permitted`. For actions of apps, after it checks the clauses, asks [`mod.user.swarm_trusted_member_role`](../../user/types/mod.user.swarm_trusted_member_role.md)`{}` for this node. If no row passes, it returns `error_message` `not permitted`. For actions of the node, after it checks the clauses, asks [`mod.user.swarm_manager_role`](../../user/types/mod.user.swarm_manager_role.md)`{}` for this node, before it answers a live link without its parent link. If no row passes, it answers a live link only when its parent link is active too, and files a request otherwise. The operation answers a query of origin `network` with `origin not allowed: network`. A query from a web page, one that carries a web origin, is answered `origin not allowed: <origin>`: a contract request records no origin, so its approver cannot tell a page from the app. The node identity, which a local query that carries no identity runs as, is answered `not permitted`.
 
 **[`mod.apphost.hosted_identity_role`](../types/mod.apphost.hosted_identity_role.md)**
 
@@ -48,6 +48,15 @@ Asks [`mod.apphost.hosted_identity_role`](../types/mod.apphost.hosted_identity_r
 |--------|-------------|
 | apphost | `actor == Node` |
 | apphost | `actor` holds [`SwarmMemberRole`](../../user/types/mod.user.swarm_member_role.md) |
+
+A contract whose clause names the role passes its subject when the contract's issuer passes a row.
+
+**[`mod.user.swarm_trusted_member_role`](../../user/types/mod.user.swarm_trusted_member_role.md)**
+
+| Module | Who passes? |
+|--------|-------------|
+| user | `actor == LocalUser` |
+| user | `actor` holds [`SwarmManagerRole`](../../user/types/mod.user.swarm_manager_role.md) |
 
 A contract whose clause names the role passes its subject when the contract's issuer passes a row.
 
@@ -72,7 +81,7 @@ that closes before the `eos` arrives receives no answer, and nothing is filed.
 The operation returns one of:
 * An `error_message` object reading `origin not allowed: network` if the query
   arrived over a link, or `origin not allowed: <origin>` if it carries a web origin.
-* An `error_message` object reading `not permitted` if the caller does not hold the hosted identity role, or is the node identity.
+* An `error_message` object reading `not permitted` if the caller does not hold the hosted identity role, or is the node identity, or if it asks for an action of an app and this node does not hold the swarm trusted member role.
 * An `error_message` object reading `this node has no user` if this node has no user, or no user has claimed it.
 * An `error_message` object reading `unexpected object: <type>` if an input
   object is neither a `mod.auth.clause` nor an `eos`.

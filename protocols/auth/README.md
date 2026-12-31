@@ -288,7 +288,8 @@ answers with its own key, or the user when the answer is `as=user`
 the user.
 
 A grant of an [action of an app](#actions-of-an-app) is one contract, from the host to the app. The
-host issues it to any app it hosts, with no approver. SwarmState carries the contract to every node of
+host issues it to any app it hosts, with no approver, when the host holds the swarm trusted member role,
+which a swarm manager holds too ([Roles](#roles)). SwarmState carries the contract to every node of
 the swarm. On each node the contract grants the action while the
 [external authority](#external-authority) there allows the host to take it.
 
