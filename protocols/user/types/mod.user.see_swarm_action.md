@@ -10,7 +10,8 @@ One action gates every read op in the `user` protocol except `user.contract`,
 [`user.derive_identity`](../ops/user.derive_identity.md) — `user.info`,
 `user.list_siblings`, `user.swarm_status`, `user.list_expelled`,
 [`user.swarm_requests`](../ops/user.swarm_requests.md),
-[`user.follow_swarm_state`](../ops/user.follow_swarm_state.md), a read of the
+[`user.follow_swarm_state`](../ops/user.follow_swarm_state.md),
+[`user.read_swarm_state_entry`](../ops/user.read_swarm_state_entry.md), a read of the
 files of SwarmState ([user, SwarmState files](../README.md#swarmstate-files)) —
 and `apphost.hosts`. Between them they answer one question: who belongs to this
 swarm and what its state holds. [`user.contract`](../ops/user.contract.md) asks
