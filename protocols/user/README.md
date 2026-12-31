@@ -264,9 +264,8 @@ kind:
   see ([apphost, App requests](../apphost/README.md#app-requests)).
 * Any request may be closed by a decline.
 
-A decline is a trace and grants nothing: it ends the automatic answer of the node
-that signs it, and a decline of the user ends the automatic answer of every
-node. It does nothing else. It does not change the request's status and
+A decline is a trace and grants nothing. For an app registration it ends the automatic
+answer of the host when the host or the user signs it. It does nothing else. It does not change the request's status and
 does not end a `user.join` or an `apphost.request_contract` that waits for the
 request's result. It takes nothing back: a contract that both parties already
 signed keeps its authority, and a signed expulsion stays. A contract is taken
