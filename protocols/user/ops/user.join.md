@@ -29,7 +29,7 @@ The node refuses the query in these cases, in this order:
   The manager calls with its App token. The caller is checked before the
   origin: the invitation is the only network query the operation admits, so a
   caller that does not invite has no origin worth naming.
-* The query is no invitation, and its origin is `network`, `mcp` or any origin
+* The query is no invitation, and its origin is `network` or any origin
   other than local: answered with an `error_message` reading
   `origin not allowed: <origin>`.
 * The node has an active contract: answered with an `error_message` reading

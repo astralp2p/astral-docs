@@ -9,7 +9,7 @@ asks for it for the caller too, unless the query is an invitation from a carrier
 
 The action is passed for this node's own identity and for the node's
 [manager](../../sys/README.md#manager). The manager passes only for a query that originates on this node: a query
-over a link and a query from an MCP agent are refused for it. The operations refuse a query that is not local themselves. The user holds no claim of its own, since
+over a link is refused for it. The operations refuse a query that is not local themselves. The user holds no claim of its own, since
 the user is the identity the claim creates. A local caller that presents no identity is rewritten
 to the node's identity.
 

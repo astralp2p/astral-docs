@@ -8,8 +8,8 @@ stored. No chain root answers it, so a contract that names it grants only what t
 ask for it for the caller.
 
 The action is passed for the node's user and for the node's [manager](../../sys/README.md#manager),
-and only for a query that originates on this node: a query over a link and a query from an MCP agent
-are refused. The node's own identity is not passed: the words are the user's key.
+and only for a query that originates on this node: a query over a link
+is refused. The node's own identity is not passed: the words are the user's key.
 
 ## Fields
 

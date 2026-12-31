@@ -79,8 +79,6 @@ Contents:
   * [ether](protocols/ether/README.md) - LAN UDP broadcast for node presence and discovery
   * [inference](protocols/inference/README.md) - model inference: inventory via discovery, streamed completions
   * [lna](protocols/lna/README.md) - lightning network analytics
-  * [mcp](protocols/mcp/README.md) - AI agents, mail tools, and declared queries over MCP
-  * [messaging](protocols/messaging/README.md) - hosted mailboxes and mail between identities
   * [nat](protocols/nat/README.md) - NAT traversal via UDP hole punching
   * [nearby](protocols/nearby/README.md) - LAN discovery over ether: signed statuses, scans and the adoptable flag
   * [nodes](protocols/nodes/README.md) - encrypted links and multiplexed sessions between nodes
@@ -109,10 +107,6 @@ Contents:
     * [Object Discovery](topics/object-discovery.md) - how a node answers search, describe, and find by fanning out across registered providers
     * [External Providers](topics/external-providers.md) - how apps register as searchers, describers, and finders, and what they serve in return
     * [Services](topics/services.md) - how apps advertise services, how other apps discover them on the node and across the swarm, and who may
-    * [Messaging](topics/messaging.md) - mailbox use, replies, cursors, and configuration
-    * [Mailbox Hosting](topics/mailbox-hosting.md) - the hosting contract a node issues, access, expiry, and deletion
-    * [Message Delivery](topics/message-delivery.md) - routing, delivery results, and receipts
-    * [MCP Endpoint](topics/mcp-endpoint.md) - authentication, mail tools, declared queries, and configuration
   * Wire mechanics
     * [Binary Encoding](topics/binary-encoding.md) - default payload encoding: big-endian, two's complement, payload bytes only
     * [JSON Encoding](topics/json-encoding.md) - optional JSON container encoding for typed objects
