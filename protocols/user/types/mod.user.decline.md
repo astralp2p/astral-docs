@@ -16,9 +16,9 @@ party in its chain, or when it expires.
 
 [`user.answer_request`](../ops/user.answer_request.md) signs a decline with the
 key that `as` names, this node's or the user's, once auth allows the signer the
-approve action of the request's kind, as for an approval. A decline of this node
-ends its automatic answer to the request, and a decline of the swarm user ends
-the automatic answer of every node.
+approve action of the request's kind, as for an approval. For an app
+registration, a decline of the host or of the swarm user ends the automatic answer
+of the host.
 
 SwarmState admits a decline once it holds the request that `RequestID` names, and
 only when the issuer is the user or a member of the swarm.
