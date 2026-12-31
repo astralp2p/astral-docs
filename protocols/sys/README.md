@@ -75,7 +75,9 @@ The manager:
 * holds, *local*,
   [`mod.user.answer_request_action`](../user/types/mod.user.answer_request_action.md), so it may
   call [`user.answer_request`](../user/ops/user.answer_request.md), with `as` set to `node` or
-  `user`. The power that decides an answer is the signer's, not the manager's;
+  `user`. The power that decides an answer is the signer's, not the manager's: with `as=user`,
+  on a node that signs with the user key, it approves a request for
+  [`mod.vfs.write_action`](../vfs/types/mod.vfs.write_action.md) on any VFS;
 * holds, *local*, [`mod.user.claim_node_action`](../user/types/mod.user.claim_node_action.md) and
   [`mod.user.manage_mnemonic_action`](../user/types/mod.user.manage_mnemonic_action.md), and
   holds [`mod.user.file_expel_request_action`](../user/types/mod.user.file_expel_request_action.md),

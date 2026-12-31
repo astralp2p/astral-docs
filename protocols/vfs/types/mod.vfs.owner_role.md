@@ -13,7 +13,9 @@ A clause that lists the owner's identity lends every VFS of the owner, and a cla
 [`mod.vfs.ref`](mod.vfs.ref.md) lends only the VFS of that name.
 The role answers only when the issuer is the identity of the VFS the action names, its `VFSID`, so a
 contract from an owner grants nothing on another identity's VFS. No approval of an app's request passes through the role:
-the approver asks the action without a VFS, so the role never answers it.
+the approver asks the action without a VFS, so the role never answers it. The user alone
+approves a request for a write, through its own row for [`mod.vfs.write_action`](mod.vfs.write_action.md).
+The user or a swarm manager approves a request for a read.
 
 It is held by an identity that has at least one VFS on this node, by a holder of
 [`mod.apphost.hosted_identity_role`](../../apphost/types/mod.apphost.hosted_identity_role.md), which creates its

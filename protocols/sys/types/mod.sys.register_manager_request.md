@@ -10,10 +10,11 @@ node's manager.
 * ContractPermits ([]mod.auth.clause) – The clauses the app asks to hold in a
   signed node→manager contract, each with its constraints. A clause names an
   action ([auth, Kinds of type](../../auth/README.md#kinds-of-type)); a role is
-  refused. The node issues the contract. A clause grants only what a
+  refused. The node issues the contract. A clause grants what a
   [chain root](../../auth/README.md#chain-roots) of the node answers: its own VFSes, and, on a
-  claimed node, object reads, object searches and `mod.vfs.read_action` on any VFS. Send the list
-  empty. The field keeps its name `ContractPermits`.
+  claimed node, object reads, object searches and `mod.vfs.read_action` on any VFS.
+  A clause also grants what an active contract to the node carries with a `Delegation` of 1 or more.
+  Send the list empty. The field keeps its name `ContractPermits`.
 * Policies ([]mod.sys.policy_binding) – Removed. The field stays on the wire, and the node ignores it: it neither
   reads nor refuses a [`mod.sys.policy_binding`](mod.sys.policy_binding.md).
   Send an empty list.
