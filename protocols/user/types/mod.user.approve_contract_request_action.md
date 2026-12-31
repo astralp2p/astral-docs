@@ -2,7 +2,7 @@
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission
 for the actor to approve a
-[`mod.user.signed_contract_request`](mod.user.signed_contract_request.md). No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
+[`mod.user.signed_contract_request`](mod.user.signed_contract_request.md). No chain root answers it, so a contract that names it grants only what the [external authority](../../auth/README.md#authority) allows its issuer ([auth, Chain roots](../../auth/README.md#chain-roots)).
 
 [`user.answer_request`](../ops/user.answer_request.md) asks for it for the
 signer, the node or the user that `as` names, when it answers a contract

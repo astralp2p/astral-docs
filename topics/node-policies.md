@@ -75,8 +75,9 @@ treats:
   manager and any other identity hold no power over a join, and the manager
   holds none over a registration either: a role grants no answer. The
   manager may call the operation, and its answer is the signer's: `as=user`, or
-  `as=node` on a node that holds the role. No contract hands the right on: the
-  approve actions have no chain root.
+  `as=node` on a node that holds the role. The approve
+  actions have no chain root, so a contract hands the right on only from an identity that the
+  [external authority](../protocols/auth/README.md#external-authority) allows it.
 * Only the host approves an app registration on its own, with no
   `user.answer_request`: a request it filed, while [the switch](#the-switch) is
   on. No other node approves a registration on its own, whatever role it holds.

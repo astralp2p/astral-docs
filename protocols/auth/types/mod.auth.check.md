@@ -18,8 +18,12 @@ The auth module refuses every question whose `ActorID` is the anonymous identity
 identity that `anyone` and the empty name resolve to. The anonymous identity is not a party,
 so no authorizer, contract or external authority grants it a role or an action.
 
-In JSON the fields of the embedded check appear directly in the `Object` value of the
-concrete type, not under a `Check` key.
+In JSON the fields of the embedded check appear directly in the `Object` value of a
+concrete type compiled into the node, not under a `Check` key.
+
+A type that an app registers is an action when its blueprint has a field named `Check` of this type
+([auth, Actions of an app](../README.md#actions-of-an-app)). In JSON that check stands under the
+`Check` key. The binary encoding is the same as that of an embedded check in first place.
 
 ## Example
 

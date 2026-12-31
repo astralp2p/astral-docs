@@ -10,7 +10,8 @@
   expiry time and an optional `RequestID` of the request it answers.
 * A [`Clause`](clause.md) names a [`Role`](role.md) the `Subject` holds, or an action
   the `Subject` may take. A `Clause` for an action grants only when a
-  [chain root](../protocols/auth/README.md#chain-roots) answers it for the issuer.
+  [chain root](../protocols/auth/README.md#chain-roots) or the
+  [external authority](../protocols/auth/README.md#external-authority) answers it for the issuer.
 * A `Contract` grants an action when one of its `Clauses` matches that action. A `Contract`
   grants a role when one of its `Clauses` names that role.
 * A `Contract` carries no signatures on its own; once co-signed by both the `Issuer`

@@ -178,8 +178,9 @@ $ echo '{"Type":"mod.services.private_list","Object":{"Entries":[{"Service":"pla
 
 Only the user and a swarm manager hold
 [`mod.services.discover_service_action`](../protocols/services/types/mod.services.discover_service_action.md),
-each for itself as the direct caller. No contract grants it: no
-[chain root](../protocols/auth/README.md#chain-roots) answers it, so a clause for it grants nothing,
+each for itself as the direct caller. No
+[chain root](../protocols/auth/README.md#chain-roots) answers it, so a clause for it grants only what the
+[external authority](../protocols/auth/README.md#external-authority) allows its issuer,
 and the user and a swarm manager approve no request for it. An app sees an offering that is open
 when it is a swarm caller, and no private provider otherwise. A
 [`mod.services.discovery_scope`](../protocols/services/types/mod.services.discovery_scope.md)

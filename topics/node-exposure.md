@@ -117,7 +117,8 @@ to its user's swarm.
 answers only a holder of
 [`mod.nodes.resolve_endpoints_action`](../protocols/nodes/types/mod.nodes.resolve_endpoints_action.md):
 the user identity, the node itself, or a current node member of the swarm.
-No contract delegates the action to an outsider. A node pulls a peer's endpoints when the
+A contract delegates the action to an outsider only from an issuer that the
+[external authority](../protocols/auth/README.md#external-authority) allows it. A node pulls a peer's endpoints when the
 first link with the peer forms only when the peer is a member of its own
 swarm. A link with a node outside the swarm, such as a node of another user, a
 gateway the user never adopted or a hosting node, therefore stores no

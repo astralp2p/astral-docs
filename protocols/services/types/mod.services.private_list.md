@@ -3,8 +3,8 @@
 The node's list of providers made private by the user. An entry makes every
 binding it covers private, whatever the binding advertised. An entry never
 makes a binding open. Only a holder of
-[`mod.services.discover_service_action`](mod.services.discover_service_action.md), the user and a
-swarm manager, sees a private provider; no contract gives an app the action.
+[`mod.services.discover_service_action`](mod.services.discover_service_action.md), the user, a
+swarm manager and whom the [external authority](../../auth/README.md#external-authority) allows, sees a private provider.
 
 The list is stored in the node's tree at `/mod/services/private`. It is set
 and read with [`tree.set`](../../tree/ops/tree.set.md) and

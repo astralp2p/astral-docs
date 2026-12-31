@@ -11,12 +11,15 @@ No node records a node-local grant.
 A clause names one of two things, and nothing else:
 
 * a role, at `Delegation` 0, with no constraints;
-* an action of any registered type, such as `mod.vfs.read_action` or `mod.objects.read_object_action`
+* an action of any registered type, such as `mod.vfs.read_action`, `mod.objects.read_object_action`
+  or an [action of an app](../README.md#actions-of-an-app)
   ([auth, Kinds of type](../README.md#kinds-of-type)).
 
-A contract with any other clause, a type the node does not know among them, is refused when it is
-validated and when it is indexed. A clause for an action grants only when the walk reaches a
-[chain root](../README.md#chain-roots), so most actions a clause may name grant nothing.
+A contract with any other clause is refused when it is validated and when it is indexed. A contract
+with a clause or a constraint of a type the node does not know is indexed, and grants nothing until
+the type is registered. A clause for an action grants only when the walk reaches a
+[chain root](../README.md#chain-roots) or an issuer that the
+[external authority](../README.md#external-authority) allows.
 
 ## Fields
 
@@ -24,7 +27,10 @@ validated and when it is indexed. A clause for an action grants only when the wa
   (e.g. `mod.user.swarm_member_role`, `mod.vfs.read_action`).
 * Constraints (bundle) – Optional bundle of constraint objects. When the named action
   evaluates constraints, it reads this bundle to decide whether the clause applies. A role,
-  and an action that evaluates none, refuse a clause that carries a bundle.
+  and an action compiled into the node that evaluates none, refuse a clause that carries a bundle.
+  The external authority judges the bundle of an action of an app
+  ([auth, Constraints](../README.md#constraints)). A constraint of a type the node does not know has
+  no JSON form.
 * Delegation (uint8) – Bounds how many further hops a delegated authority
   chain may have below a link carrying this clause; `0` is non-delegable. A role clause
   has `0`. In a chain, each link's clause must allow the number of hops below it, and

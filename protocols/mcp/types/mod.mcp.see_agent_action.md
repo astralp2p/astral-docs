@@ -1,7 +1,7 @@
 # mod.mcp.see_agent_action
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to
-read one MCP agent's record. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)). [`mcp.agent`](../ops/mcp.agent.md) submits it, once, for the agent it names.
+read one MCP agent's record. No chain root answers it, so a contract that names it grants only what the [external authority](../../auth/README.md#authority) allows its issuer ([auth, Chain roots](../../auth/README.md#chain-roots)). [`mcp.agent`](../ops/mcp.agent.md) submits it, once, for the agent it names.
 
 The action grants the agent's metadata and no credential: the answer carries no token. It is
 allowed for the node's user, the node, and a holder of the

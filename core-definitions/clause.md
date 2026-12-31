@@ -9,7 +9,8 @@
   has `Delegation` `0`.
 * A `Role` or any registered action may be a `Clause`
   ([Kinds of type](../protocols/auth/README.md#kinds-of-type)). A `Clause` for an action grants
-  only when the walk reaches a chain root ([Chain roots](../protocols/auth/README.md#chain-roots)).
+  only when the walk reaches a chain root ([Chain roots](../protocols/auth/README.md#chain-roots))
+  or an issuer the [external authority](../protocols/auth/README.md#external-authority) allows.
 * Every role and action that takes constraints evaluates them to decide whether the `Clause` applies.
   A type that evaluates none refuses a clause that carries a `Constraints` bundle.
 * See the wire type [`mod.auth.clause`](../protocols/auth/types/mod.auth.clause.md).

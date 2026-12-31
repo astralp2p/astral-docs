@@ -36,13 +36,14 @@ for its own VFSes, among them its VFS `swarmstate`, which holds SwarmState, and,
 search and `mod.vfs.read_action` on any VFS. A `mod.vfs.write_action` clause that lists the node's
 identity lets the manager write every VFS of the node, and one that lists a
 [`mod.vfs.ref`](../../vfs/types/mod.vfs.ref.md) of the node lets it write that VFS alone. A clause also grants what an active contract to the node carries with a `Delegation` of 1 or more.
+It grants what the [external authority](../../auth/README.md#external-authority) allows the node, too.
 Every other clause is accepted and grants nothing. The manager's powers come from its appointment, so it sends `ContractPermits` empty. The hosted identity role backs the actions the
 manager takes as itself, as it does for every app the node hosts: registering handlers,
 advertising services, reading and registering blueprints, and registering describers, finders,
 searchers and indexers. By its appointment the manager also passes the actions listed under
 [Manager](../README.md#manager), which no clause of `ContractPermits` may carry. A clause of
 `ContractPermits` for [`mod.crypto.register_signer_action`](../../crypto/types/mod.crypto.register_signer_action.md)
-is accepted and grants nothing: no chain root answers it. The manager registers signers while the node is
+is accepted and grants nothing by a chain root: none answers it. The manager registers signers while the node is
 `unclaimed` through its own row. No clause carries
 [`mod.shell.sudo_action`](../../shell/types/mod.shell.sudo_action.md) either: the manager acts as
 the node for a local query through a row of the sys module, which names the manager and the node

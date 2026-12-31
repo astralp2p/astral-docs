@@ -1,9 +1,9 @@
 # mod.auth.manage_authorizer_action
 
-A [`mod.auth.check`](mod.auth.check.md) requesting permission for the actor to set, list and
+A [`mod.auth.check`](mod.auth.check.md) requesting permission for the actor to set, add, list and
 remove external authorizers. An external authorizer is the authority the node asks last, after its
-modules and contracts, about one action type ([auth, Authority](../README.md#authority)). No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../README.md#chain-roots)). The operations
-`auth.set_authorizer`, `auth.list_authorizers` and `auth.remove_authorizer` submit it, once each,
+modules and contracts, about one action type ([auth, Authority](../README.md#authority)). No chain root answers it, so a contract that names it grants only what the [external authority](../README.md#authority) allows its issuer ([auth, Chain roots](../README.md#chain-roots)). The operations
+`auth.set_authorizer`, `auth.add_authorizer`, `auth.list_authorizers` and `auth.remove_authorizer` submit it, once each,
 before they read or write an assignment.
 
 The action decides who may steer the node's authorization from outside, so it is allowed for the

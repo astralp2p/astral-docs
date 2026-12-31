@@ -44,7 +44,7 @@ A node is never a swarm caller, this node and its siblings included: a node
 sees what
 [`mod.services.discover_service_action`](../types/mod.services.discover_service_action.md)
 allows it. The user and a swarm manager pass that action for every service on every
-node, and no other identity holds it: a contract grants it to none. The zero identity is never a swarm caller. Other identities, a
+node. No other identity holds it, unless the [external authority](../../auth/README.md#external-authority) allows it or the issuer of a contract to it. The zero identity is never a swarm caller. Other identities, a
 friend's app or node included, see no offering: neither a swarm caller nor a holder of the discovery action.
 
 `P` is open on `N` when its binding advertised `open: true` and no entry of

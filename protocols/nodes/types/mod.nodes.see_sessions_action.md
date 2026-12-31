@@ -1,7 +1,7 @@
 # mod.nodes.see_sessions_action
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to
-list the node's open sessions. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
+list the node's open sessions. No chain root answers it, so a contract that names it grants only what the [external authority](../../auth/README.md#authority) allows its issuer ([auth, Chain roots](../../auth/README.md#chain-roots)).
 
 [`nodes.sessions`](../ops/nodes.sessions.md) submits it, once, for its caller.
 

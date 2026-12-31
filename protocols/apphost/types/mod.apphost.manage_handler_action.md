@@ -1,7 +1,7 @@
 # mod.apphost.manage_handler_action
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to
-bind or remove the handlers of other identities. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
+bind or remove the handlers of other identities. No chain root answers it, so a contract that names it grants only what the [external authority](../../auth/README.md#authority) allows its issuer ([auth, Chain roots](../../auth/README.md#chain-roots)).
 
 [`apphost.bind`](../ops/apphost.bind.md) asks it once, when a session binds, for the session's
 authenticated identity. A holder removes handlers by token whatever owner they record; every

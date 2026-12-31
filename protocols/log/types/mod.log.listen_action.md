@@ -1,7 +1,7 @@
 # mod.log.listen_action
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to
-follow the node log. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)). [`log.listen`](../ops/log.listen.md) submits it, once, before it subscribes the caller.
+follow the node log. No chain root answers it, so a contract that names it grants only what the [external authority](../../auth/README.md#authority) allows its issuer ([auth, Chain roots](../../auth/README.md#chain-roots)). [`log.listen`](../ops/log.listen.md) submits it, once, before it subscribes the caller.
 
 The action is allowed for the node's user, the node, and a holder of the
 [swarm manager](../../user/types/mod.user.swarm_manager_role.md) role. Any other identity is

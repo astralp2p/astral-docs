@@ -1,7 +1,7 @@
 # mod.apphost.hold_object_action
 
 A [`mod.auth.check`](../../auth/types/mod.auth.check.md) requesting permission for the actor to
-pin an object against removal. No chain root answers it, so a contract that names it grants nothing ([auth, Chain roots](../../auth/README.md#chain-roots)).
+pin an object against removal. No chain root answers it, so a contract that names it grants only what the [external authority](../../auth/README.md#authority) allows its issuer ([auth, Chain roots](../../auth/README.md#chain-roots)).
 
 [`apphost.hold_object`](../ops/apphost.hold_object.md) asks it for the caller before it places a
 hold, once for a single `id` and once for a batch.

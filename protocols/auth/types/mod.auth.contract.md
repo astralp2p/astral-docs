@@ -38,11 +38,12 @@ constraint evaluation (if any) accepts the clause's `Constraints` bundle.
 
 A contract grants only when it has valid signatures of both the issuer and the subject,
 and only as far as the walk from its issuer reaches an authorizer that allows the role, or a
-[chain root](../README.md#chain-roots) that allows the action ([auth, Authority](../README.md#authority)). The user's own
+[chain root](../README.md#chain-roots) or an external authority that allows the action ([auth, Authority](../README.md#authority)). The user's own
 powers are decided by authorizers of the modules, not by a contract: the user alone expels
 ([`mod.user.expel_node_action`](../README.md#user-and-swarm)) and acts as itself
 ([`mod.shell.sudo_action`](../../shell/types/mod.shell.sudo_action.md)). No contract
-carries either, since no chain root answers either, and none carries it for the node: the
+carries either, since no chain root answers either and both are
+[reserved](../README.md#reserved-types), and none carries it for the node: the
 node's manager acts as the node through a row of the sys module. No node relays as the user
 ([App Routing, Reach](../../../topics/app-routing.md#reach)). A contract's
 `RequestID` adds no authority.

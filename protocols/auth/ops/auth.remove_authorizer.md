@@ -1,8 +1,8 @@
 # auth.remove_authorizer
 
-Remove the external authorizer assigned to one action type, for every actor or for one actor. The node stops asking it at the next authorization. Removing an assignment that does not exist succeeds.
+Remove the external authorizers assigned to one action type, for every actor or for one actor, or one of them. The node stops asking them at the next authorization. Removing an assignment that does not exist succeeds.
 
-The operation removes the assignment of the key `action` and `actor`. Removing the assignment of one actor makes the assignment for the action without an actor apply to that actor again. An assignment named in `auth.yaml` returns at the next start.
+The operation removes every assignment of the key `action` and `actor`, or with `endpoint` the one that names it. Removing the last assignment of one actor makes the assignments for the action without an actor apply to that actor again. An assignment named in `auth.yaml` returns at the next start.
 
 ## Authorization
 
@@ -16,8 +16,9 @@ Asks [`mod.auth.manage_authorizer_action`](../types/mod.auth.manage_authorizer_a
 
 ## Arguments
 
-* action (string8, required) – Object type of the action whose authorizer is removed.
-* actor (string8) – Identity, as a hex public key or a name, whose assignment is removed. Omitted or empty removes the assignment that answers for every actor.
+* action (string8, required) – Object type of the action whose authorizers are removed.
+* actor (string8) – Identity, as a hex public key or a name, whose assignments are removed. Omitted or empty removes the assignments that answer for every actor.
+* endpoint (string8) – Endpoint of the one assignment to remove, as it was set. Omitted or empty removes all of the key.
 * in (string8) – Input format.
 * out (string8) – Output format.
 
@@ -38,6 +39,6 @@ $ astral-query auth.remove_authorizer -action mod.messaging.send_message_action 
 ```
 
 ```shellsession
-$ astral-query auth.remove_authorizer -action mod.messaging.send_message_action -actor alice -out json
+$ astral-query auth.remove_authorizer -action mod.messaging.send_message_action -actor alice -endpoint astral://telepathy:auth.authorize -out json
 {"Type":"ack","Object":null}
 ```
