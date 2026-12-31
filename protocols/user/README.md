@@ -79,7 +79,7 @@ agent never pass.
 | [`user.file_expel_request`](ops/user.file_expel_request.md) | [`mod.user.file_expel_request_action`](types/mod.user.file_expel_request_action.md) | the user, this node, the node's manager |
 | [`user.answer_request`](ops/user.answer_request.md) | [`mod.user.answer_request_action`](types/mod.user.answer_request_action.md) for the caller, and the approve action of the request's kind for the signer | the user, this node, the node's manager; local |
 | [`user.mnemonic`](ops/user.mnemonic.md), [`user.forget_mnemonic`](ops/user.forget_mnemonic.md) | [`mod.user.manage_mnemonic_action`](types/mod.user.manage_mnemonic_action.md) | the user, the node's manager; local |
-| `user.info`, `user.list_siblings`, `user.swarm_status`, `user.list_expelled`, [`user.swarm_requests`](ops/user.swarm_requests.md), [`user.follow_swarm_state`](ops/user.follow_swarm_state.md), [`user.read_swarm_state_entry`](ops/user.read_swarm_state_entry.md) and [`user.exchange_membership`](ops/user.exchange_membership.md) | [`mod.user.see_swarm_action`](types/mod.user.see_swarm_action.md) | the user, this node and every swarm member |
+| `user.info`, `user.list_siblings`, `user.swarm_status`, `user.list_expelled`, [`user.swarm_requests`](ops/user.swarm_requests.md), [`user.follow_swarmstate`](ops/user.follow_swarmstate.md), [`user.get_swarm_entry`](ops/user.get_swarm_entry.md) and [`user.exchange_membership`](ops/user.exchange_membership.md) | [`mod.user.see_swarm_action`](types/mod.user.see_swarm_action.md) | the user, this node and every swarm member |
 | [`user.carry_join`](ops/user.carry_join.md), [`user.contract`](ops/user.contract.md), [`user.derive_identity`](ops/user.derive_identity.md) | none | a direct link decides `user.contract`, a link from the joiner decides `user.carry_join`; `user.derive_identity` is a pure derivation |
 
 `mod.user.see_swarm_action` covers every read except `user.contract`,
@@ -660,15 +660,15 @@ merge is a union: nothing is overwritten or deleted. The node checks every entry
 from every route before it stores it, and every stored entry again when it
 starts: an entry that fails, or a file outside the folder of its entry's object
 type, is left out of the copy and never streamed by
-[`user.follow_swarm_state`](ops/user.follow_swarm_state.md). Its file stays, and
+[`user.follow_swarmstate`](ops/user.follow_swarmstate.md). Its file stays, and
 a reader that reads it does not admit it.
 
 A node pulls, and nothing is pushed. Two operations serve the copy:
 
-* [`user.follow_swarm_state`](ops/user.follow_swarm_state.md) streams a
+* [`user.follow_swarmstate`](ops/user.follow_swarmstate.md) streams a
   [`mod.user.swarm_state_ref`](types/mod.user.swarm_state_ref.md) for each
   stored entry, and with `follow` the ref of each entry stored later;
-* [`user.read_swarm_state_entry`](ops/user.read_swarm_state_entry.md) answers
+* [`user.get_swarm_entry`](ops/user.get_swarm_entry.md) answers
   the entry an ID names.
 
 Both answer from the entries the node has checked and stored, never from the
@@ -689,8 +689,8 @@ one, a new expulsion among them, until the limit is raised
 ([`vfs.set_quota`](../vfs/ops/vfs.set_quota.md)).
 
 A node pulls only from a peer that serves both operations. A peer of an earlier
-version that lacks `user.read_swarm_state_entry` lists its entries, and the node
-reads none of them. An expulsion still reaches the node it bans, which is pushed
+version serves neither under these names, and the node reads none of its
+entries. An expulsion still reaches the node it bans, which is pushed
 it.
 
 The diagram draws one follow of one linked peer.
@@ -700,14 +700,14 @@ Follower                                             Peer
   |                                                 |
   | on a new link, a member joined, a claim         |
   | or user.introduce:                              |
-  |-- user.follow_swarm_state follow=true --------->|
+  |-- user.follow_swarmstate follow=true ---------->|
   |                                                 | waits until ready,
   |                                                 | checks see_swarm
   |<-- a ref {ID, Kind} per entry, then eos --------|
   |<-- the ref of each entry it adds later ---------|
   | skips the IDs it holds, IDs it rejected         |
   | since it started, and entries over 64 KiB       |
-  |-- user.read_swarm_state_entry id=<ID>, one ---->|
+  |-- user.get_swarm_entry id=<ID>, one ----------->|
   |   per entry                                     | checks see_swarm
   |<-- the entry -----------------------------------|
   | checks the entry's ObjectID is the ID           |
@@ -763,8 +763,8 @@ read any file of every VFS of the node, and a holder of a contract that covers t
 member and a hosted app among them, unless an
 [external authority](../auth/README.md#authority) assigned to that action allows it. A refused
 caller lists the entries it may see with
-[`user.follow_swarm_state`](ops/user.follow_swarm_state.md) and reads each with
-[`user.read_swarm_state_entry`](ops/user.read_swarm_state_entry.md).
+[`user.follow_swarmstate`](ops/user.follow_swarmstate.md) and reads each with
+[`user.get_swarm_entry`](ops/user.get_swarm_entry.md).
 
 A file is read as it is: the VFS does not ask whether the set admitted it, so its reader
 checks it. The two operations answer only entries the node has checked and stored.
