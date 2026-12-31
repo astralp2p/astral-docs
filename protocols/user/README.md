@@ -203,6 +203,8 @@ the VFS `swarmstate`: one folder per kind, named by the entry's object type. The
 | [`mod.user.signed_expel_request`](types/mod.user.signed_expel_request.md) | the filing member |
 | [`mod.apphost.signed_register_identity_request`](../apphost/types/mod.apphost.signed_register_identity_request.md) | the app's host |
 | [`mod.apphost.signed_app_request`](../apphost/types/mod.apphost.signed_app_request.md) | the app, with the key its host minted |
+| [`mod.apphost.signed_app_group_join_request`](../apphost/types/mod.apphost.signed_app_group_join_request.md) | the app, with the key its host minted |
+| [`mod.apphost.signed_app_group`](../apphost/types/mod.apphost.signed_app_group.md) | the host of the app that creates the group; it answers no request and none answers it |
 | [`mod.user.signed_approval`](types/mod.user.signed_approval.md) | the answering member or the user key |
 | [`mod.user.signed_decline`](types/mod.user.signed_decline.md) | the answering member or the user key |
 | [`mod.user.signed_contract_proposal`](types/mod.user.signed_contract_proposal.md) | the proposing member |
@@ -262,12 +264,16 @@ kind:
   [swarm manager](types/mod.user.swarm_manager_role.md) role, with a `mod.user.signed_approval` or a
   `mod.user.signed_decline` that the signer signs. The app reads its outcome from the answers it may
   see ([apphost, App requests](../apphost/README.md#app-requests)).
+* A request to join an app group is approved by the user, or by a holder of the swarm manager role, with
+  a `mod.user.signed_approval`, the `mod.user.signed_contract_proposal` of the contract from the approver
+  to the app, and the approver's signature on that contract. The app's host signs it with the app's key
+  ([apphost, App groups](../apphost/README.md#app-groups)).
 * Any request may be closed by a decline.
 
 A decline is a trace and grants nothing: it ends the automatic answer of the node
 that signs it, and a decline of the user ends the automatic answer of every
 node. It does nothing else. It does not change the request's status and
-does not end a `user.join` or an `apphost.request_contract` that waits for the
+does not end a `user.join`, an `apphost.request_contract` or an `apphost.join_group` that waits for the
 request's result. It takes nothing back: a contract that both parties already
 signed keeps its authority, and a signed expulsion stays. A contract is taken
 back only by expelling a party in its chain, or when it expires. The swarm
@@ -329,6 +335,9 @@ node keeps the same set whatever order the entries arrive in.
 * An app request rests on the app's registration contract: a
   `mod.apphost.hosted_identity_role` contract that a member issued to its signer,
   the app ([`mod.apphost.app_request`](../apphost/types/mod.apphost.app_request.md#admission)).
+* A request to join an app group rests on the app's registration contract, as an app request does. An app
+  group rests on its signer, a member, and on the hosting contract that this member issued to the app that
+  creates the group ([`mod.apphost.app_group`](../apphost/types/mod.apphost.app_group.md#admission)).
 * Any other request rests on its signer, the filer or the carrier of a join
   request, as a member. A proposal rests on its proposer, a member.
 * An approval or a decline rests on the request its `RequestID` names, which the

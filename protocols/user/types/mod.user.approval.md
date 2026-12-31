@@ -4,8 +4,8 @@ The unsigned body of an answer of yes to a stored request. Issuer signs it.
 Wrap it in [`mod.user.signed_approval`](mod.user.signed_approval.md) before
 storing or propagating it.
 
-An approval answers an app registration request, a contract request or an app
-request. A join
+An approval answers an app registration request, a contract request, an app
+request or a request to join an app group. A join
 request and an expel request have none: the user key's signature on the
 membership ([`mod.user.contract_signature`](mod.user.contract_signature.md))
 answers a join, and the signed expulsion answers an expel request.
@@ -22,10 +22,10 @@ the kind decides: for an app registration,
 [`mod.apphost.approve_app_registration_action`](../../apphost/types/mod.apphost.approve_app_registration_action.md),
 and for a contract request,
 [`mod.user.approve_contract_request_action`](mod.user.approve_contract_request_action.md),
-and for an app request, a holder of the
+and for an app request or a request to join an app group, a holder of the
 [swarm manager](mod.user.swarm_manager_role.md) role.
 [`user.answer_request`](../ops/user.answer_request.md) signs an approval of an
-app registration, a contract request or an app request with the key that `as`
+app registration, a contract request, an app request or a request to join an app group with the key that `as`
 names, this node's or the user's. It signs none
 for an expel request, which the user's
 [`mod.user.signed_expulsion`](mod.user.signed_expulsion.md) answers.
@@ -40,7 +40,8 @@ issuer had the power to approve is checked when the approval is read, not when i
 * RequestID (object_id) – Entry ID of the stored signed request it answers, for
   example a
   [`mod.apphost.signed_register_identity_request`](../../apphost/types/mod.apphost.signed_register_identity_request.md)
-  or [`mod.apphost.signed_app_request`](../../apphost/types/mod.apphost.signed_app_request.md).
+  or [`mod.apphost.signed_app_request`](../../apphost/types/mod.apphost.signed_app_request.md)
+  or [`mod.apphost.signed_app_group_join_request`](../../apphost/types/mod.apphost.signed_app_group_join_request.md).
   It is not the ID of the unsigned request body.
 
 The signable text is one ASCII line:

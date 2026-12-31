@@ -10,7 +10,9 @@ No node records a node-local grant.
 
 A clause names one of two things, and nothing else:
 
-* a role, at `Delegation` 0, with no constraints;
+* a role, at `Delegation` 0, with no constraints. The one exception is
+  [`mod.apphost.app_group_member_role`](../../apphost/types/mod.apphost.app_group_member_role.md), whose
+  clause always carries one, the ID of an app group;
 * an action of any registered type, such as `mod.vfs.read_action`, `mod.objects.read_object_action`
   or an [action of an app](../README.md#actions-of-an-app)
   ([auth, Kinds of type](../README.md#kinds-of-type)).
@@ -26,8 +28,8 @@ the type is registered. A clause for an action grants only when the walk reaches
 * Type (string8) – Object type of the role or the action this clause grants
   (e.g. `mod.user.swarm_member_role`, `mod.vfs.read_action`).
 * Constraints (bundle) – Optional bundle of constraint objects. When the named action
-  evaluates constraints, it reads this bundle to decide whether the clause applies. A role,
-  and an action compiled into the node that evaluates none, refuse a clause that carries a bundle.
+  evaluates constraints, it reads this bundle to decide whether the clause applies. A role
+  that evaluates none, and an action compiled into the node that evaluates none, refuse a clause that carries a bundle.
   The external authority judges the bundle of an action of an app
   ([auth, Constraints](../README.md#constraints)). A constraint of a type the node does not know has
   no JSON form.

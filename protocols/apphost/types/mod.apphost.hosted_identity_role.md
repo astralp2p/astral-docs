@@ -20,8 +20,11 @@ The role backs `mod.apphost.register_handler_action`, `mod.services.advertise_se
 `mod.objects.read_blueprint_action`, `mod.objects.register_blueprint_action`,
 `mod.objects.register_describer_action`, `mod.objects.register_finder_action`,
 `mod.objects.register_searcher_action` and `mod.indexing.register_indexer_action`.
-[`apphost.request_contract`](../ops/apphost.request_contract.md) and
-[`apphost.raise_app_request`](../ops/apphost.raise_app_request.md) ask it directly, for the caller.
+[`apphost.request_contract`](../ops/apphost.request_contract.md),
+[`apphost.raise_app_request`](../ops/apphost.raise_app_request.md),
+[`apphost.create_group`](../ops/apphost.create_group.md),
+[`apphost.list_group`](../ops/apphost.list_group.md) and
+[`apphost.join_group`](../ops/apphost.join_group.md) ask it directly, for the caller.
 
 The node and every swarm member hold it without a contract. An app never requests it: the host
 issues it. A contract passes it on to nobody, so a hosted identity gives it to no other.

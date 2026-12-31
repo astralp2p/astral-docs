@@ -2,8 +2,8 @@
 
 The `apphost` protocol exposes on-device APIs that let local apps access the
 astral network via the node — access token issuance, query handler
-registration, app contract signing, contract requests, app requests, and object
-holds.
+registration, app contract signing, contract requests, app requests, app groups,
+and object holds.
 
 A local app connects as an anonymous guest or authenticates with an access
 token. An anonymous (or expired-token) guest is confined to the `Device` and
@@ -34,8 +34,9 @@ release that kept one drops `apphost__grants` at start. An app holds what its co
   chain carries both signatures ([auth, Authority](../auth/README.md#authority)).
 
 A clause names a role or an action, and nothing else
-([auth, Kinds of type](../auth/README.md#kinds-of-type)). A role clause has `Delegation` 0. An
-app never asks for a role, since the host issues the roles an app holds. Any registered action
+([auth, Kinds of type](../auth/README.md#kinds-of-type)). A role clause has `Delegation` 0. No
+contract request asks for a role: the host issues the hosted roles, and an app asks to be a member
+of an app group with [`apphost.join_group`](ops/apphost.join_group.md) ([App groups](#app-groups)). Any registered action
 type may be a clause, but a clause grants only when the approver roots it: the user and a swarm
 manager approve reads of objects and of any VFS, through the swarm trusted member role. The user
 alone approves `mod.vfs.write_action`, on the VFSes the clause names. No one
@@ -77,6 +78,7 @@ page.
 | [`apphost.create_token`](ops/apphost.create_token.md), [`apphost.list_tokens`](ops/apphost.list_tokens.md), [`apphost.delete_token`](ops/apphost.delete_token.md) | [`mod.apphost.manage_token_action`](types/mod.apphost.manage_token_action.md) | the user, the node, the manager for a local query |
 | [`apphost.hold_object`](ops/apphost.hold_object.md) | [`mod.apphost.hold_object_action`](types/mod.apphost.hold_object_action.md) | the user, the node; no app |
 | [`apphost.request_contract`](ops/apphost.request_contract.md), [`apphost.raise_app_request`](ops/apphost.raise_app_request.md) | [`mod.apphost.hosted_identity_role`](types/mod.apphost.hosted_identity_role.md) | the node, a swarm member, an identity its host issued a hosting contract |
+| [`apphost.create_group`](ops/apphost.create_group.md), [`apphost.list_group`](ops/apphost.list_group.md), [`apphost.join_group`](ops/apphost.join_group.md) | [`mod.apphost.hosted_identity_role`](types/mod.apphost.hosted_identity_role.md); the last two also ask [`mod.apphost.app_group_member_role`](types/mod.apphost.app_group_member_role.md), to tell who is a member | the node, a swarm member, an identity its host issued a hosting contract |
 | [`apphost.hosts`](ops/apphost.hosts.md) | [`mod.user.see_swarm_action`](../user/types/mod.user.see_swarm_action.md) | the user, the node, a swarm member |
 | [`apphost.register`](ops/apphost.register.md) | nothing of the caller; the approval asks [`mod.apphost.approve_app_registration_action`](types/mod.apphost.approve_app_registration_action.md) of the signer | the user, a holder of the swarm manager role, the node while `register_auto_approve` is on |
 | [`apphost.unhold_object`](ops/apphost.unhold_object.md), [`apphost.list_held_objects`](ops/apphost.list_held_objects.md), [`apphost.whoami`](ops/apphost.whoami.md) | nothing: each reads or deletes the caller's own rows | |
@@ -147,7 +149,7 @@ An app follows SwarmState itself with
 [`user.follow_swarmstate`](../user/ops/user.follow_swarmstate.md) and reads an
 entry with [`user.get_swarm_entry`](../user/ops/user.get_swarm_entry.md)
 and the entry's `id`.
-It sees the requests whose `FiledBy` or `Subject` is the app, the answers that
+It sees the app requests whose `FiledBy` or `Subject` is the app, its own requests to join an app group, the answers that
 name such a request whose issuer is the swarm user or holds the swarm manager role, and the contracts whose
 `Issuer` or `Subject` is the app, and no other entry. A
 `Subject` may be another app, which then sees the request and its answers too
@@ -155,6 +157,55 @@ name such a request whose issuer is the swarm user or holds the swarm manager ro
 The follow stream gives the app the refs of those entries alone, and only `eos`
 when there are none. An answer enters SwarmState after its request, so its ref
 follows the request's. The app reads each entry by its `id`, one per call.
+
+## App groups
+
+An app group is a named group of apps in a swarm, such as the apps that keep one wiki together. It has
+a `Name` for people, unique in the swarm, and a `Purpose` that apps look for. Groups may share a
+purpose.
+
+```text
+ app A              node 1                SwarmState              node 2              app B
+   │  create_group    │                       │                      │   list_group     │
+   ├─────────────────►│  signed_app_group     │                      │◄─────────────────┤
+   │                  ├──────────────────────►│ ───── sync ─────────►│                  │
+   │                  │                       │                      │   join_group     │
+   │                  │                       │  join request        │◄─────────────────┤
+   │                  │                       │◄─────────────────────┤                  │
+   │       the user or a swarm manager: user.answer_request          │                  │
+   │                  │                       │  signature as app B  │                  │
+   │                  │                       │◄─────────────────────┤                  │
+   │                  │                       │  signed_contract     │                  │
+   │                  │                       ├─────────────────────►├─────────────────►│
+```
+
+* **Create.** Any app the node hosts creates a group with
+  [`apphost.create_group`](ops/apphost.create_group.md). Nobody approves it. The host signs the
+  [`mod.apphost.signed_app_group`](types/mod.apphost.signed_app_group.md), whose entry ID is the ID of
+  the group. The creator is the first member.
+* **Find.** [`apphost.list_group`](ops/apphost.list_group.md) streams the groups by name, by purpose or
+  by the caller's membership, each with its members.
+* **Join.** [`apphost.join_group`](ops/apphost.join_group.md) files a
+  [`mod.apphost.signed_app_group_join_request`](types/mod.apphost.signed_app_group_join_request.md). The
+  user or a swarm manager approves it with
+  [`user.answer_request`](../user/ops/user.answer_request.md): the approver signs a contract straight to
+  the app that carries [`mod.apphost.app_group_member_role`](types/mod.apphost.app_group_member_role.md)
+  for that group alone, and the app's host signs it with the app's key. The host signs only for a
+  request its app filed, only the clause of the group that request names, only from an issuer that
+  may approve it, and only when an expelled party did not propose it.
+
+Two nodes that have not synced may create groups with one name, and SwarmState keeps both. Every node
+then gives them the same names: the groups are read by `CreatedAt`, then by ID, the first one keeps the
+name, and each later one gets the first free number, such as `Home wiki 2`.
+
+**A name is no proof of which group it is; the ID is.** The host states `CreatedAt`, and no node checks it.
+An older group that arrives later takes the plain name, and a member of the swarm can state an early
+time to take the name of a group on purpose. A contract names a group by its ID, so no member changes
+group, but an app that joins by name then asks for the other one. An app keeps the ID of the group it
+chose, and an approver goes by the ID, the creator and the host.
+
+Membership tells apps who belongs together and grants no action. What the members share is up to the
+apps.
 
 ## Node states and the manager
 

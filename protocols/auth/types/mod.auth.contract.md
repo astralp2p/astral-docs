@@ -66,6 +66,7 @@ bytes (`MaxContractTextLen`), used when signing with text-only schemes (e.g.
 * A type with neither word is counted but not named. The swarm roles declare a word each:
   `member` for `mod.user.swarm_member_role`, `manage_user_data` for
   `mod.user.swarm_trusted_member_role` and `manage_swarm` for `mod.user.swarm_manager_role`.
+  `mod.apphost.app_group_member_role` declares `app_group_member`.
   The hosted roles declare none, so they are counted and not named. The words are taken
   in order, and a word is shown when the whole line, with that word, every
   earlier word and the `+<n>` suffix for the types left out after it, is at

@@ -81,7 +81,7 @@ or the event that moves the node.
 
 ## SwarmState entries
 
-SwarmState holds five kinds of request and the entries that answer them. Each
+SwarmState holds six kinds of request and the entries that answer them. Each
 arrow points from an entry to the entry it names, and its label is the field
 that names it. A result names the request with two fields: its `RequestID`,
 and its `Subject`, which is the request's subject.
@@ -119,12 +119,18 @@ and its `Subject`, which is the request's subject.
   filer is a member. A
   [`mod.apphost.signed_app_request`](../protocols/apphost/types/mod.apphost.signed_app_request.md)
   is signed by the app itself, for the identity it names, and is admitted once
-  the set holds the app's registration contract.
+  the set holds the app's registration contract. A
+  [`mod.apphost.signed_app_group_join_request`](../protocols/apphost/types/mod.apphost.signed_app_group_join_request.md)
+  is signed by the app too, for itself, and is admitted by the same rule.
+* **App groups.** A
+  [`mod.apphost.signed_app_group`](../protocols/apphost/types/mod.apphost.signed_app_group.md)
+  is a record that a member signs for an app it hosts. It is no request, answer or
+  result ([apphost, App groups](../protocols/apphost/README.md#app-groups)).
 * **Answers.**
   [`mod.user.signed_approval`](../protocols/user/types/mod.user.signed_approval.md)
   and [`mod.user.signed_decline`](../protocols/user/types/mod.user.signed_decline.md)
   name the request in `RequestID`. An approval answers an app registration, a
-  contract request or an app request only; a decline answers any kind. A
+  contract request, an app request or a request to join an app group only; a decline answers any kind. A
   [`mod.user.signed_contract_proposal`](../protocols/user/types/mod.user.signed_contract_proposal.md)
   puts up a contract whose `RequestID` names the request, and a
   [`mod.user.contract_signature`](../protocols/user/types/mod.user.contract_signature.md)
@@ -133,8 +139,9 @@ and its `Subject`, which is the request's subject.
 * **Results.** A
   [`mod.auth.signed_contract`](../protocols/auth/types/mod.auth.signed_contract.md)
   that names the request in `RequestID` and has the request's subject as
-  `Subject` ends a join request or a contract request: the joiner's membership,
-  or the contract to the identity a contract request names. One that names the
+  `Subject` ends a join request, a contract request or a request to join an app
+  group: the joiner's membership, the contract to the identity a contract request
+  names, or the contract to the app that joins. One that names the
   request and has the request's filer as `Issuer` ends an app registration
   request: the host's hosting contract to the new app. Every node that holds
   the proposal of a membership and both signatures on it assembles the

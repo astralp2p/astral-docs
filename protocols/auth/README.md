@@ -34,8 +34,9 @@ the question and the actor it is about. A type is a role or an action.
 | Role | Yes, at `Delegation` 0 | An authorizer of its module, or a contract that names it |
 | Action | Yes | The authorizers of its module for the direct caller, the [external authority](#external-authority), or a contract whose walk reaches a [chain root](#chain-roots) or an issuer the external authority allows |
 
-* A **role** is a state an identity holds. It names no object it acts on. An app never
-  requests a role.
+* A **role** is a state an identity holds. It names no object it acts on. One role is held toward
+  something, the [app group member](../apphost/types/mod.apphost.app_group_member_role.md) role, and
+  names its group. No contract request asks for a role.
 * An **action** is asked by an operation and answered by authorizers. Every registered action
   type may be a clause. A clause grants only when the walk reaches a chain root, or an issuer that
   the external authority allows the action.
@@ -79,6 +80,7 @@ grants a role to its subject alone, and its issuer must hold the role itself.
 | [Swarm trusted member](../user/types/mod.user.swarm_trusted_member_role.md) | `mod.user.swarm_trusted_member_role` | the user; a swarm manager |
 | [Swarm member](../user/types/mod.user.swarm_member_role.md) | `mod.user.swarm_member_role` | the user; the node; a swarm trusted member |
 | [Hosted identity](../apphost/types/mod.apphost.hosted_identity_role.md) | `mod.apphost.hosted_identity_role` | the node; a swarm member |
+| [App group member](../apphost/types/mod.apphost.app_group_member_role.md) | `mod.apphost.app_group_member_role` | a swarm manager; the app that created the group, for the direct caller only |
 | [VFS owner](../vfs/types/mod.vfs.owner_role.md) | `mod.vfs.owner_role` | an identity that has one or more VFSes on this node, or holds the hosted identity role, for the direct caller only |
 
 A role answers for the roles below it: a swarm manager is a swarm trusted member, and a
@@ -97,7 +99,8 @@ within an optional limit. It asks the role through a
 | Swarm manager | `user.adopt_node_action`, never with `mod.user.swarm_manager_role` among its `Powers`<br>`user.approve_contract_request_action`, `apphost.approve_app_registration_action`<br>`services.discover_service_action`<br>`tree.read_action`, `dir.list_aliases_action`, `dir.apply_filters_action`, `log.listen_action`<br>`nodes.see_links_action`, `nodes.see_sessions_action`, `nat.see_holes_action`<br>`kcp.see_endpoint_ports_action`, `ip.see_addresses_action`, `nearby.see_nearby_action` |
 | Swarm trusted member, a chain root | `objects.read_object_action`, `objects.search_object_action`, `vfs.read_action` on any VFS |
 | Swarm member | `user.see_swarm_action`<br>`nodes.resolve_endpoints_action`, `nodes.migrate_session_action`<br>`nat.traverse_action`, `kcp.manage_endpoint_port_action` |
-| Hosted identity | `apphost.register_handler_action`, `services.advertise_service_action`<br>`objects.read_blueprint_action`, `objects.register_blueprint_action`<br>`objects.register_describer_action`, `objects.register_finder_action`, `objects.register_searcher_action`, `indexing.register_indexer_action`<br>`auth.ask_authorization_action`<br>asked directly by [`apphost.request_contract`](../apphost/ops/apphost.request_contract.md) and [`apphost.raise_app_request`](../apphost/ops/apphost.raise_app_request.md) |
+| Hosted identity | `apphost.register_handler_action`, `services.advertise_service_action`<br>`objects.read_blueprint_action`, `objects.register_blueprint_action`<br>`objects.register_describer_action`, `objects.register_finder_action`, `objects.register_searcher_action`, `indexing.register_indexer_action`<br>`auth.ask_authorization_action`<br>asked directly by [`apphost.request_contract`](../apphost/ops/apphost.request_contract.md), [`apphost.raise_app_request`](../apphost/ops/apphost.raise_app_request.md), [`apphost.create_group`](../apphost/ops/apphost.create_group.md), [`apphost.list_group`](../apphost/ops/apphost.list_group.md) and [`apphost.join_group`](../apphost/ops/apphost.join_group.md) |
+| App group member | asked directly by [`apphost.list_group`](../apphost/ops/apphost.list_group.md) and [`apphost.join_group`](../apphost/ops/apphost.join_group.md) |
 | VFS owner, a chain root | `vfs.read_action` and `vfs.write_action` on each of the actor's own VFSes, whatever its name |
 
 The manager does not expel: only the user does. An identity acts as itself; no role is asked
@@ -204,7 +207,7 @@ question.
 ### Reserved types
 
 These types are powers of the user. The node never asks an external authority about them, for any
-actor, so only their authorizers and, for the role, a contract pass them:
+actor, so only their authorizers and, for a role, a contract pass them:
 
 | Type | Power |
 |------|-------|
@@ -213,6 +216,7 @@ actor, so only their authorizers and, for the role, a contract pass them:
 | [`mod.user.adopt_node_action`](../user/types/mod.user.adopt_node_action.md) | bring a node into the swarm |
 | [`mod.user.introduce_node_action`](../user/types/mod.user.introduce_node_action.md) | make two members exchange memberships |
 | [`mod.user.swarm_manager_role`](../user/types/mod.user.swarm_manager_role.md) | count as a swarm manager |
+| [`mod.apphost.app_group_member_role`](../apphost/types/mod.apphost.app_group_member_role.md) | be a member of an app group |
 
 [`auth.set_authorizer`](ops/auth.set_authorizer.md) refuses an assignment that names a reserved
 type. The node starts without one that `auth.yaml` names or that an earlier version saved, and logs
@@ -253,8 +257,8 @@ and one for a [reserved type](#reserved-types) grants nothing ever. A clause for
 when its chain of contracts reaches neither the user, nor the owner of the VFS, nor an issuer the
 external authority allows. Such a clause may stand in a contract, and it has no effect.
 
-Role contracts need no chain root: a swarm Membership, a promotion and an app's hosting
-contract carry a role at `Delegation` 0, and the issuer's own rows for the role
+Role contracts need no chain root: a swarm Membership, a promotion, an app's hosting contract and
+an app's contract for an app group carry a role at `Delegation` 0, and the issuer's own rows for the role
 vouch for it ([Roles](#roles)).
 
 ## Swarm membership
@@ -296,7 +300,10 @@ Only three of the action types compiled into the node evaluate a clause's `Const
 * `mod.services.discover_service_action` reads exactly one
   [`mod.services.discovery_scope`](../services/types/mod.services.discovery_scope.md).
 
-Every other action compiled into the node takes no constraints, and so does a role clause. A clause
+One role evaluates the bundle too: `mod.apphost.app_group_member_role` reads exactly one `object_id`,
+the ID of the app group its clause is for, and refuses a clause without it.
+
+Every other role and every other action compiled into the node takes no constraints. A clause
 that carries constraints its type does not evaluate is refused rather than granted in full.
 
 A clause for an [action of an app](#actions-of-an-app) may carry constraints of any type the node

@@ -9,8 +9,9 @@ not a lock, and it grants nothing. It does not change the request's status
 ([`mod.user.request_status`](mod.user.request_status.md)): a result for the same
 request still counts after it, and a contract that both parties signed keeps its
 authority. A decline does not end a
-[`user.join`](../ops/user.join.md) or an
-[`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md) that
+[`user.join`](../ops/user.join.md), an
+[`apphost.request_contract`](../../apphost/ops/apphost.request_contract.md) or an
+[`apphost.join_group`](../../apphost/ops/apphost.join_group.md) that
 waits for the request's result. A contract is taken back only by expelling a
 party in its chain, or when it expires.
 
@@ -31,7 +32,8 @@ only when the issuer is the user or a member of the swarm.
   [`mod.user.signed_join_request`](mod.user.signed_join_request.md),
   [`mod.user.signed_expel_request`](mod.user.signed_expel_request.md) or
   [`mod.apphost.signed_register_identity_request`](../../apphost/types/mod.apphost.signed_register_identity_request.md)
-  or [`mod.apphost.signed_app_request`](../../apphost/types/mod.apphost.signed_app_request.md).
+  or [`mod.apphost.signed_app_request`](../../apphost/types/mod.apphost.signed_app_request.md)
+  or [`mod.apphost.signed_app_group_join_request`](../../apphost/types/mod.apphost.signed_app_group_join_request.md).
   It is not the ID of the unsigned request body.
 
 The signable text is one ASCII line:
